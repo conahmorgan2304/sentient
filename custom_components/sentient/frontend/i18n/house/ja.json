@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "安価なAIへの振り分けがオンでも、ブリーフィングと日次まとめは今後いつものAIが担当します。",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "スロバキア語の音声では、保護されたデバイス操作の確認と結果がスロバキア語になり、\"áno\" か \"nie\" で答えられるようになりました。",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "音声診断では、遅い応答に使われたツールを保存し、何も聞き取れなかった回を一覧表示するようになりました。",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "回答するだけの学習済みスキルは、決まった言葉を繰り返すのではなく、家の状態から答えを導く必要があります。"
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "回答するだけの学習済みスキルは、決まった言葉を繰り返すのではなく、家の状態から答えを導く必要があります。",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "記憶は日常の別の言い方でも見つかるようになり、確認できなかった範囲を伝える家の回答は未回答として数えなくなりました。"
 }

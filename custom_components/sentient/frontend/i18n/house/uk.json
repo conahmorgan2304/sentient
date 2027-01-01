@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Зведення та щоденні підсумки тепер залишаються за вашим звичайним ШІ, навіть коли ввімкнено маршрутизацію на дешевший ШІ.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Зі словацьким голосом про захищені дії з пристроями тепер запитують і повідомляють словацькою, а відповідати можна \"áno\" або \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Діагностика голосу тепер зберігає, які інструменти знадобилися для повільної відповіді, і перелічує випадки, коли нічого не було почуто.",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Вивчена навичка, яка лише відповідає, тепер має визначати відповідь за станом дому, а не повторювати сталі слова."
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Вивчена навичка, яка лише відповідає, тепер має визначати відповідь за станом дому, а не повторювати сталі слова.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Спогади знаходяться й за іншими повсякденними словами, а відповідь дому, яка каже, чого не вдалося побачити, більше не вважається без відповіді."
 }

@@ -138,6 +138,7 @@ def actionable_offer(text: str) -> bool:
     return bool(ACTIONABLE_OFFER.search(text or "") or (re.search(r"\b(?:shall i|should i|want me to|i can|i could)\b", text or "", re.I) and OFFER.search(text or "")))
 
 
+PARTLY_SEEN = "I can't verify all devices in that scope."  # the caveat scoped_states.py adds to a real answer
 UNANSWERED = re.compile(
     r"\bi (?:don't|do not|didn't|did not) (?:know|have (?:any )?(?:information|a record|records|access|details|data|way))\b|"
     r"\bi (?:couldn't|could not|can't|cannot|wasn't able to|was unable to|am unable to|'m unable to|’m unable to) "
@@ -430,7 +431,9 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
                     "detail": "action outcome not verified" if attempted_action else "no action in this turn succeeded"})
     if said_clean and (m := OFFER.search(said_clean)):
         out.append({"kind": "offered_impossible", "detail": f"\"{_short(m.group(0), 80)}\""})
-    if said_clean and _unanswered(asked, said_clean, tools, outcomes):
+    # Sentient's own look at the house saying what it couldn't see alongside what it did see has answered
+    answer = said_clean.replace(PARTLY_SEEN, "") if from_records else said_clean
+    if answer and _unanswered(asked, answer, tools, outcomes):
         out.append({"kind": "unanswered", "detail": "used " + (", ".join(dict.fromkeys(n for n, _e, _c in outcomes)) or "no tools")})
     elif not from_records and needs_evidence(asked):
         # A generic device command is not evidence about prior events. This

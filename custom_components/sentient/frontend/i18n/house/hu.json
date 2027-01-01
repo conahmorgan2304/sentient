@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "A tájékoztatók és napi összefoglalók mostantól a megszokott MI-nél maradnak, ha az olcsóbb MI-re irányítás be van kapcsolva.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Szlovák hanggal a védett eszközműveletekre mostantól szlovákul kérdez rá és szlovákul jelenti az eredményt, a válasz pedig \"áno\" vagy \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "A hangdiagnosztika mostantól megőrzi, mely eszközök kellettek egy lassú válaszhoz, és felsorolja azokat az alkalmakat, amikor semmit sem hallott.",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "A csak válaszoló tanult képességnek mostantól a ház állapotából kell kiderítenie a választ, nem ismételhet rögzített szavakat."
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "A csak válaszoló tanult képességnek mostantól a ház állapotából kell kiderítenie a választ, nem ismételhet rögzített szavakat.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Az emlékek más hétköznapi szavakkal is megtalálhatók, és a ház olyan válasza, amely megmondja, mit nem látott, már nem számít megválaszolatlannak."
 }

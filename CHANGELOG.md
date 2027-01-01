@@ -3,6 +3,8 @@
 ## 2.47.13
 
 - **Learned skills can't answer from memory:** a skill that only answers must now work its answer out from the house. One with fixed words (such as "Yes, the window is shut") is refused when it's worked out, when you approve it and when it runs, so it can't go on saying something that is no longer true.
+- **Other everyday words:** memories are now found when you say settee for sofa, washer for washing machine, internet for broadband, loo for toilet or vacation for holiday.
+- **Honest partial answers:** an answer Sentient looked up itself that adds "I can't verify all devices in that scope" is no longer logged as "Couldn't answer", so it isn't picked up overnight as something to learn.
 
 ## 2.47.12
 

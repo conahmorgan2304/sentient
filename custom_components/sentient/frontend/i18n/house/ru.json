@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Сводки и ежедневные дайджесты теперь остаются за вашим обычным ИИ, даже когда включена маршрутизация на более дешёвый ИИ.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Со словацким голосом о защищённых действиях с устройствами теперь спрашивают и сообщают по-словацки, а отвечать можно \"áno\" или \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Диагностика голоса теперь сохраняет, какие инструменты понадобились для медленного ответа, и перечисляет случаи, когда ничего не было услышано.",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Выученный навык, который только отвечает, теперь должен получать ответ из состояния дома, а не повторять заученные слова."
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Выученный навык, который только отвечает, теперь должен получать ответ из состояния дома, а не повторять заученные слова.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Воспоминания находятся и по другим обиходным словам, а ответ дома, сообщающий, что проверить не удалось, больше не считается оставшимся без ответа."
 }

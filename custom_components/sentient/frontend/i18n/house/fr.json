@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Les points du matin et les résumés quotidiens restent désormais à votre IA habituelle quand le routage vers une IA moins chère est activé.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Avec une voix slovaque, les actions protégées sur les appareils sont désormais demandées et confirmées en slovaque, et l’on répond par \"áno\" ou \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Le diagnostic vocal conserve désormais les outils qu'une réponse lente a utilisés et liste les fois où rien n'a été entendu.",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Une compétence apprise qui ne fait que répondre doit désormais tirer sa réponse de la maison, et non répéter une phrase figée."
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Une compétence apprise qui ne fait que répondre doit désormais tirer sa réponse de la maison, et non répéter une phrase figée.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Les souvenirs sont aussi retrouvés avec d'autres mots courants, et une réponse de la maison qui précise ce qu'elle n'a pas pu voir ne compte plus comme sans réponse."
 }

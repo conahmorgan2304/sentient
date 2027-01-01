@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Daha ucuz yapay zekâya yönlendirme açıkken brifingler ve günlük özetler artık her zamanki yapay zekânızda kalır.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Slovakça sesle, korumalı cihaz işlemleri artık Slovakça soruluyor ve bildiriliyor; \"áno\" veya \"nie\" diye yanıtlanıyor.",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Ses tanılama artık yavaş bir yanıtın hangi araçlara ihtiyaç duyduğunu saklıyor ve hiçbir şey duyulmayan denemeleri listeliyor.",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Yalnızca yanıt veren öğrenilmiş bir beceri artık sabit sözleri tekrarlamak yerine yanıtını evin durumundan çıkarmalıdır."
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Yalnızca yanıt veren öğrenilmiş bir beceri artık sabit sözleri tekrarlamak yerine yanıtını evin durumundan çıkarmalıdır.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Anılar artık başka günlük sözcüklerle de bulunuyor ve neyi göremediğini söyleyen bir ev yanıtı yanıtsız sayılmıyor."
 }

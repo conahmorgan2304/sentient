@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "开启向更便宜 AI 分流时，简报和每日摘要现在仍由你常用的 AI 处理。",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "使用斯洛伐克语语音时，受保护的设备操作现在用斯洛伐克语询问和汇报，用 \"áno\" 或 \"nie\" 回答。",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "语音诊断现在会记录较慢的回答用到了哪些工具，并列出什么都没听到的次数。",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "只负责回答的已学技能现在必须根据家里的实际状态得出答案，而不是重复固定的话。"
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "只负责回答的已学技能现在必须根据家里的实际状态得出答案，而不是重复固定的话。",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "现在用其他日常说法也能找到记忆，家里给出的说明哪些看不到的回答也不再算作未回答。"
 }

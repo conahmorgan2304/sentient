@@ -700,3 +700,12 @@ async def test_unified_evidence_rechecks_recorder_visibility_after_camera_read(h
     assert not got["sources"]["recorder"]["available"]
     assert "-64" not in str(got)
     assert "fixture-secret" not in str(got)
+
+
+def test_an_answer_from_the_house_that_says_what_it_could_not_see_is_still_an_answer():
+    """31 Dec: "Are any lights on upstairs?" was logged as "Couldn't answer" for saying it couldn't see every device."""
+    said = "None of the lights I can verify upstairs report on. I can't verify all devices in that scope."
+    assert not classify("Are any lights on upstairs?", said, [], from_records=True)
+    # a model saying the same with nothing looked up, or records with nothing to give, is still not an answer
+    assert [p["kind"] for p in classify("Are any lights on upstairs?", said, [])] == ["unanswered"]
+    assert [p["kind"] for p in classify("Who rang?", "I couldn't find any record of that.", [], from_records=True)] == ["unanswered"]

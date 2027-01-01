@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Briefingy a denní souhrny nyní zůstávají u vaší běžné AI, i když je zapnuté směrování na levnější AI.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Se slovenským hlasem se nyní na chráněné akce zařízení ptá i jejich výsledek hlásí slovensky a odpovídá se \"áno\" nebo \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Diagnostika hlasu nyní uchovává, které nástroje pomalá odpověď potřebovala, a vypisuje případy, kdy nebylo nic slyšet.",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Naučená dovednost, která jen odpovídá, teď musí odpověď zjistit ze stavu domu, ne opakovat pevná slova."
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Naučená dovednost, která jen odpovídá, teď musí odpověď zjistit ze stavu domu, ne opakovat pevná slova.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Vzpomínky se najdou i pod jinými běžnými slovy a odpověď domu, která uvede, co neviděla, se už nepočítá jako nezodpovězená."
 }

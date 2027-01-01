@@ -56,6 +56,8 @@ _SYNONYMS = [
     {"lounge", "living"}, {"bins", "bin", "rubbish", "refuse", "recycling"}, {"fridge", "refrigerator"},
     {"hoover", "vacuum", "hoovering"}, {"car", "vehicle"}, {"kids", "children"}, {"mum", "mother"}, {"dad", "father"},
     {"parcel", "package", "delivery"}, {"broken", "damaged"},
+    {"sofa", "settee", "couch"}, {"washer", "washing"}, {"broadband", "internet", "wifi"}, {"toilet", "loo"},
+    {"holiday", "vacation"},
 ]
 
 

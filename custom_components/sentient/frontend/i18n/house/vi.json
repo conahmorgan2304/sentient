@@ -2830,5 +2830,6 @@
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Bản tin và tóm tắt hằng ngày giờ vẫn do AI thường dùng của bạn đảm nhận khi bật định tuyến sang AI rẻ hơn.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Với giọng nói tiếng Slovak, các thao tác thiết bị được bảo vệ giờ được hỏi và báo kết quả bằng tiếng Slovak, và trả lời bằng \"áno\" hoặc \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Chẩn đoán giọng nói giờ lưu lại những công cụ mà một câu trả lời chậm đã cần và liệt kê những lần không nghe thấy gì.",
- "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Một kỹ năng đã học mà chỉ trả lời giờ phải suy ra câu trả lời từ tình trạng ngôi nhà, không lặp lại lời cố định."
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Một kỹ năng đã học mà chỉ trả lời giờ phải suy ra câu trả lời từ tình trạng ngôi nhà, không lặp lại lời cố định.",
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Ký ức cũng được tìm thấy bằng những từ thông dụng khác, và câu trả lời của nhà nêu rõ phần không thấy được không còn bị tính là chưa trả lời."
 }
