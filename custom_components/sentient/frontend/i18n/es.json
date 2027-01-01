@@ -2079,5 +2079,7 @@
  "rooms": "habitaciones",
  "items": "elementos",
  "Nothing is kept yet.": "Aún no hay nada guardado.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Cargado. Revísalo y pulsa Guardar para conservarlo, o Deshacer para volver."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Cargado. Revísalo y pulsa Guardar para conservarlo, o Deshacer para volver.",
+ "Furnish this garden": "Amueblar este jardín",
+ "There isn’t room for anything more here.": "Aquí no cabe nada más."
 }

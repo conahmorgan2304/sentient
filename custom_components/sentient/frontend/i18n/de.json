@@ -2079,5 +2079,7 @@
  "rooms": "Räume",
  "items": "Objekte",
  "Nothing is kept yet.": "Noch nichts gespeichert.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Geladen. Prüfe ihn und tippe auf Speichern, um ihn zu behalten, oder auf Rückgängig, um zurückzugehen."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Geladen. Prüfe ihn und tippe auf Speichern, um ihn zu behalten, oder auf Rückgängig, um zurückzugehen.",
+ "Furnish this garden": "Diesen Garten einrichten",
+ "There isn’t room for anything more here.": "Hier ist für nichts Weiteres mehr Platz."
 }

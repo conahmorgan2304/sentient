@@ -2079,5 +2079,7 @@
  "rooms": "szoba",
  "items": "elem",
  "Nothing is kept yet.": "Még nincs semmi eltéve.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Betöltve. Ellenőrizd, majd a megtartáshoz nyomd meg a Mentést, vagy a Visszavonást."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Betöltve. Ellenőrizd, majd a megtartáshoz nyomd meg a Mentést, vagy a Visszavonást.",
+ "Furnish this garden": "Kert berendezése",
+ "There isn’t room for anything more here.": "Ide már nem fér semmi."
 }

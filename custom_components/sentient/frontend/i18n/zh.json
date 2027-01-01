@@ -2079,5 +2079,7 @@
  "rooms": "个房间",
  "items": "个物品",
  "Nothing is kept yet.": "还没有保留任何内容。",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "已载入。检查后点“保存”保留，或点“撤销”返回。"
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "已载入。检查后点“保存”保留，或点“撤销”返回。",
+ "Furnish this garden": "布置这个花园",
+ "There isn’t room for anything more here.": "这里放不下更多东西了。"
 }

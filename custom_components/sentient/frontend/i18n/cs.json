@@ -2079,5 +2079,7 @@
  "rooms": "místnosti",
  "items": "položky",
  "Nothing is kept yet.": "Zatím nic uchováno není.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Načteno. Zkontrolujte ho a stiskněte Uložit, nebo se vraťte tlačítkem Zpět."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Načteno. Zkontrolujte ho a stiskněte Uložit, nebo se vraťte tlačítkem Zpět.",
+ "Furnish this garden": "Zařídit tuto zahradu",
+ "There isn’t room for anything more here.": "Sem už se nic dalšího nevejde."
 }

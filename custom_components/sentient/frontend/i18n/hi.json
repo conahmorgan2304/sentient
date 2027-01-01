@@ -2079,5 +2079,7 @@
  "rooms": "कमरे",
  "items": "वस्तुएँ",
  "Nothing is kept yet.": "अभी कुछ नहीं रखा गया।",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "लोड हो गया। जाँचें, फिर रखने के लिए सहेजें दबाएँ या लौटने के लिए पूर्ववत करें।"
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "लोड हो गया। जाँचें, फिर रखने के लिए सहेजें दबाएँ या लौटने के लिए पूर्ववत करें।",
+ "Furnish this garden": "इस बगीचे को सजाएँ",
+ "There isn’t room for anything more here.": "यहाँ और कुछ रखने की जगह नहीं है।"
 }

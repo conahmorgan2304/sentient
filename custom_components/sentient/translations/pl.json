@@ -559,7 +559,8 @@
           "keep_corrections": "Trzymaj się moich poprawek",
           "learn_levels": "Ucz się, jak lubię",
           "write_ups": "Opisuj to, czego nie umie naprawić",
-          "sentient_dashboard_house_humidity": "Widok wilgotności"
+          "sentient_dashboard_house_humidity": "Widok wilgotności",
+          "sentient_dashboard_house_garden_starter": "Ogród na start"
         },
         "data_description": {
           "motion_window": "Ile minut historii ruchu brać pod uwagę przy ustalaniu, gdzie są ludzie.",
@@ -1084,7 +1085,8 @@
           "keep_corrections": "Gdy powiesz, którego urządzenia nie używać („ogrzewanie to piec, nie grzejnik”), a AI i tak go użyje, zostanie ono od razu przywrócone i użyte będzie właściwe. Urządzenie, które sam nazwiesz, nigdy nie jest przywracane. Wyłączone: AI nadal dostaje poprawki, ale nie są egzekwowane.",
           "learn_levels": "Uczy się jasności i temperatury, które domownicy sami wybierają o różnych porach dnia, i kieruje się nimi, gdy nie podasz poziomu. Nic nie zmienia się samo, a przy gościach niczego się nie uczy. Wyłączenie usuwa to, czego się nauczył.",
           "write_ups": "Gdy włączone są myślenie w tle i dziennik niezawodności, asystent głosowy może powtórzyć proste pytanie. Najwyżej raz na noc AI Task otrzymuje opis usterki i kod Sentient bez transkrypcji ani domowych skryptów. Propozycje poprawek znajdziesz na stronie Umysł. Wyłączenie usuwa raporty.",
-          "sentient_dashboard_house_humidity": "Widok wilgotności obok Ciepła i wilgotność każdego pokoju na jego karcie. Czyta czujniki Twoich obszarów i niczego nie zapisuje."
+          "sentient_dashboard_house_humidity": "Widok wilgotności obok Ciepła i wilgotność każdego pokoju na jego karcie. Czyta czujniki Twoich obszarów i niczego nie zapisuje.",
+          "sentient_dashboard_house_garden_starter": "Przycisk Urządź ten ogród w edycji planu domu jednym dotknięciem rozstawia w ogrodzie donice, krzewy i miejsca do siedzenia. Wyłączony znika; ustawione elementy zostają."
         }
       },
       "memories": {

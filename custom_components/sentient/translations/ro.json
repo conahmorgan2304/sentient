@@ -559,7 +559,8 @@
           "keep_corrections": "Respectă corecțiile tale",
           "learn_levels": "Învață cum îți place",
           "write_ups": "Scrie ce nu poate repara",
-          "sentient_dashboard_house_humidity": "Vedere umiditate"
+          "sentient_dashboard_house_humidity": "Vedere umiditate",
+          "sentient_dashboard_house_garden_starter": "Grădină de început"
         },
         "data_description": {
           "motion_window": "Câte minute de istoric al mișcării să cântăriți atunci când decideți unde sunt oamenii.",
@@ -1084,7 +1085,8 @@
           "keep_corrections": "Dacă ai spus ce dispozitiv să nu folosească („căldura înseamnă centrala, nu caloriferul electric”) și AI-ul îl folosește totuși, e pus imediat la loc și se folosește cel corect. Un dispozitiv pe care îl numești tu nu e pus niciodată la loc. Oprit: AI-ul primește în continuare corecțiile, dar nu sunt impuse.",
           "learn_levels": "Învață luminozitatea și temperatura pe care oamenii le aleg singuri la fiecare moment al zilei și se ghidează după ele când nu dai un nivel. Nimic nu se schimbă de la sine și nu învață când sunt oaspeți. Oprirea șterge ce a învățat.",
           "write_ups": "Când gândirea în fundal și jurnalul de fiabilitate sunt active, asistentul vocal poate repeta o întrebare simplă. Cel mult o dată pe noapte, AI Task primește un rezumat al erorii și cod Sentient, fără transcrieri sau scripturi ale casei. Vezi sugestiile pe pagina Minte. Dezactivarea șterge rapoartele.",
-          "sentient_dashboard_house_humidity": "O vedere a umidității lângă Căldură și umiditatea fiecărei camere pe cardul ei. Citește senzorii zonelor tale și nu stochează nimic."
+          "sentient_dashboard_house_humidity": "O vedere a umidității lângă Căldură și umiditatea fiecărei camere pe cardul ei. Citește senzorii zonelor tale și nu stochează nimic.",
+          "sentient_dashboard_house_garden_starter": "Un buton Amenajează această grădină în editarea planului, care așază dintr-o atingere jardiniere, arbuști și locuri de stat în grădină. Oprit, este ascuns; piesele puse rămân."
         }
       },
       "memories": {

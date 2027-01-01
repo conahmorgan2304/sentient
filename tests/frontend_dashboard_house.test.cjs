@@ -912,6 +912,32 @@ test("a house card given house_room stays in that one room", async () => withPag
   assert.equal(await page.evaluate(() => inHouse("#open h2").textContent), "Bathroom");
 }));
 
+test("Furnish this garden puts the standard pieces round the chosen garden, clear of the house and of each other", async () => {
+  const {gardenPieces} = await import(pathToFileURL(join(root, "sentient-dashboard-house-garden.js")));
+  const {FURNITURE} = await import(pathToFileURL(join(root, "sentient-dashboard-house-furniture.js")));
+  const lawn = {id:"lawn", f:0, r:[0, 2, 6, 14], out:1}, house = [{r:[0, -6, 6, 2]}];
+  const set = gardenPieces(lawn, house, FURNITURE, (piece) => piece.r);
+  assert.equal(set.length, 14);
+  for (const [i, {r}] of set.entries()) {
+    assert.ok(r[0] >= 0 && r[2] <= 6 && r[3] <= 14 && r[1] >= 3 - 1e-9, `inside, and a metre off the back door: ${r}`);
+    for (const other of set.slice(i + 1)) assert.ok(r[2] < other.r[0] || other.r[2] < r[0] || r[3] < other.r[1] || other.r[3] < r[1], "nothing on top of anything");
+  }
+  assert.equal(gardenPieces({...lawn, r:[0, 2, 3, 6]}, house, FURNITURE, (piece) => piece.r).length, 3, "a small one gets a few");
+  assert.deepEqual(gardenPieces(lawn, house, FURNITURE, () => null), []);
+});
+
+test("one tap in the layout editor furnishes the chosen garden, and Undo takes it all back", async () => withPage({width:1000, height:800}, async ({page, openLayout}) => {
+  await openLayout({floors:[{id:"f", name:"Ground"}], rooms:[{id:"house", name:"House", f:0, r:[0,0,4,3], kind:"none"},
+    {id:"yard", name:"Garden", f:0, r:[0,3,6,11], kind:"garden", out:1}], openings:[], stairs:[], items:[], places:{}});
+  const editor = page.locator(".house-editor"), items = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek().plan.items.length);
+  const label = await editor.locator("svg.board text", {hasText:"Garden"}).first().boundingBox();
+  await page.mouse.click(label.x + label.width / 2, label.y + label.height / 2);
+  await editor.locator("[data-e=gardenset]").click();
+  assert.ok(await items() >= 8);
+  await editor.locator("[data-e=undo]").click();
+  assert.equal(await items(), 0);
+}));
+
 test("the layout editor can be locked, shows the floor in 3D, traces a picture and loads a restore point", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   await page.evaluate(() => {

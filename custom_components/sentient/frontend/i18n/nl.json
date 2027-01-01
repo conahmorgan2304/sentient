@@ -2079,5 +2079,7 @@
  "rooms": "kamers",
  "items": "voorwerpen",
  "Nothing is kept yet.": "Er is nog niets bewaard.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Geladen. Controleer het en druk op Opslaan om het te houden, of op Ongedaan maken om terug te gaan."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Geladen. Controleer het en druk op Opslaan om het te houden, of op Ongedaan maken om terug te gaan.",
+ "Furnish this garden": "Deze tuin inrichten",
+ "There isn’t room for anything more here.": "Hier is geen plek meer voor iets."
 }

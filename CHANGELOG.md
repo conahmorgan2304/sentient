@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.50.0
+
+- **Edit house layout, Furnish this garden:** choose a garden and one tap puts planters, shrubs, a tree, seating, a barbecue and a bin round it, clear of the house. Move or remove any of them afterwards. It has its own switch in Settings.
+
 ## 2.49.0
 
 - **3D house, the menus as drawn (new look):** the Look menu shows a picture of each style and has wall height (Low, Half, Full), Warm home after sunset, Furniture, Device buttons and labels (Names, Temperature, Off). Find, Look, Safety, Dashboard and Close sit down the right; floors on the left have pictures, with a Gardens button. A room's panel has its lights, blind, devices in a grid, scenes and Lights off.

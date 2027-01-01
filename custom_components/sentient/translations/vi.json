@@ -559,7 +559,8 @@
           "keep_corrections": "Giữ đúng những gì bạn đã sửa",
           "learn_levels": "Học cách bạn thích",
           "write_ups": "Ghi lại những gì nó không sửa được",
-          "sentient_dashboard_house_humidity": "Chế độ xem độ ẩm"
+          "sentient_dashboard_house_humidity": "Chế độ xem độ ẩm",
+          "sentient_dashboard_house_garden_starter": "Bày vườn nhanh"
         },
         "data_description": {
           "motion_window": "Cần cân nhắc bao nhiêu phút lịch sử chuyển động khi quyết định mọi người đang ở đâu.",
@@ -1084,7 +1085,8 @@
           "keep_corrections": "Khi bạn đã nói không dùng thiết bị nào (“hệ thống sưởi là nồi hơi, không phải máy sưởi”) mà AI vẫn dùng, thiết bị đó được trả lại ngay và thiết bị đúng được dùng. Thiết bị do chính bạn gọi tên không bao giờ bị trả lại. Tắt: AI vẫn nhận các chỉnh sửa nhưng không bị bắt buộc.",
           "learn_levels": "Học độ sáng và nhiệt độ mọi người tự chọn vào từng thời điểm trong ngày, và dựa vào đó khi bạn không nói mức. Không có gì tự thay đổi, và không học khi có khách. Tắt sẽ xóa những gì đã học.",
           "write_ups": "Khi bật suy nghĩ nền và nhật ký độ tin cậy, trợ lý giọng nói có thể hỏi lại một câu đơn giản. Tối đa một lần mỗi đêm, AI Task nhận bản tóm tắt lỗi và mã Sentient, không kèm bản chép lời hay tập lệnh của nhà. Xem đề xuất sửa lỗi trên trang Tâm trí. Tắt tùy chọn này sẽ xóa báo cáo.",
-          "sentient_dashboard_house_humidity": "Chế độ xem độ ẩm cạnh Nhiệt và độ ẩm từng phòng trên thẻ của phòng. Đọc cảm biến của các khu vực và không lưu gì."
+          "sentient_dashboard_house_humidity": "Chế độ xem độ ẩm cạnh Nhiệt và độ ẩm từng phòng trên thẻ của phòng. Đọc cảm biến của các khu vực và không lưu gì.",
+          "sentient_dashboard_house_garden_starter": "Nút Bày trí khu vườn này trong trình sửa mặt bằng đặt chậu cây, bụi cây và chỗ ngồi quanh vườn chỉ với một chạm. Khi tắt, nút bị ẩn; đồ đã đặt vẫn giữ."
         }
       },
       "memories": {

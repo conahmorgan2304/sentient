@@ -559,7 +559,8 @@
           "keep_corrections": "Holde seg til rettelsene dine",
           "learn_levels": "Lære hvordan du liker det",
           "write_ups": "Skrive opp det den ikke kan fikse",
-          "sentient_dashboard_house_humidity": "Fuktighetsvisning"
+          "sentient_dashboard_house_humidity": "Fuktighetsvisning",
+          "sentient_dashboard_house_garden_starter": "Hagestarter"
         },
         "data_description": {
           "motion_window": "Hvor mange minutter med bevegelseshistorie som skal veies opp når man bestemmer hvor folk er.",
@@ -1084,7 +1085,8 @@
           "keep_corrections": "Når du har sagt hvilken enhet som ikke skal brukes («varmen er kjelen, ikke ovnen») og KI-en bruker den likevel, settes den straks tilbake og riktig enhet brukes. En enhet du selv nevner, settes aldri tilbake. Av: KI-en får fortsatt rettelsene, men de håndheves ikke.",
           "learn_levels": "Lærer hvilken lysstyrke og temperatur folk selv velger til ulike tider av døgnet, og går etter det når du ikke oppgir et nivå. Ingenting endres av seg selv, og ingenting læres med gjester i huset. Slår du av, slettes det som er lært.",
           "write_ups": "Når bakgrunnstenking og pålitelighetsloggen er på, kan stemmeassistenten gjenta et enkelt spørsmål. Høyst én gang per natt får AI Task en feiloversikt og Sentient-kode uten samtaleutskrifter eller husets skript. Se forslag på Sinn-siden. Deaktivering sletter rapportene.",
-          "sentient_dashboard_house_humidity": "En fuktighetsvisning ved siden av Varme og hvert roms fuktighet på kortet. Den leser områdenes sensorer og lagrer ingenting."
+          "sentient_dashboard_house_humidity": "En fuktighetsvisning ved siden av Varme og hvert roms fuktighet på kortet. Den leser områdenes sensorer og lagrer ingenting.",
+          "sentient_dashboard_house_garden_starter": "En knapp, Innred denne hagen, i redigering av husplanen som med ett trykk setter plantekasser, busker og sitteplasser i en hage. Av skjuler den; plasserte ting blir stående."
         }
       },
       "memories": {

@@ -2079,5 +2079,7 @@
  "rooms": "huonetta",
  "items": "esinettä",
  "Nothing is kept yet.": "Mitään ei ole vielä tallessa.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Ladattu. Tarkista se ja säilytä painamalla Tallenna, tai palaa painamalla Kumoa."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Ladattu. Tarkista se ja säilytä painamalla Tallenna, tai palaa painamalla Kumoa.",
+ "Furnish this garden": "Kalusta tämä puutarha",
+ "There isn’t room for anything more here.": "Tänne ei mahdu enää mitään."
 }

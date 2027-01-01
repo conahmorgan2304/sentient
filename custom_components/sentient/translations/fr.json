@@ -559,7 +559,8 @@
           "keep_corrections": "Respecter tes corrections",
           "learn_levels": "Apprendre tes préférences",
           "write_ups": "Rédiger ce qu'il ne peut pas réparer",
-          "sentient_dashboard_house_humidity": "Vue Humidité"
+          "sentient_dashboard_house_humidity": "Vue Humidité",
+          "sentient_dashboard_house_garden_starter": "Jardin prêt à l’emploi"
         },
         "data_description": {
           "motion_window": "Nombre de minutes d’historique de mouvement utilisées pour déterminer où se trouvent les personnes.",
@@ -1084,7 +1085,8 @@
           "keep_corrections": "Quand tu as dit quel appareil ne pas utiliser (« le chauffage, c'est la chaudière, pas le radiateur d'appoint ») et que l'IA l'utilise quand même, il est aussitôt remis comme avant et le bon est utilisé. Un appareil que tu nommes toi-même n'est jamais remis. Désactivé : l'IA reçoit toujours les corrections, sans qu'elles soient imposées.",
           "learn_levels": "Apprend la luminosité et la température que chacun choisit à chaque moment de la journée, et s'y fie quand tu ne donnes pas de niveau. Rien n'est changé tout seul et rien n'est appris en présence d'invités. Désactiver efface ce qui a été appris.",
           "write_ups": "Si la réflexion en arrière-plan et le journal de fiabilité sont activés, l’assistant vocal peut reposer une question simple. Au plus une fois par nuit, AI Task reçoit un résumé du problème et du code de Sentient, sans transcription ni script du foyer. Consultez les suggestions dans Esprit. La désactivation efface les rapports.",
-          "sentient_dashboard_house_humidity": "Une vue Humidité à côté de Chaleur, et l’humidité de chaque pièce sur sa carte. Elle lit les capteurs de vos pièces et n’enregistre rien."
+          "sentient_dashboard_house_humidity": "Une vue Humidité à côté de Chaleur, et l’humidité de chaque pièce sur sa carte. Elle lit les capteurs de vos pièces et n’enregistre rien.",
+          "sentient_dashboard_house_garden_starter": "Un bouton Aménager ce jardin dans l’édition du plan qui place en un geste jardinières, arbustes et assises autour d’un jardin. Désactivé, il est masqué ; les éléments placés restent."
         }
       },
       "memories": {
