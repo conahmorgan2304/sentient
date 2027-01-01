@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "스피커에 “where is the vacuum?”라고 물으면 어느 방인지 알려 주고, 3D 집을 보여 주는 벽 태블릿도 그곳으로 이동합니다.",
  "Fence round this garden": "이 정원을 두른 울타리",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D 하우스: 집 배치 편집에서 정원의 자동 울타리를 끌 수 있습니다.",
- "Ask what was on a shared calendar yesterday or earlier.": "공유 캘린더에 어제나 그 전에 무엇이 있었는지 물어보세요."
+ "Ask what was on a shared calendar yesterday or earlier.": "공유 캘린더에 어제나 그 전에 무엇이 있었는지 물어보세요.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 활동에 Sentient가 무엇을 왜 바꿨는지 표시할 수 있습니다. 설정에서 켜세요."
 }

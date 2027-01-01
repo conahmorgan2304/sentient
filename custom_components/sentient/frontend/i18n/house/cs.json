@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Zeptejte se reproduktoru „where is the vacuum?“ a uslyšíte, ve které místnosti je; nástěnný tablet se 3D domem tam také přejde.",
  "Fence round this garden": "Plot kolem této zahrady",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D dům: automatický plot zahrady lze vypnout v úpravě půdorysu domu.",
- "Ask what was on a shared calendar yesterday or earlier.": "Zeptejte se, co bylo ve sdíleném kalendáři včera nebo dříve."
+ "Ask what was on a shared calendar yesterday or earlier.": "Zeptejte se, co bylo ve sdíleném kalendáři včera nebo dříve.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Aktivita v Home Assistantu umí říct, co Sentient přepnul a proč. Zapněte v Nastavení."
 }

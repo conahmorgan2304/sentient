@@ -524,7 +524,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_AUTO_BACKUP, CONF_BACKUP_KEEP,
     ]),
     ("memory", "Memory & learning", "mdi:database-clock-outline", "The house ledger of every change and what caused it, what's usual when, beliefs it tests each night, learning from how people react, and saving AI calls. Kept in Sentient's own database; nothing leaves the house.", [
-        "house_ledger", "unexplained_changes", "unexplained_entities", "expectations", "surprise_gating", "situations",
+        "house_ledger", "activity_entries", "unexplained_changes", "unexplained_entities", "expectations", "surprise_gating", "situations",
         "beliefs", "learn_reactions", "ai_case_memory", "memory_tags", "memory_upkeep", "watch_actions", "sequence_watches",
         CONF_REPEAT_REMINDERS, CONF_REMINDER_REPEAT_SECONDS, CONF_REMINDER_DURATION_SECONDS,
         "memory_time", "who_where", "tap_presence", "big_plans", "self_grading", "memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model", "voice_speed_watchdog", "voice_speed_restart", "incident_stages",
@@ -2551,7 +2551,7 @@ SECTIONS["memory"] = _sections("memory",
     ("Learning", ["unexplained_changes", "unexplained_entities", "surprise_gating", "ai_case_memory",
                   "incident_stages"]),
     ("People", ["who_where", "tap_presence"]),
-    ("Advanced", ["memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model",
+    ("Advanced", ["activity_entries", "memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model",
                   "voice_speed_watchdog", "voice_speed_restart", "reminder_repeat_seconds", "reminder_duration_seconds"]))
 
 SECTIONS["page"] = _sections("page",

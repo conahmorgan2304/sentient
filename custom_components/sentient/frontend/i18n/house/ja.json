@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "スピーカーに「where is the vacuum?」と聞くと部屋を教えます。3Dハウスを表示中の壁掛けタブレットもそこへ移動します。",
  "Fence round this garden": "この庭を囲むフェンス",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3Dハウス：庭の自動フェンスは、間取りの編集でオフにできます。",
- "Ask what was on a shared calendar yesterday or earlier.": "共有カレンダーの昨日やそれ以前の予定を聞けます。"
+ "Ask what was on a shared calendar yesterday or earlier.": "共有カレンダーの昨日やそれ以前の予定を聞けます。",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant のアクティビティに、Sentient が何をなぜ切り替えたかを表示できます。設定でオンにします。"
 }

@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Bir hoparlöre “where is the vacuum?” diye sorup hangi odada olduğunu duyun; 3D evi gösteren duvar tableti de oraya gider.",
  "Fence round this garden": "Bu bahçenin çevresinde çit",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3B ev: bahçenin otomatik çiti, ev planını düzenlerken kapatılabilir.",
- "Ask what was on a shared calendar yesterday or earlier.": "Paylaşılan bir takvimde dün veya daha önce ne olduğunu sorun."
+ "Ask what was on a shared calendar yesterday or earlier.": "Paylaşılan bir takvimde dün veya daha önce ne olduğunu sorun.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant Etkinlik, Sentient'in neyi neden değiştirdiğini gösterebilir. Ayarlar'dan açın."
 }

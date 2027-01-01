@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Ρωτήστε ένα ηχείο «where is the vacuum?» και ακούστε σε ποιο δωμάτιο είναι· ένα tablet τοίχου με το 3D σπίτι πηγαίνει επίσης εκεί.",
  "Fence round this garden": "Φράχτης γύρω από αυτόν τον κήπο",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Τρισδιάστατο σπίτι: ο αυτόματος φράχτης ενός κήπου απενεργοποιείται από την επεξεργασία της κάτοψης.",
- "Ask what was on a shared calendar yesterday or earlier.": "Ρωτήστε τι υπήρχε σε ένα κοινόχρηστο ημερολόγιο χθες ή νωρίτερα."
+ "Ask what was on a shared calendar yesterday or earlier.": "Ρωτήστε τι υπήρχε σε ένα κοινόχρηστο ημερολόγιο χθες ή νωρίτερα.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Η Δραστηριότητα του Home Assistant μπορεί να λέει τι άλλαξε το Sentient και γιατί. Ενεργοποιήστε το στις Ρυθμίσεις."
 }

@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "向喇叭問「where is the vacuum?」即可聽到它在哪個房間；正在顯示 3D 房屋的壁掛平板也會移到那裡。",
  "Fence round this garden": "環繞此花園的柵欄",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D 房屋：可在編輯房屋配置中關閉花園的自動柵欄。",
- "Ask what was on a shared calendar yesterday or earlier.": "可以詢問共用行事曆中昨天或更早的行程。"
+ "Ask what was on a shared calendar yesterday or earlier.": "可以詢問共用行事曆中昨天或更早的行程。",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 的活動記錄可以標明 Sentient 改了什麼以及原因。請在設定中開啟。"
 }

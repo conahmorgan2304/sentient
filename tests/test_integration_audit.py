@@ -17,8 +17,9 @@ from custom_components.sentient.websocket import GROUPS
 ROOT = Path(__file__).parents[1] / "custom_components" / "sentient"
 FRONTEND = ROOT / "frontend"
 
-# What Home Assistant loads by name: the integration, its config flow and platforms, diagnostics and repairs.
-ENTRY_POINTS = {"__init__", "config_flow", "diagnostics", "system_health", "repairs"}
+# What Home Assistant loads by name: the integration, its config flow and platforms, diagnostics, repairs and the
+# Activity (logbook) descriptions.
+ENTRY_POINTS = {"__init__", "config_flow", "diagnostics", "system_health", "repairs", "logbook"}
 
 # Reachable only from the developer tool scripts/cognitive_replay.py (not at run time). Accepted: it's the
 # offline replay of security scenarios, kept with the integration so it uses the same rules.

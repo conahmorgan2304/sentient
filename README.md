@@ -122,7 +122,7 @@ A briefing can cover the weather, reminders, calendar, to-do lists, visitors, op
 
 > "When did we last have the heating on all night?" · "What's been used most this week?" · "What filter does the air purifier need?"
 
-- **The house's history.** Sentient keeps a record of what changed and what caused it: a person, a voice request, an automation, Sentient itself or something Home Assistant can't see. Ask why something happened, or which device was used most. [How it explains things](docs/BEHAVIOUR_EXPLANATIONS.md)
+- **The house's history.** Sentient keeps a record of what changed and what caused it: a person, a voice request, an automation, Sentient itself or something Home Assistant can't see. Ask why something happened, or which device was used most. Switch on **Name Sentient's actions in Activity** and Home Assistant's own Activity also says what Sentient changed and why. [How it explains things](docs/BEHAVIOUR_EXPLANATIONS.md)
 - **Life at home, for years.** One line a day per device answers questions far older than Home Assistant's own history.
 - **Your documents.** Put manuals, warranties and receipts in a folder and ask about them. The answer says which page it is on.
 - **The web**, through the Voice Satellite LLM Tools companion or your own SearXNG.

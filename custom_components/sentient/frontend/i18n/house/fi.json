@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Kysy kaiuttimelta ”where is the vacuum?” ja kuule, missä huoneessa se on; myös 3D-taloa näyttävä seinätabletti siirtyy sinne.",
  "Fence round this garden": "Aita tämän puutarhan ympärillä",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-talo: puutarhan automaattisen aidan voi poistaa talon pohjapiirroksen muokkauksessa.",
- "Ask what was on a shared calendar yesterday or earlier.": "Kysy, mitä jaetussa kalenterissa oli eilen tai aiemmin."
+ "Ask what was on a shared calendar yesterday or earlier.": "Kysy, mitä jaetussa kalenterissa oli eilen tai aiemmin.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistantin tapahtumat voivat kertoa, mitä Sentient muutti ja miksi. Ota käyttöön asetuksista."
 }

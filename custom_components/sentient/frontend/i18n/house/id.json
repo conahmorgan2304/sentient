@@ -2858,5 +2858,6 @@
  "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Tanyakan ke speaker “where is the vacuum?” untuk mendengar ruangannya; tablet dinding yang menampilkan rumah 3D juga menuju ke sana.",
  "Fence round this garden": "Pagar di sekeliling taman ini",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Rumah 3D: pagar otomatis taman bisa dimatikan di Edit denah rumah.",
- "Ask what was on a shared calendar yesterday or earlier.": "Tanyakan apa yang ada di kalender bersama kemarin atau sebelumnya."
+ "Ask what was on a shared calendar yesterday or earlier.": "Tanyakan apa yang ada di kalender bersama kemarin atau sebelumnya.",
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Aktivitas Home Assistant kini bisa menyebut apa yang diubah Sentient dan mengapa. Aktifkan di Pengaturan."
 }
