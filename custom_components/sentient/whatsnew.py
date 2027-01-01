@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.23": [
+        "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.",
+    ],
     "2.47.22": [
         "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.",
     ],

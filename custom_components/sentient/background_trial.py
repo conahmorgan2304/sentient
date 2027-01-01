@@ -84,7 +84,7 @@ GUARDED_FAMILIES = {"briefing", "worth saying?", "the story of the day", "write 
 DECISION_FAMILIES = {"worth saying?", "tomorrow"}
 # These callers explicitly select smart_ai_task ahead of the ordinary provider.
 SMART_FAMILIES = {"overnight reflection", "write up a fault"}
-DETERMINISTIC_FAMILIES = frozenset({"briefing", "the story of the day"})
+DETERMINISTIC_FAMILIES = frozenset({"briefing", "the story of the day", "overnight reflection"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,9 +96,9 @@ class _RecordedReference:
 
 
 @contextmanager
-def evidence_check(kind, check, *, current=None, tag_subset=None, local_shape=None):
+def evidence_check(kind, check, *, current=None, tag_subset=None, local_shape=None, recorded_probe=None):
     """Supply an existing caller's local guard, never a field sent to a model."""
-    token = TRIAL_CHECK.set((kind, check, current, tag_subset, local_shape))
+    token = TRIAL_CHECK.set((kind, check, current, tag_subset, local_shape, recorded_probe))
     try:
         yield
     finally:
@@ -263,7 +263,7 @@ class BackgroundTrial:
         self.day = ""
         self.attempts = 0
         self.task = None
-        self._waiting = {}  # kind -> (resume, expires); never persisted
+        self._waiting = {}  # kind -> (resume, expires, stale_reason); never persisted
         self._wake = None
         self._interrupted = False
         self.recovery_until = 0.0
@@ -305,19 +305,33 @@ class BackgroundTrial:
         self._wake = None
         self._drain()
 
+    def _prune_waiting(self):
+        """Release expired or superseded snapshots before they block fresh work."""
+        now = monotonic()
+        for kind, (_, expires, stale_reason) in list(self._waiting.items()):
+            try:
+                reason = stale_reason()
+            except Exception:  # noqa: BLE001 - an uncertain snapshot is not safe to retain
+                reason = "cancelled"
+            if reason is None and now >= expires:
+                reason = "expired_waiting"
+            if reason is not None:
+                del self._waiting[kind]
+                # Privacy, profile and settings invalidation must not recreate
+                # counters for a cleared or obsolete comparison.
+                if reason != "cancelled":
+                    self.skip(reason, kind)
+
     def _drain(self):
         """Start the oldest waiting comparison, if this is a quiet moment."""
         if not self._waiting:
             return
+        self._prune_waiting()
         now = monotonic()
-        for kind, (_, expires) in list(self._waiting.items()):
-            if now >= expires:
-                del self._waiting[kind]
-                self.skip("expired_waiting", kind)
         if (self.task is None and self._waiting and self.recovery_until <= now
                 and not self.owner._background_busy()):
             kind = next(iter(self._waiting))
-            resume, expires = self._waiting.pop(kind)
+            resume, expires, _stale_reason = self._waiting.pop(kind)
             from contextvars import Context
 
             # Do not inherit another caller's receipt or review ContextVars.
@@ -851,6 +865,24 @@ class BackgroundTrial:
                 return
             if not isinstance(selected, tuple) or len(selected) != 3:
                 self.skip("long_prompt", kind)
+                # An oversized full reflection can still rehearse a strictly
+                # bounded recorded-source selection. This is not a substitute
+                # response, a paired decision, or evidence of readiness.
+                probe = (evidence[5] if not _recorded and kind == "overnight reflection"
+                         and evidence and evidence[0] == kind and len(evidence) > 5
+                         and callable(evidence[2]) else None)
+                if callable(probe):
+                    from .background_fixtures import configured_candidate
+
+                    if configured_candidate(owner) == key[1]:
+                        try:
+                            prepared = probe()
+                            if prepared is not None and evidence[2]():
+                                probe_shape, probe_value = prepared
+                                return self.consider(None, None, _recorded=_RecordedReference(
+                                    kind, probe_shape, probe_value, evidence[2]))
+                        except Exception:  # noqa: BLE001 - never interfere with the completed primary
+                            _LOGGER.debug("Could not start a recorded reflection probe", exc_info=True)
                 return
             prompt, result, check = selected
             if (not isinstance(prompt, str) or len(prompt) + len(hint) + 1 > MAX_PROMPT
@@ -936,12 +968,18 @@ class BackgroundTrial:
         def wait(retried):
             """Hold this comparison for a quiet moment. Only a source that can
             be proven current later may be retained."""
-            if (source_current is None or kind in self._waiting or len(self._waiting) >= MAX_WAITING
-                    or not unchanged()):
+            if source_current is None or not unchanged() or not evidence_ready():
                 return False
-            if not evidence_ready():
+            self._prune_waiting()
+            if kind in self._waiting or len(self._waiting) >= MAX_WAITING:
                 return False
-            self._waiting[kind] = (resumer(retried), _expires or monotonic() + WAIT_SECONDS)
+
+            def stale_reason():
+                if not unchanged():
+                    return "cancelled"
+                return None if evidence_ready() else "stale_source"
+
+            self._waiting[kind] = (resumer(retried), _expires or monotonic() + WAIT_SECONDS, stale_reason)
             self._arm()
             return True
 

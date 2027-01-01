@@ -70,6 +70,53 @@ _FIX = re.compile(r"^\[?([0-9a-f]{8})\]?\s*[:\-–—]\s*(.+)$")
 PRIVATE = ("password", "pin ", "card", "account number", "bank", "salary", "diagnos", "medication", "illness")
 
 
+def reflection_source_probe(log, *, private_check=None):
+    """Rehearse source selection on a small, actual day-log slice.
+
+    Not a reflection answer: exact eligibility is decided from recorded source
+    categories. No conversation, inferred memories or private remarks needed.
+    """
+    from .evidence import sensitive_reading
+    from .local_shapes import LocalShape
+
+    important_kinds = {"health", "visitor", "watch", "security", "critical"}
+    routine_kinds = {"light", "noticed", "mode"}
+    important, routine = [], []
+    for line in reversed(log):
+        match = re.match(r"^\S{3} \d{2}:\d{2} \[([a-z]+)\] (.+)$", line)
+        if (match is None or len(line) > 220 or sensitive_reading(line)
+                or any(word in line.casefold() for word in PRIVATE)
+                or (private_check is not None and private_check(line))
+                or line in important or line in routine):
+            continue
+        kind = match[1]
+        if kind in important_kinds and len(important) < 4:
+            important.append(line)
+        elif kind in routine_kinds and len(routine) < 2:
+            routine.append(line)
+    if not important or not routine:
+        return None
+    # Interleave source classes rather than leaking the answer through ordering.
+    lines = sorted(important + routine)
+    options = {f"include_{i}": line for i, line in enumerate(lines, 1)}
+    expected = {key: line in important for key, line in options.items()}
+    structure = {key: {"description": "Include this recorded line in a short noteworthy day summary",
+                       "required": True, "selector": {"boolean": {}}} for key in options}
+    instructions = (
+        "Select every recorded row labelled health, visitor, watch, security or critical; "
+        "exclude routine light, noticed and mode entries. Each field refers to one actual log line. "
+        "Choose only the relevant IDs, no prose, no memory changes, no guessing. A held notice is not speech.\n"
+        + "\n".join(f"{key}: {line}" for key, line in options.items())
+    )
+
+    def decode(value):
+        if not isinstance(value, dict) or set(value) != set(options) or any(type(v) is not bool for v in value.values()):
+            return None
+        return value
+
+    return LocalShape(instructions, structure, decode), expected
+
+
 class Reflection:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
         self.hass = hass
@@ -396,7 +443,13 @@ class Reflection:
         # Retain a bounded comparison of this exact snapshot only until a
         # later reflection or a privacy/settings change. No proof of factual
         # accuracy or permission to learn is inferred from shape success.
-        with evidence_check("overnight reflection", None, current=trial_current):
+        def recorded_probe():
+            from .members import active
+
+            people = active(self.hass)
+            return reflection_source_probe(log, private_check=people.names_a_child if people is not None else None)
+
+        with evidence_check("overnight reflection", None, current=trial_current, recorded_probe=recorded_probe):
             response = await async_generate(self.hass, data)
         if not current():
             return {"skipped": "reflection changed while waiting; nothing was kept"}

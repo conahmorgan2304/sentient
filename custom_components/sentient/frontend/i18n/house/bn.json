@@ -1,4 +1,5 @@
 {
+ "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "স্থানীয় পটভূমির পরীক্ষা Sentient যা বলে বা শেখে তা না বদলে সংক্ষিপ্ত পূর্বাভাস ও নথিভুক্ত কার্যকলাপ ব্যবহার করতে পারে।",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "মূল এআই নির্দেশনা দীর্ঘ হলেও স্থানীয় পটভূমির এআই ছোট প্রমাণভিত্তিক অনুরোধ পরীক্ষা করতে পারে।",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "পটভূমির এআই পরীক্ষা ভয়েস সহকারী নিষ্ক্রিয় হওয়া পর্যন্ত অপেক্ষা করতে পারে এবং এখন দৈনিক পূর্বাভাস ও স্মৃতি পর্যালোচনা যাচাই করে।",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "ঘরের পূর্বাভাস এখন নির্ভুলতা বাড়লে দৈনিক উষ্ণ ও শীতল হওয়ার ধরন শেখে এবং আপডেটের পর বিদ্যমান ঘরগুলো পুনরায় পরীক্ষা করে।",

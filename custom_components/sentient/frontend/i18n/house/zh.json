@@ -1,4 +1,5 @@
 {
+ "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "本地后台测试可使用精简预测和已记录活动，而不改变 Sentient 的发言或学习内容。",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "即使原始 AI 提示很长，本地后台 AI 也能测试以证据为基础的较小请求。",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "后台 AI 测试可以等到语音助手空闲时再运行，现在也会检查每日预测和记忆回顾。",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "房间预测现在会在提高准确度时学习每日升温和降温模式，并在更新后重新检查现有房间。",

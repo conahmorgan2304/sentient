@@ -10,6 +10,8 @@ on when someone turns up. Never with guests in.
 from __future__ import annotations
 
 import asyncio
+import json
+import re
 from datetime import date, datetime, timedelta
 import logging
 from pathlib import Path
@@ -45,6 +47,8 @@ def plain_heads_up(facts: dict[str, Any]) -> str:
     weather = facts.get("weather") or {}
     try:
         low = float(weather.get("templow"))
+        if weather.get("temperature_unit") == "°F":
+            low = (low - 32) * 5 / 9
     except (TypeError, ValueError):
         low = None
     if low is not None and low <= 1:
@@ -55,6 +59,118 @@ def plain_heads_up(facts: dict[str, Any]) -> str:
         when, _, what = early[0].partition(" ")
         out.append(f"Early start tomorrow: {what or 'something'} at {when}.")
     return " ".join(out)
+
+def _simple_weather_shape(facts, recent, rules, language, celsius):
+    """Closed weather-only comparison; the model cannot invent another hazard."""
+    from .local_shapes import LocalShape
+    from .numeric import finite_float
+    from .local_shapes import LocalShape
+
+    if (set(facts) != {"tomorrow", "weather"} or celsius is None
+            or language.casefold() not in {"en", "english", "british english", "american english"}):
+        return None
+    weather = facts["weather"]
+    if weather.get("condition") not in {"cloudy", "partlycloudy", "sunny", "clear-night"}:
+        return None
+    # Avoid interpreting unknown units or other weather risks in this narrow
+    # contract. The full evidence prompt remains available for mixed cases.
+    for field, limit in (("wind_speed", 10), ("precipitation", 0), ("precipitation_probability", 20)):
+        if field in weather:
+            value = finite_float(weather[field])
+            if value is None or not 0 <= value <= limit:
+                return None
+    if "temperature" in weather:
+        high = finite_float(weather["temperature"])
+        if high is None:
+            return None
+        if weather.get("temperature_unit") == "°F":
+            high = (high - 32) * 5 / 9
+        if high >= 25 or high < celsius:
+            return None
+
+    # Only make an exact already-warned flag for an explicit, unambiguous
+    # prior warning. Unknown or unrelated previous speech uses the full prompt.
+    earlier = [text for text in recent if isinstance(text, str) and re.search(
+        r"\b(?:frost|freezing|defrost|below zero|subzero|icy|ice)\b", text, re.I)]
+    warned = False
+    if earlier:
+        warned = any(re.search(r"\btomorrow\b", text, re.I)
+                     and re.search(r"\b(?:forecast|expected)\b", text, re.I)
+                     and "?" not in text
+                     and not re.search(r"\b(?:no|not|never|unlikely|cancelled|won['’]t)\b", text, re.I) for text in earlier)
+        if not warned:
+            return None
+    elif recent:
+        return None  # absence of a literal frost word is not certainty about earlier speech
+    risk = celsius <= 0
+    source = {"forecast_min_celsius": celsius, "freezing_risk": risk, "warning_already_given": warned}
+    instructions = (
+        "Report a new freezing risk only when freezing_risk is true AND warning_already_given is false. "
+        "If either condition fails, report_frost is false. These fields are independently sourced. "
+        "No other weather hazard or action can be selected. Follow any house rules. "
+        + json.dumps({**source, "house_rules": rules}, ensure_ascii=False, separators=(",", ":"))
+    )
+    structure = {"report_frost": {"description": "True only for an unreported freezing risk",
+                                  "required": True, "selector": {"boolean": {}}}}
+
+    def decode(value):
+        if (not isinstance(value, dict) or set(value) != {"report_frost"}
+                or type(value["report_frost"]) is not bool):
+            return None
+        report = value["report_frost"]
+        if report and (not risk or warned):
+            return None  # independently false, not a valid quiet/positive comparison
+        return {"speak": report, "message": "Freezing temperatures are forecast tomorrow." if report else ""}
+
+    return LocalShape(instructions, structure, decode)
+
+
+def local_foresight_shape(facts, recent, rules, language, personality):
+    """Complete source-bound prompt for the local comparison, not a live alert."""
+    from .local_shapes import LocalShape
+    from .numeric import finite_float
+
+    weather = facts.get("weather") or {}
+    unit = weather.get("temperature_unit")
+    raw_minimum = weather.get("templow")
+    minimum = None if isinstance(raw_minimum, bool) else finite_float(raw_minimum)
+    typed = {}
+    celsius = None
+    if minimum is not None and unit in ("°C", "°F"):
+        celsius = minimum if unit == "°C" else (minimum - 32) * 5 / 9
+        typed = {"forecast_min_celsius": round(celsius, 2),
+                 "minimum_at_or_below_freezing": celsius <= 0}
+    narrow = _simple_weather_shape(facts, recent, rules, language, celsius)
+    if narrow is not None:
+        return narrow
+    source = {"facts": facts, "verified_weather_fields": typed,
+              "previous_announcements": recent, "house_rules": rules}
+    structure = {
+        "speak": {"description": "A NEW actionable preparation worth saying tonight", "required": True,
+                  "selector": {"boolean": {}}},
+        "message": {"description": "At most two grounded sentences, empty when speak is false",
+                    "required": True, "selector": {"text": {}}},
+    }
+    instructions = (
+        "Decide whether tomorrow needs a NEW useful heads-up tonight. Ordinary weather is quiet. "
+        "Check explicit appointments, alarms, rain, wind, freezing, heat and animal evidence only if listed. "
+        "Read forecast, earlier announcements and already scheduled alarms as separate sources; do not repeat "
+        "a warning or reminder already given. No invented people, animals, actions, units or weather. "
+        "If nothing new, speak=false and message empty; otherwise use at most two short sentences in "
+        f"{language}. Follow house rules. No greetings or names. {personality}\n"
+        + json.dumps(source, ensure_ascii=False, separators=(",", ":"))
+    )
+
+    def decode(value):
+        if not isinstance(value, dict) or set(value) != {"speak", "message"} or type(value["speak"]) is not bool:
+            return None
+        message = value["message"]
+        if not isinstance(message, str) or bool(message.strip()) != value["speak"]:
+            return None
+        return value
+
+    return LocalShape(instructions, structure, decode)
+
 
 class Foresight:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
@@ -196,6 +312,10 @@ class Foresight:
                             k: f.get(k) for k in ("condition", "temperature", "templow", "precipitation_probability",
                                                   "precipitation", "wind_speed") if f.get(k) is not None
                         }
+                        state = self.hass.states.get(weather_id)
+                        unit = state.attributes.get("temperature_unit") if state is not None else None
+                        if unit in ("°C", "°F"):
+                            out["weather"]["temperature_unit"] = unit
                         break
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug("Foresight couldn't read the forecast: %s", err)
@@ -284,6 +404,9 @@ class Foresight:
             "There is no grounded animal-weather information in the facts: do not offer animal-related weather "
             "preparation, even hypothetically, or infer household pets from earlier remarks, examples or rules. "
         )
+        said_today = self._said_today(rt)
+        language = write_in(self.hass, self.options, spoken=True)
+        personality = personality_line(self.options)
         data: dict[str, Any] = {
             "task_name": "Sentient: tomorrow",
             "instructions": (
@@ -293,9 +416,9 @@ class Foresight:
                 + animal_guidance
                 + "Ordinary weather and ordinary days need nothing: then speak is false. Don't repeat anything an "
                 "alarm will already say tonight, or anything already said today (below), even in other words. "
-                f"If speaking, at most two short, natural sentences in {write_in(self.hass, self.options, spoken=True)}, "
-                "no greetings, no names. " + personality_line(self.options)
-                + (f"\nAlready said out loud today: {said_today}" if (said_today := self._said_today(rt)) else "")
+                f"If speaking, at most two short, natural sentences in {language}, "
+                "no greetings, no names. " + personality
+                + (f"\nAlready said out loud today: {said_today}" if said_today else "")
                 + (f"\nHouse rules:\n{rules}" if rules else "") + f"\nFacts: {facts}"
             ),
             "structure": {
@@ -311,7 +434,9 @@ class Foresight:
                 raise AIUnavailable("today's AI limit is used up")
             from .background_trial import evidence_check
 
-            with evidence_check("tomorrow", None, current=trial_current):
+            with evidence_check("tomorrow", None, current=trial_current,
+                                local_shape=lambda _prompt, _result: local_foresight_shape(
+                                    facts, said_today, rules, language, personality)):
                 response = await async_generate(self.hass, data)
             return (response or {}).get("data") or {}
         except AIUnavailable as err:
