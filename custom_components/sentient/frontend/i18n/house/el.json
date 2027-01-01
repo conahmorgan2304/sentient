@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Ηλεκτρική σκούπα",
  "Games console": "Κονσόλα παιχνιδιών",
  "Home cinema": "Οικιακός κινηματογράφος",
+ "Wall tablet": "Tablet τοίχου",
+ "Wall speaker": "Ηχείο τοίχου",
  "Control panel": "Πίνακας ελέγχου",
  "Server rack": "Ικρίωμα διακομιστών",
  "Home battery": "Οικιακή μπαταρία",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Με σλοβακική φωνή, οι προστατευμένες ενέργειες συσκευών πλέον ρωτώνται και αναφέρονται στα σλοβακικά και απαντώνται με \"áno\" ή \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Τα διαγνωστικά φωνής κρατούν πλέον ποια εργαλεία χρειάστηκε μια αργή απάντηση και παραθέτουν τις φορές που δεν ακούστηκε τίποτα.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Μια δεξιότητα που μόνο απαντά πρέπει πλέον να βρίσκει την απάντηση από το σπίτι και όχι να επαναλαμβάνει σταθερά λόγια.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Οι αναμνήσεις βρίσκονται και με άλλες καθημερινές λέξεις, και μια απάντηση του σπιτιού που λέει τι δεν μπόρεσε να δει δεν μετρά πια ως αναπάντητη."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Οι αναμνήσεις βρίσκονται και με άλλες καθημερινές λέξεις, και μια απάντηση του σπιτιού που λέει τι δεν μπόρεσε να δει δεν μετρά πια ως αναπάντητη.",
+ "New 3D house look": "Νέα εμφάνιση του 3D σπιτιού",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Συμπαγείς τοίχοι και έπιπλα, μια μικρή σφαίρα στη γωνία, κουμπιά για επιλογή ορόφου και μενού «Εμφάνιση» με τρία στυλ. Όταν είναι ανενεργό, το σπίτι φαίνεται όπως πριν. Κάθε οθόνη θυμάται το στυλ που επιλέχθηκε σε αυτήν.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "Το 3D σπίτι έχει πλέον tablet και ηχείο τοίχου για τους τοίχους σας. Προσθέστε τα από την επεξεργασία της διάταξης του σπιτιού.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Το 3D σπίτι έχει νέα εμφάνιση για δοκιμή: συμπαγή δωμάτια, μικρή σφαίρα, κουμπιά ορόφων και τρία στυλ. Ενεργοποιήστε την στις Ρυθμίσεις."
 }

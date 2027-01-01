@@ -858,7 +858,7 @@
         if (!this._house) {
           this._house = createHouse({
             hass:() => this._hass, profile:() => this._profile, plan:() => this._settings?.settings?.house?.plan, cameraViews:() => this._settings?.settings?.house?.cameras !== false,
-            wants:(what) => this._settings?.settings?.house?.[what] !== false, tariff:() => this._settings?.settings?.house?.tariff,
+            wants:(what) => this._settings?.settings?.house?.[what] !== false, solid:() => this._settings?.settings?.house?.solid === true, tariff:() => this._settings?.settings?.house?.tariff,
             speechTargets:() => this._settings?.settings?.house?.speech_targets || [],
             houseView:() => this._houseOnly ? this._config.house_view : undefined,
             houseFloor:() => this._houseOnly ? this._config.house_floor : undefined,

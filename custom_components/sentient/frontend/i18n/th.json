@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "ห้องที่มีผนังเฉียงจะยังคงไม่มีการเชื่อมโยง นำผนังกั้นออกก่อนแก้ไขผนังหรืออุปกรณ์ติดตั้งถาวร",
  "Place unlinked furniture precisely inside the selected triangle.": "วางเฟอร์นิเจอร์ที่ไม่ได้เชื่อมโยงให้อยู่ภายในสามเหลี่ยมที่เลือกอย่างแม่นยำ",
  "Furnish this room": "จัดเฟอร์นิเจอร์ในห้องนี้",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "แก้ไขเส้นขอบภายในสีฟ้าอมเขียวที่บางครั้งมองเห็นทะลุผนังของบ้าน 3D ในมุมมองแบบปิด โดยเฉพาะบนหน้าจอขนาดเล็ก โดยไม่เปลี่ยนพื้นที่ครอบคลุมของกล้อง เส้นขอบภายนอก หรือวัสดุ"
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "แก้ไขเส้นขอบภายในสีฟ้าอมเขียวที่บางครั้งมองเห็นทะลุผนังของบ้าน 3D ในมุมมองแบบปิด โดยเฉพาะบนหน้าจอขนาดเล็ก โดยไม่เปลี่ยนพื้นที่ครอบคลุมของกล้อง เส้นขอบภายนอก หรือวัสดุ",
+ "Look": "รูปลักษณ์",
+ "Neon solid": "นีออนทึบ",
+ "Warm home": "บ้านอบอุ่น",
+ "Blueprint": "พิมพ์เขียว",
+ "Room names": "ชื่อห้อง",
+ "Device buttons": "ปุ่มอุปกรณ์",
+ "All floors": "ทุกชั้น",
+ "Floors": "ชั้น"
 }

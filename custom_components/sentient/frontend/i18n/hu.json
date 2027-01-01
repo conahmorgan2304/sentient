@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "A ferde falú helyiségek hozzárendelés nélkül maradnak. A falak vagy rögzített szerelvények szerkesztése előtt távolítsd el a válaszfalat.",
  "Place unlinked furniture precisely inside the selected triangle.": "Helyezz el nem kapcsolt bútorokat pontosan a kiválasztott háromszögön belül.",
  "Furnish this room": "Helyiség berendezése",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Javítva a zárt 3D-s ház falain időnként átütő ciánkék belső körvonalak hibája, különösen kisebb képernyőkön, a kameralefedettség, a külső körvonalak és az anyagok módosítása nélkül."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Javítva a zárt 3D-s ház falain időnként átütő ciánkék belső körvonalak hibája, különösen kisebb képernyőkön, a kameralefedettség, a külső körvonalak és az anyagok módosítása nélkül.",
+ "Look": "Megjelenés",
+ "Neon solid": "Tömör neon",
+ "Warm home": "Meleg otthon",
+ "Blueprint": "Tervrajz",
+ "Room names": "Helyiségnevek",
+ "Device buttons": "Eszközgombok",
+ "All floors": "Minden szint",
+ "Floors": "Szintek"
 }

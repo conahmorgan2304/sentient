@@ -124,7 +124,7 @@ const KEEP = {
   stairs: ["id", "f", "r", "up", "leg", "finish"],
   items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour", "tilt", "power_sensor", "active_watts"],
 };
-const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
+const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "walltablet", "wallspeaker", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
 const planOf = (P) => ({
   ...Object.fromEntries(
@@ -2165,7 +2165,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         across = (turn >> 1) % 2;
       return { r: boxAt(m[0] - (across ? d : w) / 2, m[1] - (across ? w : d) / 2, across ? d : w, across ? w : d), turn };
     }
-    if (!["hood", "aircon", "panel", "smoke", "battery"].includes(kind)) return null;
+    if (!["hood", "aircon", "panel", "walltablet", "wallspeaker", "smoke", "battery"].includes(kind)) return null;
     const n = nearestWall(centre(), w + 0.2);
     if (!n) return null;
     const { x, k, m } = wallOf(byId(n.room), n.side, n.at),

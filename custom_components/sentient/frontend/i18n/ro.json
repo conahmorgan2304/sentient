@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Camerele cu pereți oblici rămân fără asociere. Îndepărtați peretele despărțitor înainte de a edita pereții sau elementele fixe.",
  "Place unlinked furniture precisely inside the selected triangle.": "Așezați mobilierul neconectat cu precizie în interiorul triunghiului selectat.",
  "Furnish this room": "Mobilați această cameră",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "S-a remediat apariția intermitentă a contururilor interioare cyan prin pereții casei 3D închise, în special pe ecrane mai mici, fără modificarea acoperirii camerelor, a contururilor exterioare sau a materialelor."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "S-a remediat apariția intermitentă a contururilor interioare cyan prin pereții casei 3D închise, în special pe ecrane mai mici, fără modificarea acoperirii camerelor, a contururilor exterioare sau a materialelor.",
+ "Look": "Aspect",
+ "Neon solid": "Neon solid",
+ "Warm home": "Casă caldă",
+ "Blueprint": "Plan tehnic",
+ "Room names": "Numele camerelor",
+ "Device buttons": "Butoanele dispozitivelor",
+ "All floors": "Toate etajele",
+ "Floors": "Etaje"
 }

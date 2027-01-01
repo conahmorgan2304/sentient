@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "비스듬한 벽이 있는 방은 매핑되지 않은 상태로 유지됩니다. 벽이나 고정 설비를 편집하기 전에 칸막이를 제거하세요.",
  "Place unlinked furniture precisely inside the selected triangle.": "선택한 삼각형 안에 연결되지 않은 가구를 정확하게 배치하세요.",
  "Furnish this room": "이 방 꾸미기",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "닫힌 3D 집의 벽을 통해 간헐적으로 청록색 내부 윤곽선이 보이던 문제를 수정했습니다. 특히 작은 화면에서 개선했으며 카메라 범위, 외부 윤곽선 또는 재질은 변경하지 않았습니다."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "닫힌 3D 집의 벽을 통해 간헐적으로 청록색 내부 윤곽선이 보이던 문제를 수정했습니다. 특히 작은 화면에서 개선했으며 카메라 범위, 외부 윤곽선 또는 재질은 변경하지 않았습니다.",
+ "Look": "모양",
+ "Neon solid": "솔리드 네온",
+ "Warm home": "따뜻한 집",
+ "Blueprint": "청사진",
+ "Room names": "방 이름",
+ "Device buttons": "기기 버튼",
+ "All floors": "모든 층",
+ "Floors": "층"
 }

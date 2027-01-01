@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Các phòng có tường chéo vẫn chưa được liên kết. Hãy xóa vách ngăn trước khi chỉnh sửa tường hoặc thiết bị cố định.",
  "Place unlinked furniture precisely inside the selected triangle.": "Đặt đồ nội thất không liên kết chính xác trong tam giác đã chọn.",
  "Furnish this room": "Bố trí nội thất phòng này",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Đã sửa lỗi các đường viền nội thất màu lơ đôi lúc nhìn xuyên qua tường của ngôi nhà 3D khi đóng, nhất là trên màn hình nhỏ, mà không thay đổi phạm vi quan sát của camera, đường viền ngoại thất hay vật liệu."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Đã sửa lỗi các đường viền nội thất màu lơ đôi lúc nhìn xuyên qua tường của ngôi nhà 3D khi đóng, nhất là trên màn hình nhỏ, mà không thay đổi phạm vi quan sát của camera, đường viền ngoại thất hay vật liệu.",
+ "Look": "Giao diện",
+ "Neon solid": "Neon khối",
+ "Warm home": "Nhà ấm áp",
+ "Blueprint": "Bản vẽ kỹ thuật",
+ "Room names": "Tên phòng",
+ "Device buttons": "Nút thiết bị",
+ "All floors": "Tất cả các tầng",
+ "Floors": "Các tầng"
 }

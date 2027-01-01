@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "তির্যক দেয়ালের ঘরগুলো সংযোগহীন থাকবে। দেয়াল বা স্থায়ী সরঞ্জাম সম্পাদনার আগে বিভাজকটি সরান।",
  "Place unlinked furniture precisely inside the selected triangle.": "নির্বাচিত ত্রিভুজের ভিতরে সংযোগহীন আসবাবপত্র সঠিকভাবে রাখুন।",
  "Furnish this room": "এই ঘরটি সাজান",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "বন্ধ 3D বাড়ির দেয়ালের মধ্য দিয়ে মাঝে মাঝে সায়ান অভ্যন্তরীণ রেখা দেখা যাওয়ার সমস্যা ঠিক করা হয়েছে, বিশেষ করে ছোট পর্দায়; ক্যামেরার কভারেজ, বাইরের রেখা বা উপকরণ অপরিবর্তিত রয়েছে।"
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "বন্ধ 3D বাড়ির দেয়ালের মধ্য দিয়ে মাঝে মাঝে সায়ান অভ্যন্তরীণ রেখা দেখা যাওয়ার সমস্যা ঠিক করা হয়েছে, বিশেষ করে ছোট পর্দায়; ক্যামেরার কভারেজ, বাইরের রেখা বা উপকরণ অপরিবর্তিত রয়েছে।",
+ "Look": "চেহারা",
+ "Neon solid": "নিয়ন সলিড",
+ "Warm home": "উষ্ণ ঘর",
+ "Blueprint": "ব্লুপ্রিন্ট",
+ "Room names": "ঘরের নাম",
+ "Device buttons": "ডিভাইস বোতাম",
+ "All floors": "সব তলা",
+ "Floors": "তলা"
 }

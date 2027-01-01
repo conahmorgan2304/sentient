@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Pölynimuri",
  "Games console": "Pelikonsoli",
  "Home cinema": "Kotiteatteri",
+ "Wall tablet": "Seinätabletti",
+ "Wall speaker": "Seinäkaiutin",
  "Control panel": "Ohjauspaneeli",
  "Server rack": "Palvelinkaappi",
  "Home battery": "Kotiakku",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Slovakinkielisellä äänellä suojatut laitetoiminnot kysytään ja raportoidaan nyt slovakiksi, ja niihin vastataan \"áno\" tai \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Puhediagnostiikka tallentaa nyt, mitä työkaluja hidas vastaus tarvitsi, ja luettelee kerrat, joilla mitään ei kuultu.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Pelkästään vastaavan opitun taidon on nyt pääteltävä vastaus kodin tilasta eikä toistettava valmiita sanoja.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Muistot löytyvät myös muilla arkisanoilla, eikä kodin vastausta, joka kertoo, mitä se ei nähnyt, enää lasketa vastaamatta jääneeksi."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Muistot löytyvät myös muilla arkisanoilla, eikä kodin vastausta, joka kertoo, mitä se ei nähnyt, enää lasketa vastaamatta jääneeksi.",
+ "New 3D house look": "3D-talon uusi ulkoasu",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Umpinaiset seinät ja huonekalut, pieni pallo kulmassa, painikkeet kerroksen valintaan ja Ulkoasu-valikko kolmella tyylillä. Pois päältä talo näyttää entiseltään. Jokainen näyttö muistaa sillä valitun tyylin.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D-talossa on seinätabletti ja seinäkaiutin, jotka voi ripustaa seinille. Lisää ne talon pohjapiirroksen muokkauksessa.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D-talossa on uusi kokeiltava ulkoasu: umpinaiset huoneet, pieni pallo, kerrospainikkeet ja kolme tyyliä. Ota se käyttöön asetuksissa."
 }

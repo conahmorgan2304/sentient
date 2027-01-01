@@ -1081,6 +1081,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
     uAmb: { value: 1 },
     uPic: uni.uPic || { value: NO_PICTURE },
     uSun: { value: new T.Vector3() },
+    uFade: { value: 1 },   // how bright the house's own outlines are: the solid look turns them down
   };
   // What isn't shown is put out of sight as a whole, never with a discard here: with one in it, a tablet's graphics chip
   // can no longer skip what is hidden behind something else (19 frames a second instead of 60 on one wall tablet).
@@ -1092,7 +1093,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
     const vec3 STUFF[${STUFF.length}]=vec3[${STUFF.length}](${STUFF.map((c) => `vec3(${c.map((v) => v.toFixed(3)).join()})`).join()});
     void main(){ vQ=aA.w<.5?1.:aA.w<1.5?uOut:1.-uOut; int i=int(aA.z+.5); vR=uR[i]; vH=uH[i]; vS=aA.x; vK=aA.y; vC=aC; vM=STUFF[int(max(0.,-aA.y)+.5)]; vO=ao; vP=position; vN=normal;
       vI=uL[0]*l0.x+uL[1]*l0.y+uL[2]*l0.z+uL[3]*l0.w+uL[4]*l1.x+uL[5]*l1.y+uL[6]*l1.z+uL[7]*l1.w+uL[8]*l2.x+uL[9]*l2.y+uL[10]*l2.z+uL[11]*l2.w+uSun*sun; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); if(vQ<.004) gl_Position=vec4(0.,0.,2.,1.); }`,
-    fragmentShader: `varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR,vC; uniform float uDim,uAmb,uT,uRain; uniform sampler2D uPic;
+    fragmentShader: `varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR,vC; uniform float uDim,uAmb,uT,uRain,uLook; uniform sampler2D uPic;
     float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
     ${COVERS}
     void main(){ vec3 alb=vM*vS; float amb=1.;
@@ -1108,13 +1109,20 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
       if(vK>4.5&&vK<5.5) c=vec3(0.,.42,.44); if(vK>5.5&&vK<9.5) c=vec3(.0,.035,.045)*(vN.y>.5?1.:1.8);
       if(vN.y>.5&&(vK>.5&&vK<3.5||vK>9.5)){ c=mix(c,vR.rgb*(.30+.35*vO)+c*.45,vR.a); }
       if(vK<4.5||vK>9.5) c+=vR.rgb*vR.a*.10*vO+vec3(0.,.10,.11)*vH*(.4+.6*vO);
+      if(uLook>.5){   // the solid look: one soft light from over the viewer's shoulder, darker in corners and at the feet of things
+        float key=.5+.5*max(0.,dot(vN,vec3(.33,.79,.52))), shade=.22+.78*vO*vO;
+        vec3 sky=uLook<1.5?vec3(.34,.52,.62):uLook<2.5?vec3(.66,.52,.38):vec3(.10,.24,.52);
+        vec3 solid=vK>3.5&&vK<4.5?(uLook<1.5?vec3(.40,.50,.56):uLook<2.5?vec3(.60,.52,.43):vec3(.30,.44,.70)):uLook>2.5?vec3(.34)+alb*.4:alb;
+        if(vK>4.5&&vK<5.5) c=uLook<1.5?vec3(0.,.62,.66):uLook<2.5?vec3(.50,.40,.29):vec3(.28,.52,.9);
+        else if(vK<5.5||vK>9.5){ vec3 lamp=alb*vI*4.6; c=mix(c,vec3(0.),uLook>2.5?.75:0.)+solid*sky*key*shade*uAmb*1.15+lamp*(uLook>2.5?.5:.15); }
+      }
       c=1.-exp(-c*1.55); c=pow(c,vec3(.82)); gl_FragColor=vec4(c*uDim,1.)*vQ; }`,
   });
   const group = new T.Group(),
     mesh = new T.Mesh(geo, mat);
   mesh.frustumCulled = false;
   group.add(mesh);
-  const still = new Lines(line.length + 4, uni, u.uDim, u.uShell);
+  const still = new Lines(line.length + 4, uni, u.uDim, u.uShell, u.uFade);
   for (const [a, b, c, al, w, which, covered] of line) still.seg(a, b, c, al, w, 0, which, covered);
   still.end();
   group.add(still.mesh);
@@ -1360,7 +1368,7 @@ export function shellOf(home, f, uni, F) {
       side: T.DoubleSide,
       uniforms: u,
       vertexShader: `attribute vec2 aK; attribute vec4 aPaint; varying vec4 vPaint; uniform vec3 uW[${ROOMS}]; varying vec3 vP,vN,vW; varying float vK; void main(){ vP=position; vN=normal; vK=aK.x; vPaint=aPaint; vW=uW[int(aK.y+.5)]; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `varying vec3 vP,vN,vW; varying vec4 vPaint; varying float vK; uniform float uCut,uWallY,uWallHeight; uniform vec3 uSun,uWay; uniform vec4 uWalls,uRoof,uDoors;
+      fragmentShader: `varying vec3 vP,vN,vW; varying vec4 vPaint; varying float vK; uniform float uCut,uWallY,uWallHeight,uLook; uniform vec3 uSun,uWay; uniform vec4 uWalls,uRoof,uDoors;
       float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
       vec3 made(vec4 paint){ vec2 p=vec2(abs(vN.x)>.5?vP.z:vP.x,vP.y+uWallY); vec3 c=paint.rgb;
         if(paint.w<1.5) return c*(.96+.06*h1(floor(p*40.)));
@@ -1378,6 +1386,8 @@ export function shellOf(home, f, uni, F) {
       else if(vK>1.5&&vK<2.5&&(vPaint.w>.5||uRoof.w>.5)) c=(vPaint.w>.5?vPaint.rgb:uRoof.rgb)*(vN.z>0.?.7:.5)*(.72+.5*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)));
       else if(vK>2.5&&vK<3.5&&uDoors.w>.5) c=uDoors.rgb*.8;
       if(vK<.5||vK>1.5) c+=vec3(.05,.075,.08)*uSun*max(0.,dot(vN,uWay))*(vK>4.5?1.5:vK>1.5&&vK<2.5?.55+.45*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)):1.);
+      if(uLook>.5&&(vK<.5||vK>1.5&&vK<2.5)&&wallPaint.w<.5){ vec3 sky=uLook<1.5?vec3(.30,.48,.58):uLook<2.5?vec3(.62,.48,.34):vec3(.09,.22,.50);
+        float key=.45+.55*max(0.,dot(vN,vec3(.33,.79,.52))); c+=sky*key*(vK<.5?.17*(1.-.3*wallY):.07); }
       // A soft exterior fill reveals material colours without altering the interior or sky.
       c*=1.45; c+=vec3(.009,.012,.013)*lit;
       float d=uCut-vP.y; c+=vec3(.35,1.,1.)*(smoothstep(.05,.0,d)+.35*exp(-d*9.)); c=pow(1.-exp(-c*1.5),vec3(.82)); gl_FragColor=vec4(c,1.); }`,
@@ -1392,7 +1402,7 @@ export function shellOf(home, f, uni, F) {
 
 /* crisp glowing lines, one draw call for the lot */
 export class Lines {
-  constructor(max, uni, dim, shell = { value: 0 }) {
+  constructor(max, uni, dim, shell = { value: 0 }, fade = { value: 1 }) {
     this.max = max;
     const g = (this.g = new T.InstancedBufferGeometry());
     g.setAttribute("position", new T.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
@@ -1414,10 +1424,10 @@ export class Lines {
         blendSrc: T.OneFactor,
         blendDst: T.OneFactor,
         side: T.DoubleSide,
-        uniforms: { ...uni, uDim: dim, uShell: shell },
+        uniforms: { ...uni, uDim: dim, uShell: shell, uFade: fade },
         vertexShader: `attribute vec3 iA,iB; attribute vec4 iC,iW; uniform vec2 uRes; uniform float uPx,uOut,uShell; varying float vS,vL,vQ; varying vec4 vC; varying float vF; varying vec3 vB;
         void main(){ vec4 A=projectionMatrix*modelViewMatrix*vec4(iA,1.),B=projectionMatrix*modelViewMatrix*vec4(iB,1.); vec2 s=(B.xy/B.w-A.xy/A.w)*uRes; float l=length(s); vec2 d=l>1e-4?s/l:vec2(1.,0.),n=vec2(-d.y,d.x); vec4 P=mix(A,B,position.x); P.xy+=(n*position.y+d*(position.x*2.-1.)*.3)*iW.x*2.2*uPx/uRes*P.w; P.z-=.0006*P.w; gl_Position=P; vS=position.y; vL=position.x; vC=iC; vF=iW.y; vQ=(iW.z<.5||iW.z>2.5?1.:iW.z<1.5?uOut:1.-uOut)*(1.-iW.w*uShell); vB=vec3(P.y,P.w,iW.z>2.5?1.:0.); }`,
-        fragmentShader: `varying float vS,vL,vF,vQ; varying vec4 vC; varying vec3 vB; uniform float uT,uDim; uniform vec2 uLow; void main(){ float d=abs(vS); float a=(smoothstep(.42,.16,d)+.22*pow(1.-d,2.))*vC.a*uDim; if(vF>.5) a*=.12+1.6*pow(max(0.,1.-abs(fract(vL-uT*vF)-.5)*2.6),3.); a*=vQ; if(vB.z>.5) a*=clamp((vB.x/vB.y-uLow.x)/uLow.y,0.,1.); gl_FragColor=vec4(vC.rgb*a+vec3(a*a*.18),0.); }`,
+        fragmentShader: `varying float vS,vL,vF,vQ; varying vec4 vC; varying vec3 vB; uniform float uT,uDim,uFade; uniform vec2 uLow; void main(){ float d=abs(vS); float a=(smoothstep(.42,.16,d)+.22*pow(1.-d,2.))*vC.a*uDim*uFade; if(vF>.5) a*=.12+1.6*pow(max(0.,1.-abs(fract(vL-uT*vF)-.5)*2.6),3.); a*=vQ; if(vB.z>.5) a*=clamp((vB.x/vB.y-uLow.x)/uLow.y,0.,1.); gl_FragColor=vec4(vC.rgb*a+vec3(a*a*.18),0.); }`,
       }),
     );
     this.mesh.frustumCulled = false;
@@ -1914,6 +1924,16 @@ export function perform(piece, { lines: L, screen }, k, clock) {
     for (let i = 0; i < 5; i++) L.seg(p(w * (0.1 + i * 0.2), 0.12, d * 0.9), p(w * (0.1 + i * 0.2), 0.58, d * 0.9), warm, (0.6 + 0.3 * Math.sin(clock * 2 + i)) * k, 3);
     wisps(6, 0.62, 0.5, w * 0.4, warm, 0.85, 0.32);
     return [p(cx, 0.4, d + 0.1), [0.55 * k, 0.17 * k, 0.03 * k], 1.9];
+  }
+  if (piece.kind === "wallspeaker") {
+    // sound coming off the wall: rings opening outwards from the puck
+    const beat = 0.6 + 0.4 * Math.abs(Math.sin(clock * 3.1));
+    loop(cx, 0.98, d + 0.01, size * 0.5, 1, ICE, beat * k, 3, 18);
+    for (let i = 0; i < 3; i++) {
+      const u = (clock * 0.45 + i / 3) % 1;
+      loop(cx, 0.98, d + 0.02 + u * 0.4, size * 0.5 + u * 0.3, 1, [0.55, 0.45, 1], (1 - u) * 0.9 * k, 2.6, 26);
+    }
+    return [p(cx, 0.98, d + 0.2), [0.2 * k * beat, 0.18 * k * beat, 0.5 * k * beat], 1.2];
   }
   if (piece.kind === "speaker") {
     // sound going out, and the notes of it going up: that something is playing, never how loud each beat really is

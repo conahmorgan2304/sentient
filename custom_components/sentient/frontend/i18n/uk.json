@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Кімнати з похилими стінами залишаються без прив'язки. Видаліть перегородку перед редагуванням стін або стаціонарного обладнання.",
  "Place unlinked furniture precisely inside the selected triangle.": "Точно розмістіть неприв'язані меблі всередині вибраного трикутника.",
  "Furnish this room": "Облаштувати цю кімнату",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Виправлено періодичне просвічування блакитних внутрішніх контурів крізь стіни закритого 3D-будинку, особливо на менших екранах, без зміни зон огляду камер, зовнішніх контурів чи матеріалів."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Виправлено періодичне просвічування блакитних внутрішніх контурів крізь стіни закритого 3D-будинку, особливо на менших екранах, без зміни зон огляду камер, зовнішніх контурів чи матеріалів.",
+ "Look": "Вигляд",
+ "Neon solid": "Об’ємний неон",
+ "Warm home": "Теплий дім",
+ "Blueprint": "Креслення",
+ "Room names": "Назви кімнат",
+ "Device buttons": "Кнопки пристроїв",
+ "All floors": "Усі поверхи",
+ "Floors": "Поверхи"
 }

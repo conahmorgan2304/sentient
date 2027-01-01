@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Penyedot debu",
  "Games console": "Konsol gim",
  "Home cinema": "Bioskop rumah",
+ "Wall tablet": "Tablet dinding",
+ "Wall speaker": "Speaker dinding",
  "Control panel": "Panel kontrol",
  "Server rack": "Rak server",
  "Home battery": "Baterai rumah",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Dengan suara bahasa Slowakia, tindakan perangkat terlindung kini ditanyakan dan dilaporkan dalam bahasa Slowakia, dan dijawab dengan \"áno\" atau \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Diagnostik suara kini menyimpan alat apa yang dibutuhkan jawaban lambat dan mencantumkan saat tidak ada yang terdengar.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Keterampilan hasil belajar yang hanya menjawab kini harus menyimpulkan jawabannya dari keadaan rumah, bukan mengulang kata-kata tetap.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Ingatan kini ditemukan juga dengan kata sehari-hari lain, dan jawaban rumah yang menyebut apa yang tak terlihat tidak lagi dihitung tak terjawab."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Ingatan kini ditemukan juga dengan kata sehari-hari lain, dan jawaban rumah yang menyebut apa yang tak terlihat tidak lagi dihitung tak terjawab.",
+ "New 3D house look": "Tampilan baru rumah 3D",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Dinding dan perabot solid, bola kecil di sudut, tombol untuk memilih lantai, dan menu Tampilan dengan tiga gaya. Jika dimatikan, rumah tampak seperti sebelumnya. Tiap layar mengingat gaya yang dipilih di sana.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "Rumah 3D kini punya tablet dinding dan speaker dinding untuk digantung di tembok. Tambahkan di Edit tata letak rumah.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Rumah 3D punya tampilan baru untuk dicoba: ruangan solid, bola kecil, tombol lantai, dan tiga gaya. Aktifkan di Pengaturan."
 }

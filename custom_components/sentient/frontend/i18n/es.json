@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Las habitaciones con paredes oblicuas permanecen sin asignar. Retira el tabique antes de editar paredes o elementos fijos.",
  "Place unlinked furniture precisely inside the selected triangle.": "Coloca los muebles no vinculados con precisión dentro del triángulo seleccionado.",
  "Furnish this room": "Amueblar esta habitación",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Se corrigió la aparición intermitente de contornos interiores cian a través de las paredes de la casa 3D cerrada, especialmente en pantallas pequeñas, sin modificar la cobertura de las cámaras, los contornos exteriores ni los materiales."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Se corrigió la aparición intermitente de contornos interiores cian a través de las paredes de la casa 3D cerrada, especialmente en pantallas pequeñas, sin modificar la cobertura de las cámaras, los contornos exteriores ni los materiales.",
+ "Look": "Aspecto",
+ "Neon solid": "Neón sólido",
+ "Warm home": "Hogar cálido",
+ "Blueprint": "Plano técnico",
+ "Room names": "Nombres de habitaciones",
+ "Device buttons": "Botones de dispositivos",
+ "All floors": "Todas las plantas",
+ "Floors": "Plantas"
 }

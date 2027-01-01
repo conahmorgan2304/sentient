@@ -24,6 +24,7 @@ from .const import (
     CONF_DASHBOARD_HOUSE_POWER,
     CONF_DASHBOARD_HOUSE_REPLAY,
     CONF_DASHBOARD_HOUSE_SUN,
+    CONF_DASHBOARD_HOUSE_SOLID,
     HOUSE_PARTS,
     CONF_DASHBOARD_HOUSE_WORKING,
     CONF_DASHBOARD_HOUSE_PLAN,
@@ -141,7 +142,7 @@ FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "cattree", "officechair",
     "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "littertray", "dressingtable",
     "birdbath", "birdtable", "hosereel", "gardenslide", "clothesairer", "uprightpiano",
-    "sidetable", "aquarium", "standingmirror", "workbench", "toolchest", "raisedplanter", "rabbitrun", "dogkennel", "sandpit", "gardenfountain", "electricmeter", "watermeter", "printer", "router", "weatherstation", "mailbox", "shrub")
+    "sidetable", "aquarium", "standingmirror", "workbench", "toolchest", "raisedplanter", "rabbitrun", "dogkennel", "sandpit", "gardenfountain", "electricmeter", "watermeter", "printer", "router", "walltablet", "wallspeaker", "weatherstation", "mailbox", "shrub")
 # Model-only colours of decorative outdoor pieces; not switches or light sources.
 _PAINTABLE_OUTDOOR = {
     "woodfence", "picket", "metalrail", "stonewall", "gardenbench", "hutch", "flowerplanter",
@@ -792,6 +793,7 @@ def dashboard_settings(
             "ground": options.get(CONF_DASHBOARD_HOUSE_GROUND, True) is not False,
             "power": options.get(CONF_DASHBOARD_HOUSE_POWER, True) is not False,
             "sun": options.get(CONF_DASHBOARD_HOUSE_SUN, True) is not False,
+            "solid": options.get(CONF_DASHBOARD_HOUSE_SOLID) is True,
             **{part: options.get(key, True) is not False for part, key in HOUSE_PARTS.items()},
             "outdoor": [a for a in outdoor if isinstance(a, str)] if isinstance(outdoor, (list, tuple)) else [],
         }

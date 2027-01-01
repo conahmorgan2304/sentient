@@ -4,6 +4,7 @@
  */
 import {flightsOf} from "./sentient-dashboard-house-ground.js";
 import {areaIdOf, hostOf, isGate, partOf, wallsOf} from "./sentient-dashboard-house-plan.js";
+import {SPEAKERS} from "./sentient-dashboard-house-live.js";
 
 const list = (value) => Array.isArray(value) ? value : [];
 const DOWN = ["unavailable", "unknown", undefined, null, ""];
@@ -57,7 +58,7 @@ export function leftOn(home, {open = [], lamps = [], things = [], works = [], mu
   for (const row of open) if (!sleeps(row.room) || row.door) add(row, "open", {minutes:row.minutes, door:row.door});
   for (const row of works) if (["cooker", "oven", "stove", "fireplace", "heater", "kettle", "toaster"].includes(row.kind)) add(row, "hot", {piece:row.piece, can:row.can});
   for (const row of lamps) if (!sleeps(row.room)) add(row, "light", {can:true});
-  for (const row of works) if (!sleeps(row.room)) add(row, row.kind === "speaker" ? "music" : "thing", {piece:row.piece, can:row.can});
+  for (const row of works) if (!sleeps(row.room)) add(row, SPEAKERS.includes(row.kind) ? "music" : "thing", {piece:row.piece, can:row.can});
   for (const row of things) if (!sleeps(row.room)) add(row, "thing", {can:true});
   for (const row of music) if (!sleeps(row.room)) add(row, "music", {can:true});
   return rows;

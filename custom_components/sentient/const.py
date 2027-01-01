@@ -217,6 +217,7 @@ CONF_DASHBOARD_HOUSE_REPLAY = "sentient_dashboard_house_replay"  # a door or gat
 CONF_DASHBOARD_HOUSE_GROUND = "sentient_dashboard_house_ground"  # each camera's picture over the ground it covers
 CONF_DASHBOARD_HOUSE_POWER = "sentient_dashboard_house_power"  # what each room uses, and what it costs
 CONF_DASHBOARD_HOUSE_SUN = "sentient_dashboard_house_sun"  # sunlight through the windows, where it really falls
+CONF_DASHBOARD_HOUSE_SOLID = "sentient_dashboard_house_solid"  # the house's new look: solid walls, a small orb and its own menus (off until chosen)
 # the house view's other parts, each with a switch of its own that is on until it is turned off: the page's word for it, and its setting
 HOUSE_PARTS = {part: f"sentient_dashboard_house_{part}" for part in (
     "checks", "troubles", "points", "weather", "seasons", "music", "moods", "closer", "idle", "notes", "safety", "routines", "talk", "guests",

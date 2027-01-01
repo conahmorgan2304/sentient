@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Vysavač",
  "Games console": "Herní konzole",
  "Home cinema": "Domácí kino",
+ "Wall tablet": "Nástěnný tablet",
+ "Wall speaker": "Nástěnný reproduktor",
  "Control panel": "Ovládací panel",
  "Server rack": "Serverová skříň",
  "Home battery": "Domácí baterie",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Se slovenským hlasem se nyní na chráněné akce zařízení ptá i jejich výsledek hlásí slovensky a odpovídá se \"áno\" nebo \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Diagnostika hlasu nyní uchovává, které nástroje pomalá odpověď potřebovala, a vypisuje případy, kdy nebylo nic slyšet.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Naučená dovednost, která jen odpovídá, teď musí odpověď zjistit ze stavu domu, ne opakovat pevná slova.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Vzpomínky se najdou i pod jinými běžnými slovy a odpověď domu, která uvede, co neviděla, se už nepočítá jako nezodpovězená."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Vzpomínky se najdou i pod jinými běžnými slovy a odpověď domu, která uvede, co neviděla, se už nepočítá jako nezodpovězená.",
+ "New 3D house look": "Nový vzhled 3D domu",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Plné stěny a nábytek, malá koule v rohu, tlačítka pro výběr patra a nabídka Vzhled se třemi styly. Když je vypnuto, dům vypadá jako dřív. Každá obrazovka si pamatuje styl, který na ní zvolíte.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D dům má nástěnný tablet a nástěnný reproduktor, které můžete pověsit na zeď. Přidáte je v úpravě půdorysu domu.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D dům má nový vzhled k vyzkoušení: plné místnosti, malou kouli, tlačítka pater a tři styly. Zapněte ho v Nastavení."
 }

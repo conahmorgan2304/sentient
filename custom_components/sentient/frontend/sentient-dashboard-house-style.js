@@ -125,6 +125,26 @@ footer,#shelf,#day,#state,#voice,#tags{transition:opacity .5s}
 #day{left:16px;right:16px;bottom:6px}#hours span:nth-child(even){display:none}#shelf{left:0;right:0;padding:0 12px;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;gap:4px}.on-item{flex:0 0 76px;font-size:13px}.on-item u{width:46px;height:46px}.on-item svg{width:20px;height:20px}#shelf .pill{margin:0;flex:none;white-space:nowrap;padding:0 16px}.cam{flex:0 0 150px}.cam img,.cam s{height:64px}.line{flex:0 0 240px;font-size:15px}
 .room{font-size:13px}.room b{font-size:13px}.room i{font-size:12px}[data-lens=warmth] .room i{font-size:16px}.thing svg{width:24px;height:24px;padding:4px}.warn{font-size:13px;padding:4px 9px}#open h2{font-size:32px;margin-right:108px;overflow-wrap:anywhere}#open{gap:14px!important}#open .temp{margin-top:4px;font-size:16px;line-height:1.3}.cam{flex:0 0 132px;font-size:12.5px;line-height:1.2;gap:4px;height:92px;align-content:start}.cam img,.cam s{height:58px;font-size:12px}#therm .r{font-size:0}#therm{margin-top:-32px;flex:none}#therm output{font-size:16px}}
 #talk{z-index:1}
+/* the new look: solid rooms on a lit floor, floors to pick down the side, a Look menu, and a room's controls on a card */
+#app.solid{background:radial-gradient(70% 55% at 50% 58%,#072f39 0,#03141a 55%,#010508 100%)}
+#app.solid[data-look=warm]{background:radial-gradient(70% 55% at 50% 58%,#33200f 0,#150d07 55%,#050302 100%)}
+#app.solid[data-look=blueprint]{background:radial-gradient(70% 55% at 50% 58%,#0a2a63 0,#051434 55%,#010510 100%)}
+#floors{position:absolute;left:24px;top:46%;transform:translateY(-50%);z-index:2;display:grid;gap:8px;width:140px}
+#floors button{min-height:52px;padding:8px 14px;border-radius:14px;text-align:left;font-size:16px;line-height:1.15;color:var(--dim);background:#01141ad9;box-shadow:inset 0 0 0 1px var(--edge);overflow-wrap:anywhere}
+#floors button[aria-pressed=true]{color:#fff;box-shadow:inset 0 0 0 1.5px var(--cy),0 0 22px -8px var(--cy)}
+#looks{position:absolute;left:24px;top:124px;z-index:2;font-size:16px;color:#c4ebf0;background:#01141ad9}
+#app.solid #shelf{justify-content:safe center;overflow:auto hidden;scrollbar-width:none;box-sizing:content-box;padding-top:18px}
+#look-menu{position:absolute;left:24px;top:180px;z-index:6;width:250px;max-height:calc(100% - 300px);overflow:auto;display:grid;gap:4px;padding:10px;border-radius:20px;background:#02161c;box-shadow:0 0 0 1px var(--edge),0 16px 44px #000c}
+#look-menu button{min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:12px;font-size:16px;color:var(--dim);text-align:left}
+#look-menu button[aria-pressed=true]{color:#fff;background:#00fff712;box-shadow:inset 0 0 0 1px #00fff766}
+#look-menu hr{width:100%;margin:4px 0;border:0;border-top:1px solid var(--edge)}
+#look-menu i{flex:none;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#00fff7 0 30%,#27495a 30%)}
+#look-menu i[data-swatch=warm]{background:linear-gradient(135deg,#e8c9a0 0 30%,#6a4a2e 30%)}#look-menu i[data-swatch=blueprint]{background:linear-gradient(135deg,#6fb0ff 0 30%,#123a7a 30%)}
+#look-menu button[data-show]::after{content:"";margin-left:auto;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--edge)}#look-menu button[data-show][aria-pressed=true]::after{background:var(--cy)}
+#app.solid #open{padding:18px 20px;border-radius:24px;background:#02161cf2;box-shadow:inset 0 0 0 1px var(--edge),0 18px 50px #000a}
+#app.solid.writing #open{background:#02161c}
+#app.no-names .tag.room b{display:none}#app.no-buttons .tag.thing{display:none}
+@container(max-height:639px) and (min-width:761px){#looks{top:96px}#look-menu{top:150px;max-height:calc(100% - 220px)}#floors{top:54%}#floors button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* one tap back to the dashboard */
 #flipn{left:12px}#fold{right:12px}#fold,#flipn{position:absolute;z-index:2;min-height:44px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;border-radius:99px;font-size:15px;color:#c4ebf0;box-shadow:inset 0 0 0 1px var(--edge)}

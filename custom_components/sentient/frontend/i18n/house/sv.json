@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Dammsugare",
  "Games console": "Spelkonsol",
  "Home cinema": "Hemmabio",
+ "Wall tablet": "Väggsurfplatta",
+ "Wall speaker": "Vägghögtalare",
  "Control panel": "Kontrollpanel",
  "Server rack": "Serverskåp",
  "Home battery": "Hembatteri",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Med en slovakisk röst ställs nu frågor om skyddade enhetsåtgärder och rapporteras resultatet på slovakiska, och du svarar \"áno\" eller \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Röstdiagnostiken sparar nu vilka verktyg ett långsamt svar behövde och listar de gånger då ingenting hördes.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "En inlärd färdighet som bara svarar måste nu ta reda på svaret från huset och inte upprepa fasta ord.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Minnen hittas även med andra vardagsord, och ett svar från huset som säger vad det inte kunde se räknas inte längre som obesvarat."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Minnen hittas även med andra vardagsord, och ett svar från huset som säger vad det inte kunde se räknas inte längre som obesvarat.",
+ "New 3D house look": "Nytt utseende för 3D-huset",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Solida väggar och möbler, en liten sfär i hörnet, knappar för att välja våning och en meny Utseende med tre stilar. Avstängt ser huset ut som förut. Varje skärm minns stilen som valts på den.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D-huset har en väggsurfplatta och en vägghögtalare att hänga på väggarna. Lägg till dem under Redigera husets planlösning.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D-huset har ett nytt utseende att prova: solida rum, en liten sfär, våningsknappar och tre stilar. Slå på det i Inställningar."
 }

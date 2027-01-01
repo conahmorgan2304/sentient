@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Pomieszczenia ze skośnymi ścianami pozostają nieprzypisane. Usuń ściankę działową przed edycją ścian lub stałego wyposażenia.",
  "Place unlinked furniture precisely inside the selected triangle.": "Rozmieść niepowiązane meble precyzyjnie wewnątrz wybranego trójkąta.",
  "Furnish this room": "Umebluj to pomieszczenie",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Naprawiono sporadyczne prześwitywanie cyjanowych konturów wnętrza przez ściany zamkniętego domu 3D, szczególnie na mniejszych ekranach, bez zmiany zasięgu kamer, konturów zewnętrznych ani materiałów."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Naprawiono sporadyczne prześwitywanie cyjanowych konturów wnętrza przez ściany zamkniętego domu 3D, szczególnie na mniejszych ekranach, bez zmiany zasięgu kamer, konturów zewnętrznych ani materiałów.",
+ "Look": "Wygląd",
+ "Neon solid": "Pełny neon",
+ "Warm home": "Ciepły dom",
+ "Blueprint": "Rysunek techniczny",
+ "Room names": "Nazwy pokoi",
+ "Device buttons": "Przyciski urządzeń",
+ "All floors": "Wszystkie piętra",
+ "Floors": "Piętra"
 }

@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Místnosti se šikmými stěnami zůstávají nepřiřazené. Před úpravou stěn nebo vybavení odstraňte příčku.",
  "Place unlinked furniture precisely inside the selected triangle.": "Umístěte nepřipojený nábytek přesně do vybraného trojúhelníku.",
  "Furnish this room": "Zařídit tuto místnost",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Opraveno občasné prosvítání tyrkysových vnitřních obrysů skrz zavřené stěny 3D domu, zejména na menších obrazovkách, beze změn pokrytí kamer, vnějších obrysů nebo materiálů."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Opraveno občasné prosvítání tyrkysových vnitřních obrysů skrz zavřené stěny 3D domu, zejména na menších obrazovkách, beze změn pokrytí kamer, vnějších obrysů nebo materiálů.",
+ "Look": "Vzhled",
+ "Neon solid": "Plný neon",
+ "Warm home": "Teplý domov",
+ "Blueprint": "Technický výkres",
+ "Room names": "Názvy místností",
+ "Device buttons": "Tlačítka zařízení",
+ "All floors": "Všechna patra",
+ "Floors": "Patra"
 }

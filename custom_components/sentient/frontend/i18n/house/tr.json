@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Elektrikli süpürge",
  "Games console": "Oyun konsolu",
  "Home cinema": "Ev sineması",
+ "Wall tablet": "Duvar tableti",
+ "Wall speaker": "Duvar hoparlörü",
  "Control panel": "Kontrol paneli",
  "Server rack": "Sunucu kabini",
  "Home battery": "Ev bataryası",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Slovakça sesle, korumalı cihaz işlemleri artık Slovakça soruluyor ve bildiriliyor; \"áno\" veya \"nie\" diye yanıtlanıyor.",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Ses tanılama artık yavaş bir yanıtın hangi araçlara ihtiyaç duyduğunu saklıyor ve hiçbir şey duyulmayan denemeleri listeliyor.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Yalnızca yanıt veren öğrenilmiş bir beceri artık sabit sözleri tekrarlamak yerine yanıtını evin durumundan çıkarmalıdır.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Anılar artık başka günlük sözcüklerle de bulunuyor ve neyi göremediğini söyleyen bir ev yanıtı yanıtsız sayılmıyor."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Anılar artık başka günlük sözcüklerle de bulunuyor ve neyi göremediğini söyleyen bir ev yanıtı yanıtsız sayılmıyor.",
+ "New 3D house look": "3D evin yeni görünümü",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Dolu duvarlar ve mobilyalar, köşede küçük bir küre, kat seçme düğmeleri ve üç stilli bir Görünüm menüsü. Kapalıyken ev eskisi gibi görünür. Her ekran kendisinde seçilen stili hatırlar.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D evde artık duvarlarınıza asabileceğiniz bir tablet ve hoparlör var. Ev planını düzenle bölümünden ekleyin.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D evde denenecek yeni bir görünüm var: dolu odalar, küçük bir küre, kat düğmeleri ve üç stil. Ayarlar’dan açın."
 }
