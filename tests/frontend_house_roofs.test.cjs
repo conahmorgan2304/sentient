@@ -133,3 +133,17 @@ test("a gable infill does not put an opaque face in front of existing doors or w
   assert(end.length,"gable wall still closes above the original room");
   assert(end.every(face=>face.p.every(p=>p[1]>=WALL-1e-6)),"infill never seals lower openings");
 });
+
+test("fit wide roof overhangs without blocking openings at any ordinary overhang",async()=>{
+  const {roofsOf,fitRoofs,roofFaces,onGable}=await load();
+  const walls=[{alongX:false,at:0,way:-1,from:0,to:8},{alongX:false,at:10,way:1,from:0,to:8},{alongX:true,at:0,way:-1,from:0,to:10},{alongX:true,at:8,way:1,from:0,to:10}];
+  for(const over of [.1,.25,.4,.8]){
+    const R=fitRoofs(roofsOf({roofs:[{id:"a",kind:"gable",f:0,r:[-over,-over,10+over,8+over],eave:.1,rise:4.2,ridge:"x"}]},STOREY,WALL,RIDGE),()=>walls);
+    const wallAt=(alongX,where,u)=>walls.some(w=>w.alongX===alongX&&Math.abs(w.at-where)<.3&&u>w.from-.13&&u<w.to+.13);
+    const faces=roofFaces(R,R.parts[0],0,WALL,STOREY,wallAt).faces.filter(face=>face.k===0);
+    assert(faces.length>0);
+    assert(faces.every(face=>face.p.every(([x,y,z])=>y>=WALL-1e-6&&x>=-over&&x<=10+over&&z>=-over&&z<=8+over)));
+    assert(onGable(R,false,0,4,0));
+    assert(!onGable(R,false,0,0,0,true));
+  }
+});
