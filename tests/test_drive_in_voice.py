@@ -39,11 +39,12 @@ async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass,
     from custom_components.sentient.conversation import BackedUpAgent
     from tests.test_voice_sessions_control import request
 
-    if start != "noon":
-        # 19 Dec: CI began this test at 04:28:56, so the 04:30 overnight reflection ran during the third look
-        # and took the answer meant for it. Other house jobs must never be handed the drive's answers.
-        hour, minute = (int(part) for part in DEFAULT_REFLECTION_TIME.split(":")[:2])
-        freezer.move_to(dt_util.now().replace(hour=hour, minute=minute, second=0, microsecond=0) - timedelta(seconds=64))
+    # Freeze both variants independently of when CI starts. The second one
+    # reaches the actual scheduled callback's 04:30:05 after two minute steps.
+    hour, minute = (int(part) for part in DEFAULT_REFLECTION_TIME.split(":")[:2])
+    local = dt_util.now().replace(hour=hour, minute=minute, second=5, microsecond=0)
+    freezer.move_to(local.replace(hour=12, minute=0, second=0) if start == "noon"
+                    else local - timedelta(minutes=2))
     assert await async_setup_component(hass, "homeassistant", {})
     hass.states.async_set("camera.gate", "idle")
     async_expose_entity(hass, "conversation", "camera.gate", True)
@@ -74,9 +75,17 @@ async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass,
         initial = (await obj.async_process(req)).response.speech["plain"]["speech"]
         assert "1 vehicle. I couldn't verify the owner." in initial and "Taylor" not in initial
         freezer.tick(60)
+        # A freezer jump alone is not a reliable HA timer dispatch, and scheduled
+        # reflection is a background task. Exercise the real minute callback
+        # and finish its actual job before the next drive look, without relying
+        # on executor speed or other timers firing during image capture.
+        rt.reflection._tick(dt_util.now())
+        if task := rt.reflection._scheduled_task:
+            await task
         clear = await rt.drive.async_check(force=True)
         assert clear["whose"] == ["Alex"]
-        assert ("Sentient: overnight reflection" in asked) == (start != "noon")  # it really did run in between
+        assert asked.count("Sentient: overnight reflection") == (0 if start == "noon" else 1)
+        assert asked.count("Sentient: the drive") == 3
         first = (await obj.async_process(req)).response.speech["plain"]["speech"]
         assert "last clear driveway check" in first and "Alex" in first and "Taylor" not in first
         from custom_components.sentient.llm_api import LookTool
