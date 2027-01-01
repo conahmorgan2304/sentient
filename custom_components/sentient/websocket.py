@@ -23,6 +23,7 @@ from homeassistant.core import CoreState, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 
 from .games import KINDS
@@ -1854,6 +1855,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_dashboard_save_tiles)
     websocket_api.async_register_command(hass, ws_dashboard_save_house)
+    websocket_api.async_register_command(hass, ws_dashboard_house_history)
     websocket_api.async_register_command(hass, ws_incident_review)
     websocket_api.async_register_command(hass, ws_route_review)
     websocket_api.async_register_command(hass, ws_security_event_feedback)
@@ -2334,14 +2336,41 @@ def ws_dashboard_save_tiles(hass: HomeAssistant, connection, msg: dict[str, Any]
     connection.send_result(msg["id"], {"revision": group_revision(tiles)})
 
 
+HOUSE_POINTS = 10
+
+
+def house_points_store(hass: HomeAssistant, entry_id: str) -> Store:
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}.house_points")
+
+
+async def _keep_house_point(hass: HomeAssistant, entry, plan: dict[str, Any]) -> None:
+    store = house_points_store(hass, entry.entry_id)
+    points = (await store.async_load() or {}).get("points", [])
+    if not points or points[0]["plan"] != plan:
+        points = [{"saved_at": dt_util.utcnow().isoformat(), "plan": plan}, *points][:HOUSE_POINTS]
+        await store.async_save({"points": points})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/dashboard/house_history"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_dashboard_house_history(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The layouts that earlier saves replaced, newest first, for the editor's restore points."""
+    entry = _entry(hass)
+    points = (await house_points_store(hass, entry.entry_id).async_load() or {}).get("points", []) if entry else []
+    connection.send_result(msg["id"], {"points": [
+        {**point, "rooms": len(point["plan"].get("rooms", [])), "items": len(point["plan"].get("items", []))}
+        for point in points]})
+
+
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/dashboard/save_house",
     vol.Required("revision"): str,
     vol.Required("plan"): vol.Any(None, dict),
 })
 @websocket_api.require_admin
-@callback
-def ws_dashboard_save_house(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+@websocket_api.async_response
+async def ws_dashboard_save_house(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     """Keep the layout drawn in the house view's editor, or forget it (None) and go back to the one made from the rooms."""
     from .dashboard import clean_plan, group_revision
 
@@ -2361,6 +2390,11 @@ def ws_dashboard_save_house(hass: HomeAssistant, connection, msg: dict[str, Any]
             connection.send_error(msg["id"], "invalid_layout", str(err))
             return
     if plan != saved:
+        if saved:   # the layout being replaced is kept, so a save that turns out wrong can be put back
+            await _keep_house_point(hass, entry, saved)
+            if msg["revision"] != group_revision(_current(entry).get(CONF_DASHBOARD_HOUSE_PLAN)):
+                connection.send_error(msg["id"], "layout_changed", "Someone changed this layout. Reopen the editor and try again.")
+                return
         new = {**entry.options}
         if plan is None:
             new.pop(CONF_DASHBOARD_HOUSE_PLAN, None)

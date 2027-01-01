@@ -960,6 +960,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.runtime_data.settings_history = history
     # Reflexes were removed in 2.47.3: what they had kept is deleted.
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.reflexes").async_remove()
+    await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.house_points").async_remove()
     from .voice_runs import VoiceRuns
 
     # every speaker run timed end to end from Home Assistant's own debug runs (Mind page, Voice Nodes, House health)
