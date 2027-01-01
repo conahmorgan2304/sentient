@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.54.0": [
+        "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.",
+    ],
     "2.53.0": [
         "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.",
     ],

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.54.0
+
+- **3D house, angled walls at any angle** (discussion #538): in Edit house layout, split an empty room diagonally, then drag either end of the wall round the room's outline. The two rooms can have three, four or five corners. A room on the same floor can be split too. Angled rooms still can't have doors, windows, lights, devices or a Home Assistant area. Layouts already saved are unchanged. Before going back to an older version, remove any wall you have moved off the corners.
+
 ## 2.53.0
 
 - **Sentient named in Activity** (#656, off until you switch it on, Settings, Memory & learning, Advanced): when Sentient changes a device by itself or from its own routines, Home Assistant's Activity gets a line such as "Sentient changed Porch: motion lights". It is written only once the device has changed. What a person or their own automation did is never named as Sentient, and no account or permission changes. The reason is in English.

@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Arraste qualquer uma das extremidades da parede para alterar o ângulo.",
+ "Place unlinked furniture precisely inside the selected room.": "Coloque móveis não ligados com precisão dentro da divisão selecionada.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: hoje {b}/{c} comparações de resultados registados coincidiram ({d} enviadas; apenas aprendizagem).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Respostas normais de IA em 7 dias: {a} de texto nas categorias de tarefas de ensaio, {b} multimédia, {c} outras; {d} respostas nas categorias de tarefas de ensaio sem um perfil de ensaio ativo.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Quando isto acontecer, faz aquilo' — p. ex. quando a porta das traseiras abre depois de escurecer, acende a luz da cozinha baixa. Criada aqui ou por voz ('quando a porta das traseiras abrir depois de escurecer, acende a luz da cozinha'), lida primeiro e só criada depois de um sim.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Remover divisória oblíqua",
  "Split an empty, unmapped room into two triangular rooms.": "Divida uma divisão vazia e sem associação em duas divisões triangulares.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "As divisões com paredes oblíquas permanecem sem associação. Remova a divisória antes de editar paredes ou elementos fixos.",
- "Place unlinked furniture precisely inside the selected triangle.": "Coloque móveis não ligados com precisão dentro do triângulo selecionado.",
  "Furnish this room": "Mobilar esta divisão",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Corrigida a aparição intermitente de contornos interiores ciano através das paredes da casa 3D fechada, especialmente em ecrãs mais pequenos, sem alterar a cobertura das câmaras, os contornos exteriores ou os materiais.",
  "Look": "Aspeto",

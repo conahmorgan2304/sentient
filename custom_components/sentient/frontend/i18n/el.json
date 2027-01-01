@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Σύρετε ένα από τα δύο άκρα του τοίχου για να αλλάξετε τη γωνία του.",
+ "Place unlinked furniture precisely inside the selected room.": "Τοποθετήστε μη συνδεδεμένα έπιπλα με ακρίβεια μέσα στο επιλεγμένο δωμάτιο.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: σήμερα συμφώνησαν {b}/{c} συγκρίσεις καταγεγραμμένων αποτελεσμάτων ({d} απεστάλησαν· μόνο εκμάθηση).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Συνήθεις απαντήσεις AI σε 7 ημέρες: {a} κείμενο από κατηγορίες δοκιμαστικών εργασιών, {b} πολυμέσα, {c} άλλες· {d} απαντήσεις από κατηγορίες δοκιμαστικών εργασιών χωρίς ενεργό προφίλ δοκιμής.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Όταν συμβεί αυτό, κάντε το» — e.g. όταν η πίσω πόρτα ανοίγει μετά το σκοτάδι, βάλτε το φως της κουζίνας να ανάψει χαμηλό. Φτιαγμένο εδώ ή φωνητικά («όταν η πίσω πόρτα ανοίγει μετά το σκοτάδι, ανάψτε το φως της κουζίνας»), διάβασε πρώτα πρώτα και μόνο μετά από ένα ναι.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Αφαίρεση λοξού διαχωριστικού",
  "Split an empty, unmapped room into two triangular rooms.": "Χωρίστε ένα άδειο δωμάτιο χωρίς αντιστοίχιση σε δύο τριγωνικά δωμάτια.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Τα δωμάτια με λοξούς τοίχους παραμένουν χωρίς αντιστοίχιση. Αφαιρέστε το διαχωριστικό πριν επεξεργαστείτε τοίχους ή σταθερό εξοπλισμό.",
- "Place unlinked furniture precisely inside the selected triangle.": "Τοποθετήστε μη συνδεδεμένα έπιπλα με ακρίβεια μέσα στο επιλεγμένο τρίγωνο.",
  "Furnish this room": "Επιπλώστε αυτό το δωμάτιο",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Διορθώθηκε η περιστασιακή εμφάνιση κυανών εσωτερικών περιγραμμάτων μέσα από τους τοίχους του κλειστού τρισδιάστατου σπιτιού, ιδίως σε μικρότερες οθόνες, χωρίς αλλαγές στην κάλυψη των καμερών, τα εξωτερικά περιγράμματα ή τα υλικά.",
  "Look": "Εμφάνιση",

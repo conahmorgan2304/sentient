@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Kéo một trong hai đầu tường để đổi góc.",
+ "Place unlinked furniture precisely inside the selected room.": "Đặt đồ nội thất không liên kết chính xác trong phòng đã chọn.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: hôm nay {b}/{c} lượt so sánh kết quả đã ghi khớp nhau ({d} lượt được gửi; chỉ học).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Phản hồi AI thông thường trong 7 ngày: {a} văn bản thuộc nhóm tác vụ thử nghiệm, {b} phương tiện, {c} khác; {d} phản hồi thuộc nhóm tác vụ thử nghiệm khi không có hồ sơ thử nghiệm đang hoạt động.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Khi điều này xảy ra, hãy làm điều đó' — ví dụ. khi cửa sau mở ra sau khi trời tối, hãy bật đèn bếp mờ. Làm ở đây hoặc bằng giọng nói ('khi trời tối cửa sau mở thì bật đèn bếp'), đọc lại trước và chỉ làm sau khi đồng ý.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Xóa vách ngăn chéo",
  "Split an empty, unmapped room into two triangular rooms.": "Chia một phòng trống chưa liên kết thành hai phòng hình tam giác.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Các phòng có tường chéo vẫn chưa được liên kết. Hãy xóa vách ngăn trước khi chỉnh sửa tường hoặc thiết bị cố định.",
- "Place unlinked furniture precisely inside the selected triangle.": "Đặt đồ nội thất không liên kết chính xác trong tam giác đã chọn.",
  "Furnish this room": "Bố trí nội thất phòng này",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Đã sửa lỗi các đường viền nội thất màu lơ đôi lúc nhìn xuyên qua tường của ngôi nhà 3D khi đóng, nhất là trên màn hình nhỏ, mà không thay đổi phạm vi quan sát của camera, đường viền ngoại thất hay vật liệu.",
  "Look": "Giao diện",

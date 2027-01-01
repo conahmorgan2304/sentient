@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Træk i en af væggens ender for at ændre vinklen.",
+ "Place unlinked furniture precisely inside the selected room.": "Placér ikke-tilknyttede møbler præcist i det valgte rum.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: {b}/{c} sammenligninger af registrerede svar matchede i dag ({d} sendt; kun læring).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Almindelige AI-svar på 7 dage: {a} tekstsvar i forsøgsopgavekategorier, {b} mediesvar, {c} øvrige; {d} svar i forsøgsopgavekategorier uden en aktiv forsøgsprofil.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Når dette sker, så gør det' — e.g. når bagdøren åbnes efter mørkets frembrud, sættes køkkenlyset på dæmp. Lavet her eller med stemmen ('når bagdøren åbner efter mørkets frembrud, tænd køkkenlyset'), læs først tilbage og først lavet efter et ja.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Fjern skrå skillevæg",
  "Split an empty, unmapped room into two triangular rooms.": "Del et tomt, ikke-tilknyttet rum i to trekantede rum.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Rum med skrå vægge forbliver uden tilknytning. Fjern skillevæggen, før du redigerer vægge eller fast inventar.",
- "Place unlinked furniture precisely inside the selected triangle.": "Placér ikke-tilknyttede møbler præcist i den valgte trekant.",
  "Furnish this room": "Indret dette rum",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Rettede periodiske cyanfarvede indvendige konturer, der kunne ses gennem væggene i det lukkede 3D-hus, især på mindre skærme, uden at ændre kameradækning, udvendige konturer eller materialer.",
  "Look": "Udseende",
