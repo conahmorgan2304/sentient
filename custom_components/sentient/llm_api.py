@@ -4914,9 +4914,9 @@ class SentientAPI(llm.API):
             lines.append("In this room speak gently: short, calm, simple words, nothing alarming or sarcastic.")
         if opts.get(CONF_PROMPT_RECENT, True) and not opts.get("current_house_context"):
             # with the moment on, its own lines carry the movement and the last 45 minutes
-            lines.extend(self._recent_lines(rt, include_announcements=not asked)
+            lines.extend(self._recent_lines(rt, include_announcements=not asked, readable=readable)
                          if (history or not asked) and not private and not opts.get("moment_awareness")
-                         else self._now_lines(rt))
+                         else self._now_lines(rt, readable=readable))
         if rt.speech.guest_mode:
             lines.append(
                 "Guests are visiting: don't bring up personal household details, routines or memories "
@@ -4949,7 +4949,7 @@ class SentientAPI(llm.API):
             if fused := who_where_line(self.hass, rt):
                 lines.append(fused)
             # Kept beside "who's where": that names people, and "where's my phone?" needs the phone's own room
-            if tracked := prompt_line(self.hass, opts):
+            if tracked := prompt_line(self.hass, opts, rt=rt, readable=readable):
                 lines.append(tracked)
         from .room_memory import lines as room_memory_lines
 
@@ -4959,7 +4959,7 @@ class SentientAPI(llm.API):
         from .moment import lines as moment_lines
 
         if not (camera or schedule):
-            lines.extend(moment_lines(self.hass, rt, opts, private=private, guest=rt.speech.guest_mode))
+            lines.extend(moment_lines(self.hass, rt, opts, private=private, guest=rt.speech.guest_mode, readable=readable))
         usual = rt.sleep.usual()
         if usual["bedtime"] or usual["up"]:
             lines.append(
@@ -5266,7 +5266,7 @@ class SentientAPI(llm.API):
         rest = [m for m in newest if m not in matched][: limit - len(matched)]
         return matched + rest
 
-    def _now_lines(self, rt: Any) -> list[str]:
+    def _now_lines(self, rt: Any, *, readable=None) -> list[str]:
         """Right now, in a few words — so 'anything I should know?' gets a joined-up answer without tools.
 
         Plain readings only (no AI); each part is skipped when there's nothing to say. Watches, appliances,
@@ -5284,28 +5284,38 @@ class SentientAPI(llm.API):
         if (holiday := getattr(rt, "holiday", None)) is not None and holiday.active:
             bits.append("holiday mode (only safety alerts are said out loud)")
         from .security import OPEN_CLASSES
+        from .evidence import current_report, public_house_reading
+
+        now = dt_util.utcnow()
+
+        def allowed(st):
+            return (st is not None and (readable is None or readable(st.entity_id))
+                    and public_house_reading(self.hass, rt, st))
 
         opened = [st.name for st in self.hass.states.async_all("binary_sensor")
-                  if st.state == "on" and st.attributes.get("device_class") in OPEN_CLASSES]
+                  if st.state == "on" and st.attributes.get("device_class") in OPEN_CLASSES
+                  and allowed(st) and current_report(st, now)]
         opened += [st.name for st in self.hass.states.async_all("cover")
-                   if st.state in ("open", "opening") and st.attributes.get("device_class") in ("garage", "gate", "door")]
+                   if st.state in ("open", "opening") and st.attributes.get("device_class") in ("garage", "gate", "door")
+                   and allowed(st) and current_report(st, now)]
         if opened := opened[:4]:
             bits.append("open: " + ", ".join(opened))
         out = [f"Right now: {'; '.join(bits)}."] if bits else []
         from .evidence import stale_readings
 
-        if stale := stale_readings(self.hass, lambda eid: _exposed(self.hass, eid))[:5]:
+        if stale := stale_readings(self.hass, lambda eid: _exposed(self.hass, eid) and allowed(self.hass.states.get(eid)))[:5]:
             out.append(
                 "Not heard from for a while, so don't give these as current — say when it was last heard from: "
                 + ", ".join(f"{name} ({hours} hours)" for name, hours in stale) + "."
             )
         return out
 
-    def _recent_lines(self, rt: Any, *, include_announcements: bool = False) -> list[str]:
+    def _recent_lines(self, rt: Any, *, include_announcements: bool = False, readable=None) -> list[str]:
         """The last hour at a glance, and where people seem to be — so 'what just happened?' needs no tool."""
-        out: list[str] = self._now_lines(rt)
-        areas = ar.async_get(self.hass)
-        busy = [a.name for a_id in rt.tracker.occupied_areas() if (a := areas.async_get_area(a_id))]
+        out: list[str] = self._now_lines(rt, readable=readable)
+        from .moment import movement
+
+        busy = movement(self.hass, rt)
         if busy:  # nothing convincing: say nothing (never that the house is empty)
             out.append("Movement lately in: " + ", ".join(busy[:4]) + ".")
         skip = RECENT_SKIP if include_announcements else RECENT_SKIP | {"said", "reminder", "briefing"}

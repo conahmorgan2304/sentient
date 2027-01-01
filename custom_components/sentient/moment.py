@@ -43,12 +43,14 @@ def _when(when) -> str:
     return local.strftime("%A %H:%M")
 
 
-def people(hass: HomeAssistant) -> list[str]:
+def people(hass: HomeAssistant, rt: Any = None, readable=None) -> list[str]:
     from .comings import there_since
+    from .evidence import public_house_reading
 
     out = []
     for st in hass.states.async_all("person"):
-        if st.state in ("unknown", "unavailable"):
+        if (st.state in ("unknown", "unavailable") or readable is not None and not readable(st.entity_id)
+                or not public_house_reading(hass, rt, st)):
             continue
         where = "home" if st.state == "home" else "out" if st.state == "not_home" else f"at {st.state}"
         since = there_since(hass, st)
@@ -62,9 +64,15 @@ def movement(hass: HomeAssistant, rt: Any) -> list[str]:
         return []
     areas = ar.async_get(hass)
     names = []
-    for area_id in tracker.occupied_areas()[:4]:
+    from .room_heating_history import _private_area
+
+    for area_id in tracker.occupied_areas():
+        if _private_area(rt, area_id):
+            continue
         area = areas.async_get_area(area_id)
         names.append(area.name if area else area_id)
+        if len(names) >= 4:
+            break
     return names
 
 
@@ -83,15 +91,22 @@ def just_happened(rt: Any) -> list[str]:
     return out
 
 
-def unusual_today(hass: HomeAssistant, rt: Any) -> list[str]:
+def unusual_today(hass: HomeAssistant, rt: Any, readable=None) -> list[str]:
     out = []
     brain = getattr(rt, "brain", None)
     expect = getattr(brain, "expect", None)
     if expect is not None and rt.options.get("expectations", True):
-        for s in reversed(expect.score()["surprises"][-MAX_UNUSUAL:]):
+        from .evidence import public_house_reading
+
+        for s in reversed(expect.score()["surprises"]):
             state = hass.states.get(s["entity"])
-            name = s.get("name") or (state.name if state else s["entity"])
+            if (state is None or readable is not None and not readable(s["entity"])
+                    or not public_house_reading(hass, rt, state)):
+                continue
+            name = state.name
             out.append(f"{name} went {s['new']} at {_when(dt_util.utc_from_timestamp(s['ts']))}")
+            if len(out) >= MAX_UNUSUAL:
+                break
     inner = getattr(rt, "inner", None)
     if inner is not None:
         from .innerlife import day_note
@@ -105,20 +120,20 @@ def unusual_today(hass: HomeAssistant, rt: Any) -> list[str]:
     return out[:MAX_UNUSUAL + 1]
 
 
-def lines(hass: HomeAssistant, rt: Any, options: dict[str, Any], *, private: bool, guest: bool) -> list[str]:
+def lines(hass: HomeAssistant, rt: Any, options: dict[str, Any], *, private: bool, guest: bool, readable=None) -> list[str]:
     """The 'right now' lines for the voice ([] when switched off or there's nothing to say)."""
     if not options.get(CONF_MOMENT):
         return []
     out: list[str] = []
     personal = not private and not guest
-    if personal and (who := people(hass)):
+    if personal and (who := people(hass, rt, readable)):
         out.append("Who's about (from Home Assistant's people): " + "; ".join(who) + ".")
     if rooms := movement(hass, rt):
         out.append("Movement in the last few minutes, busiest first: " + ", ".join(rooms)
                    + ". Movement can be a pet; it doesn't say who.")
     if personal and (events := just_happened(rt)):
         out.append("Just happened (the house's own record, last 45 minutes): " + "; ".join(events) + ".")
-    if personal and (odd := unusual_today(hass, rt)):
+    if personal and (odd := unusual_today(hass, rt, readable)):
         out.append("Unusual for today (compared with what normally happens at these times): "
                    + "; ".join(o.rstrip(".") for o in odd)
                    + ". Mention one only if it's relevant to what's asked.")

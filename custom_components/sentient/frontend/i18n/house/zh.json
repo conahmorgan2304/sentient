@@ -1,4 +1,5 @@
 {
+ "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "指定名称的手机所在房间由本地回答，当前家庭读数尊重私人房间和实体访问权限。",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "当支出上限已达到或服务提供商要求等待更久时，Sentient 会避免不必要的 AI 重试。",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "设备、账户或访客模式变更时，3D 房屋会更新历史记录和个人信息。",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind 和语音诊断更新更高效，忽略过时回复，并按时间顺序保留运行记录。",

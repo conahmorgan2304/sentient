@@ -48,16 +48,64 @@ def whose(name: str) -> str:
     return re.sub(r"\s+(area|room)$", "", name.strip(), flags=re.IGNORECASE) or name
 
 
-def prompt_line(hass: HomeAssistant, options: dict[str, Any]) -> str | None:
+def _allowed(hass, rt, state, readable):
+    from .evidence import public_house_reading
+    from .room_heating_history import _private_area
+
+    if state is None or (readable is not None and not readable(state.entity_id)):
+        return False
+    area = _area_for(hass, state) if room_name(hass, state) else None
+    return public_house_reading(hass, rt, state) and not (area and _private_area(rt, area))
+
+
+def _current_room(hass, state):
+    from homeassistant.util import dt as dt_util
+    from .evidence import current_report
+
+    return room_name(hass, state) if current_report(state, dt_util.utcnow()) else None
+
+
+def answer(hass, rt, question, readable):
+    """Answer an exact configured named-device lookup; never infer a person's room."""
+    from .voice_locale import clean
+
+    if not rt.options.get(CONF_ROOM_TRACKING):
+        return None
+    text = clean(question)
+    match = (re.fullmatch(r"(?:which|what) room is (.+) in", text)
+             or re.fullmatch(r"where(?: is|'s) (.+)", text))
+    if not match:
+        return None
+    name = match[1]
+    if re.match(r"^(?:my|the|your|his|her|their|our|this|that)\b", name):
+        return None  # ownership-sensitive or ambiguous; leave to Personal Assistance
+    if not re.search(r"\b(?:phone|mobile|tag|watch)\b", name):
+        return None
+    matches = [state for eid in dict.fromkeys(rt.options.get(CONF_ROOM_TRACKERS) or [])
+               if (state := hass.states.get(eid)) is not None and clean(whose(state.name)) == name]
+    if len(matches) != 1:
+        return None
+    state = matches[0]
+    if not _allowed(hass, rt, state, readable) or not (room := _current_room(hass, state)):
+        return "I can't verify that device's current room."
+    return f"The room tracker reports {whose(state.name)} in the {room}."
+
+
+def prompt_line(hass: HomeAssistant, options: dict[str, Any], *, rt=None, readable=None) -> str | None:
     """Where the room trackers put things now, for the voice ('Where's ...?'). None when off or nothing set."""
-    known = describe(hass, options)
+    known = []
+    for row in describe(hass, options):
+        state = hass.states.get(row["entity_id"])
+        if rt is not None and not _allowed(hass, rt, state, readable):
+            continue
+        known.append({**row, "room": _current_room(hass, state)})
     if not known:
         return None
     where = "; ".join(f"{whose(t['tracker'])}: {t['room'] or 'not seen in any room just now'}" for t in known)
     # 24 Nov: "Which room is Conah's phone in?" got "it isn't showing up on the trackers" while this line said the
     # hallway: the tracker isn't in the exposed devices or the house context, and the voice went by those instead
-    return ("Room trackers (Bluetooth) place these now — " + where + ". These are set up in Sentient, so they won't "
-            "appear in the device list or the house context: answer where a phone is from this line. A phone is "
+    return ("Room trackers (Bluetooth) place these now — " + where + ". These are set up in Sentient and may not "
+            "appear in the exposed device list: answer where a phone is from this line. A phone is "
             "usually with its owner but not always: say where the phone is, not where the person definitely is. "
             "Not seen: say you can't tell.")
 

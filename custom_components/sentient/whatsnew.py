@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.16": [
+        "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.",
+    ],
     "2.47.15": [
         "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.",
     ],

@@ -1,4 +1,5 @@
 {
+ "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "নাম উল্লেখ করা ফোনের ঘর জানতে স্থানীয়ভাবে উত্তর দেওয়া হয়, আর বাড়ির বর্তমান রিডিং ব্যক্তিগত ঘর ও এন্টিটির প্রবেশাধিকার মেনে চলে।",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "ব্যয়ের সীমা শেষ হয়ে গেলে বা প্রদানকারী আরও অপেক্ষা করতে বললে Sentient অপ্রয়োজনীয় AI পুনরায় চেষ্টা এড়ায়।",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "ডিভাইস, অ্যাকাউন্ট বা গেস্ট মোড বদলালে 3D বাড়ির ইতিহাস ও ব্যক্তিগত তথ্য নতুন করে লোড হয়।",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "মাইন্ড ও ভয়েস ডায়াগনস্টিক আরও দক্ষতার সঙ্গে আপডেট হয়, পুরোনো উত্তর উপেক্ষা করে এবং রানগুলো সময়ের ক্রমে রাখে।",

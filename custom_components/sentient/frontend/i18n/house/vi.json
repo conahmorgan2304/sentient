@@ -1,4 +1,5 @@
 {
+ "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Câu hỏi về phòng có điện thoại được nêu tên được trả lời cục bộ, và dữ liệu hiện tại của nhà tôn trọng các phòng riêng tư và quyền truy cập thực thể.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient tránh các lần thử lại AI không cần thiết khi đã hết hạn mức chi tiêu hoặc nhà cung cấp yêu cầu chờ lâu hơn.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "Nhà 3D làm mới lịch sử và thông tin cá nhân khi thiết bị, tài khoản hoặc chế độ khách thay đổi.",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Chẩn đoán Mind và giọng nói cập nhật hiệu quả hơn, bỏ qua phản hồi cũ và giữ các lượt chạy theo thứ tự thời gian.",
