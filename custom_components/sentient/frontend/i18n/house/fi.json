@@ -1,4 +1,5 @@
 {
+ "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Paikallinen taustatekoäly voi testata pienempiä tietoon perustuvia pyyntöjä, vaikka alkuperäinen tekoälykehote olisi pitkä.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Taustalla tehtävät tekoälytestit voivat odottaa, kunnes puheavustaja on vapaa, ja tarkistavat nyt päivittäiset ennusteet ja muistin arvioinnin.",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "Huone-ennusteet oppivat nyt päivittäisiä lämpenemis- ja jäähtymismalleja, jos ne parantavat tarkkuutta, ja tarkistavat nykyiset huoneet uudelleen päivityksen jälkeen.",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "Käytöstä poistettuja laitteita koskevat korjaukset eivät enää peru niiden toimivien korvaajien toimia, ja ehdolliset ohjeet ovat edelleen neuvoja.",

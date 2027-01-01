@@ -893,3 +893,63 @@ async def test_real_reflection_comparison_can_resume_after_voice_without_learnin
     assert not report["serving"]
     assert not any("Synthetic incorrect candidate memory" in m.text for m in rt.memory.items)
     await gate.async_flush()
+
+
+@pytest.mark.parametrize("busy", [False, True])
+async def test_long_primary_can_use_bounded_verified_local_contract(hass, busy):
+    """Large ordinary contexts must not block a complete compact comparison."""
+    from custom_components.sentient.background_trial import evidence_check
+    from custom_components.sentient.local_shapes import LocalShape
+
+    gate, rt = setup(hass)
+    long_job = {**JOB, "instructions": "LONG PRIVATE PRIMARY CONTEXT " * 500}
+    compact = LocalShape("Choose the verified appliance completion.", {
+        "choice": {"required": True, "selector": {"select": {"options": ["quiet", "finished"]}}},
+    }, lambda value: MATCH["data"] if value == {"choice": "finished"} else None)
+    calls = []
+
+    async def service(data):
+        calls.append(data)
+        return PRIMARY if data["entity_id"] == "ai_task.main" else {"data": {"choice": "finished"}}
+
+    if busy:
+        hass.states.async_set("assist_satellite.room", "listening")
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch("custom_components.sentient.background_fixtures.configured_candidate", return_value="ai_task.local"), \
+            patch.object(gate, "_async_service", new=AsyncMock(side_effect=service)):
+        with evidence_check("worth saying?", lambda value: value in (PRIMARY["data"], MATCH["data"]),
+                            current=lambda: True, local_shape=lambda _prompt, _result: compact):
+            assert await gate.async_call(long_job) == PRIMARY
+        if busy:
+            assert gate.background_trial.report()["waiting"] == 1
+            hass.states.async_set("assist_satellite.room", "idle")
+            gate.background_trial._drain()
+        await finish(gate)
+    assert len(calls) == 2
+    assert "LONG PRIVATE PRIMARY CONTEXT" not in calls[1]["instructions"]
+    assert calls[1]["structure"] == compact.structure
+    row = gate.background_trial.report()["jobs"][0]
+    assert row["valid"] == row["agreed"] == 1
+    assert not gate.background_trial.report()["serving"]
+    await gate.async_flush()
+
+
+@pytest.mark.parametrize("candidate, compact_text", [
+    ("ai_task.cloud", "A tiny contract"),
+    ("ai_task.local", "overlong " * 2000),
+])
+async def test_long_primary_remains_skipped_for_unverified_or_oversized_contract(hass, candidate, compact_text):
+    from custom_components.sentient.background_trial import evidence_check
+    from custom_components.sentient.local_shapes import LocalShape
+
+    gate, rt = setup(hass)
+    shape = LocalShape(compact_text, SCHEMA, lambda value: value)
+    with patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch("custom_components.sentient.background_fixtures.configured_candidate", return_value=candidate), \
+            patch.object(gate, "_async_service", new=AsyncMock(return_value=PRIMARY)) as call:
+        with evidence_check("worth saying?", lambda value: True, current=lambda: True,
+                            local_shape=lambda _prompt, _result: shape):
+            assert await gate.async_call({**JOB, "instructions": "long " * 2000}) == PRIMARY
+        assert not gate.background_trial.task and call.await_count == 1
+        assert gate.background_trial.report()["skips"]["long_prompt"] == 1
+    await gate.async_flush()

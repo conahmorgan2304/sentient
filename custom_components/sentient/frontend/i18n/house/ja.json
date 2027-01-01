@@ -1,4 +1,5 @@
 {
+ "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "ローカルのバックグラウンドAIは、元のAIプロンプトが長くても、根拠に基づく小さなリクエストをテストできます。",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "バックグラウンドのAIテストは音声アシスタントが待機状態になるまで待つことができ、日々の予測とメモリの振り返りも検証します。",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "部屋の予測は、精度が向上する場合に日々の温度上昇と低下のパターンを学習し、更新後に既存の部屋を再確認します。",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "使用を終了した機器に関する訂正が、正常に動作する代替機器の操作を取り消すことはなくなり、条件付き指示は参考情報として扱われます。",

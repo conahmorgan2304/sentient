@@ -1,4 +1,5 @@
 {
+ "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "AI ในเครื่องที่ทำงานเบื้องหลังสามารถทดสอบคำขอขนาดเล็กที่อิงหลักฐานได้ แม้ว่าคำสั่ง AI ต้นฉบับจะยาว",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "การทดสอบ AI เบื้องหลังสามารถรอจนกว่าผู้ช่วยเสียงจะว่าง และตอนนี้ตรวจสอบการพยากรณ์รายวันและการทบทวนความจำด้วย",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "การพยากรณ์อุณหภูมิห้องจะเรียนรู้รูปแบบการอุ่นขึ้นและเย็นลงในแต่ละวันเมื่อช่วยเพิ่มความแม่นยำ และตรวจสอบห้องเดิมอีกครั้งหลังอัปเดต",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "คำแก้ไขเกี่ยวกับอุปกรณ์ที่เลิกใช้งานจะไม่ย้อนกลับการทำงานของอุปกรณ์ทดแทนที่ใช้งานได้อีกต่อไป และคำแนะนำที่มีเงื่อนไขจะยังคงเป็นเพียงคำแนะนำ",

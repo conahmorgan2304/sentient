@@ -746,7 +746,7 @@ class BackgroundTrial:
 
     def consider(self, data, response, original_structure=None, *, alternative_attempted=False,
                  _deferred=False, _tag_subset=False, _recorded: _RecordedReference | None = None,
-                 _expires=None, _retried=False):
+                 _expires=None, _retried=False, _prepared_shape: LocalShape | None = None):
         """Start a bounded comparison after a provider response or complete recorded output.
 
         The caller returns independently of this diagnostic.
@@ -798,16 +798,49 @@ class BackgroundTrial:
             self.skip("invalid_reference", kind)
             return
         hint = low_thinking_hint(options)
-        shape = _recorded.shape if _recorded else None
+        shape = _recorded.shape if _recorded else _prepared_shape
+        if _prepared_shape is not None:
+            from .background_fixtures import configured_candidate
+
+            if configured_candidate(owner) != key[1]:
+                self.skip("alternative_unavailable", kind)
+                return
         prompt = self._compact_prompt(shape) if shape else data.get("instructions")
         evidence = None if _recorded else TRIAL_CHECK.get()
         partial = _tag_subset and kind == "related words for memories"
         # A real local tagging caller can choose a small exact-ID subset even
         # when the full prompt fits. A partial comparison never earns readiness.
-        subset = (evidence[3] if not partial and kind == "related words for memories"
+        subset = (evidence[3] if not partial and _prepared_shape is None and kind == "related words for memories"
                   and evidence and evidence[0] == kind and len(evidence) > 3
                   and evidence[2] is not None else None)
         selected = subset(data, result, hint) if callable(subset) else None
+
+        def compact_adapter(original, reference):
+            adapter = evidence[4] if evidence and evidence[0] == kind and len(evidence) > 4 else None
+            if not callable(adapter):
+                return None
+            from .background_fixtures import configured_candidate
+
+            if configured_candidate(owner) != key[1]:
+                return None
+            try:
+                adapted = adapter(original, reference)
+                if adapted is not None and len(self._compact_prompt(adapted)) + len(hint) + 1 <= MAX_PROMPT:
+                    return adapted
+            except Exception:  # noqa: BLE001 - diagnostic must never disrupt ordinary work
+                pass
+            return None
+
+        # A complete source-bound contract may be much smaller than the
+        # ordinary primary prompt. Bound the actual local request, not the
+        # unrelated full primary context. Keep any tag subset decision intact.
+        if (selected is None and shape is None and isinstance(prompt, str)
+                and len(prompt) + len(hint) + 1 > MAX_PROMPT):
+            shape = compact_adapter(prompt, result)
+            if shape is not None:
+                _prepared_shape = shape
+                prompt = self._compact_prompt(shape)
+
         if (selected is not None or not isinstance(prompt, str)
                 or len(prompt) + len(hint) + 1 > MAX_PROMPT):
             # Only the explicit tag caller can supply a bounded complete
@@ -893,7 +926,8 @@ class BackgroundTrial:
                 token = TRIAL_CHECK.set(evidence)
                 try:
                     self.consider(frozen_data, frozen_response, frozen_structure, _deferred=True,
-                                  _tag_subset=partial, _recorded=_recorded, _expires=expires, _retried=retried)
+                                  _tag_subset=partial, _recorded=_recorded, _expires=expires, _retried=retried,
+                                  _prepared_shape=_prepared_shape)
                 finally:
                     TRIAL_CHECK.reset(token)
 
@@ -940,23 +974,13 @@ class BackgroundTrial:
         # A source-bound small-model contract is different from the primary
         # wire format. Only a verified local candidate may use it, and the
         # decoded answer still passes the original shape and evidence guard.
-        adapter = evidence[4] if evidence and evidence[0] == kind and len(evidence) > 4 else None
-        if callable(adapter):
-            from .background_fixtures import configured_candidate
-            from .ai import _structured
+        if shape is None:
+            shape = compact_adapter(prompt, result)
+            if shape is not None:
+                from .ai import _structured
 
-            if configured_candidate(owner) == key[1]:
-                try:
-                    shape = adapter(prompt, result)
-                except Exception:  # noqa: BLE001 - diagnostic must never disrupt ordinary work
-                    shape = None
-                if shape is not None:
-                    compact = self._compact_prompt(shape)
-                    if len(compact) + len(hint) + 1 > MAX_PROMPT:
-                        shape = None
-                    else:
-                        job = _structured({**job, "instructions": compact + (f"\n{hint}" if hint else ""),
-                                           "structure": deepcopy(shape.structure)})
+                job = _structured({**job, "instructions": self._compact_prompt(shape) + (f"\n{hint}" if hint else ""),
+                                   "structure": deepcopy(shape.structure)})
         owner._routing_alternative_busy = True
         self._interrupted = False
         dispatched = False

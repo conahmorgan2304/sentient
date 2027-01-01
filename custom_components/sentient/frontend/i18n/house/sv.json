@@ -1,4 +1,5 @@
 {
+ "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Lokal AI i bakgrunden kan testa mindre evidensbaserade frågor även när den ursprungliga AI-instruktionen är lång.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "AI-tester i bakgrunden kan vänta tills röstassistenten är ledig och kontrollerar nu dagliga prognoser och genomgång av minnet.",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "Rumsprognoser lär sig nu dagliga uppvärmnings- och avkylningsmönster när de förbättrar noggrannheten och kontrollerar befintliga rum igen efter uppdateringen.",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "Rättelser om enheter som tagits ur bruk ångrar inte längre åtgärder på fungerande ersättare, och villkorade instruktioner förblir vägledande.",
