@@ -1392,6 +1392,7 @@
  "Security clips play without a thumbnail, and expired Timeline links leave search usable.",
  "Security event feedback is disabled",
  "Security snapshots and timeline clips use only recording links supplied by the current backend.",
+ "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.",
  "See actual AI provider replacements separately from trial calls; keep snapshots and clips tied to the correct camera source.",
  "See which local AI jobs have passed evidence checks, and plan battery replacements from daily readings.",
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.",

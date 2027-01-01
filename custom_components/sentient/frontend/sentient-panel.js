@@ -2997,11 +2997,13 @@
     _securityNow() {
       const open = [], unlocked = [], alarms = [], unknown = [];
       let openings = 0, locks = 0;
+      const leftOut = new Set(this._attr("mind", "perimeter_ignore", []));
       for (const st of Object.values(this._hass.states)) {
         const [d] = st.entity_id.split(".");
         const dc = st.attributes.device_class, name = st.attributes.friendly_name || st.entity_id;
         const state = st.attributes.restored || st.attributes.assumed_state ? "unknown" : st.state;
         if (d === "binary_sensor" && ["door", "window", "garage_door", "opening"].includes(dc)) {
+          if (leftOut.has(st.entity_id)) continue;
           openings++;
           if (state === "on") open.push({ name, icon: dc === "window" ? "mdi:window-open-variant" : "mdi:door-open" });
           else if (state !== "off") unknown.push(name);
