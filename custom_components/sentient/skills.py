@@ -125,9 +125,9 @@ async def async_calendar_clashes(hass: HomeAssistant, calendars: list[str], hour
 
 
 def _day(d: Any, today: Any) -> str:
-    """'today', 'tomorrow' or 'Saturday 21 November' for a local date."""
+    """'yesterday', 'today', 'tomorrow' or 'Saturday 21 November' for a local date."""
     gap = (d - today).days
-    return "today" if gap == 0 else "tomorrow" if gap == 1 else f"{d:%A} {d.day} {d:%B}"
+    return {-1: "yesterday", 0: "today", 1: "tomorrow"}.get(gap) or f"{d:%A} {d.day} {d:%B}"
 
 
 def describe_when(event: dict[str, Any], today: Any) -> str:
@@ -168,6 +168,9 @@ async def async_calendar_events(
         end = now if window == "earlier_today" else local_midnight(now, days)
         if dt_util.as_utc(end) <= dt_util.as_utc(lower):
             return {"events": [], "window": window, "note": "Nothing on in that time."}
+    elif window == "past":  # a look back: this many days before today, and today up to now
+        lower = local_midnight(now, -days)
+        end = now
     else:
         lower = local_midnight(now, start_day) if start_day else now
         end = local_midnight(now, days)

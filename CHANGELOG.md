@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.52.0
+
+- **3D house, gardens without the automatic fence** (#654): each garden has a **Fence round this garden** tick in Edit house layout, on by default. Untick it for an open boundary or your own walls and fences. Only the drawn posts and rails go: the garden, its outline, retaining walls, fences you placed, gates and their sensors stay. A fence between two gardens goes when both are unticked.
+- **Earlier days on a calendar:** the voice can now read a shared calendar up to 31 days back ("what was on yesterday?"), not only today and what's coming. It still reads only calendars shared with the voice, and not for guests or in a private room.
+
 ## 2.51.0
 
 - **"Where is the vacuum?" by voice:** ask a speaker or Assist and Sentient says which room it's in, without the AI. A wall tablet showing the 3D house goes there too. It finds things exposed to voice, by name, using the room they're drawn in on your house layout, else their Home Assistant area. Not people or phones, and English only for now. Switch it off under Settings with **Find things by asking**.

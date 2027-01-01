@@ -295,7 +295,7 @@ Come home and it can play back what happened while you were out: the house turns
 The first layout comes from your Home Assistant floors and areas, with rooms furnished to suit what they are. In the editor you can make it match your home:
 
 - **Rooms:** drag, resize, add or remove rooms and floors, with gardens at the back and the front.
-- **Gardens:** drag the corners to draw the real shape, add higher and lower parts with steps between them, and choose what the ground is made of.
+- **Gardens:** drag the corners to draw the real shape, add higher and lower parts with steps between them, and choose what the ground is made of. The automatic fence round a garden can be switched off.
 - **Outside:** painted, brick, stone or boarded walls, and a colour for the roof and the doors.
 - **Doors and windows:** put them where they are, including gates in the fence and shed doors, and choose the sensor for each.
 - **Furniture:** 27 kinds, from corner sofas to bunk beds, to drag, turn and resize.

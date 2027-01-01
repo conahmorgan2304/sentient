@@ -2855,5 +2855,8 @@
  "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "В редакторе плана дома появились живой 3D-вид, блокировка, точки восстановления и обводка картинки.",
  "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.": "Безопасность: выберите двери и окна, которые не учитываются в обзоре, например дверь кладовой. Это в настройках, раздел «Безопасность и защита».",
  "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "В редакторе плана дома одно касание «Обставить этот сад» заполняет сад кашпо, кустами и местами для отдыха.",
- "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Спросите колонку «where is the vacuum?» и услышите, в какой это комнате; настенный планшет с 3D-домом тоже перейдёт туда."
+ "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Спросите колонку «where is the vacuum?» и услышите, в какой это комнате; настенный планшет с 3D-домом тоже перейдёт туда.",
+ "Fence round this garden": "Забор вокруг этого сада",
+ "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-дом: автоматический забор сада можно отключить в редакторе плана дома.",
+ "Ask what was on a shared calendar yesterday or earlier.": "Спросите, что было вчера или раньше в общем календаре."
 }

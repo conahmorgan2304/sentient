@@ -6305,3 +6305,22 @@ test("a wall tablet and a wall speaker hang on the wall and work like the ones t
   assert.equal(working(link, "idle", {}, null), false);
   assert.equal(tapOf(link, "playing", {supported_features:1}, true), "pause");
 });
+
+test("a garden's automatic fence is switched off and on in the editor, for all its levels",async()=>withPage({width:900,height:1000},async({page,openLayout})=>{
+  await openLayout({floors:[{id:"f",name:"Ground"}],
+    rooms:[{id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,3,4,8],kind:"garden",out:1},
+      {id:"lower",name:"Garden",f:0,r:[0,5,4,8],kind:"garden",out:1,of:"yard",up:-.5}],
+    openings:[],stairs:[],items:[],places:{}});
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+  const tap=async(x,z)=>{const {s,ox,oy}=await peek(),box=await ed.locator("svg.board").boundingBox();await page.touchscreen.tap(box.x+ox+x*s,box.y+oy+z*s);};
+  await tap(2,6.5);
+  assert.equal((await peek()).sel.id,"lower");
+  const fence=ed.locator('[data-s="fence"]');
+  assert.equal(await fence.isChecked(),true);
+  await fence.uncheck();
+  assert.deepEqual((await peek()).plan.rooms.map(r=>r.unfenced),[undefined,1,undefined]);
+  assert.equal(await fence.isChecked(),false);
+  await fence.check();
+  assert.deepEqual((await peek()).plan.rooms.map(r=>r.unfenced),[undefined,undefined,undefined]);
+},true));

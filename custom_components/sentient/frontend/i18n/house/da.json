@@ -2855,5 +2855,8 @@
  "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Rediger husets plan har nu en live 3D-visning, en lås, gendannelsespunkter og eftertegning af et billede.",
  "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.": "Sikkerhed: vælg døre og vinduer, der udelades fra oversigten, fx en spisekammerdør. Det findes under Indstillinger, Tryghed og sikkerhed.",
  "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.": "I redigering af husets plan fylder ét tryk på Indret denne have haven med plantekasser, buske og siddepladser.",
- "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Spørg en højttaler “where is the vacuum?” og hør, hvilket rum den er i; en vægtablet med 3D-huset går også derhen."
+ "Ask a speaker \"where is the vacuum?\" and hear which room it's in; a wall tablet showing the 3D house goes there too.": "Spørg en højttaler “where is the vacuum?” og hør, hvilket rum den er i; en vægtablet med 3D-huset går også derhen.",
+ "Fence round this garden": "Hegn rundt om denne have",
+ "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-huset: en haves automatiske hegn kan slås fra under Rediger husets plan.",
+ "Ask what was on a shared calendar yesterday or earlier.": "Spørg, hvad der stod i en delt kalender i går eller tidligere."
 }

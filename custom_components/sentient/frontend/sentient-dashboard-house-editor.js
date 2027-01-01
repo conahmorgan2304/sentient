@@ -121,7 +121,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v)),
 /* what is kept: the plan's own fields, and where a lamp or a thing was put by hand */
 const KEEP = {
   floors: ["id", "name"],
-  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "angle_pair", "up", "slope", "exterior", "ground_colour", "wall_sides"],
+  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "angle_pair", "up", "slope", "exterior", "ground_colour", "unfenced", "wall_sides"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg", "finish"],
   items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour", "tilt", "power_sensor", "active_watts"],
@@ -1822,7 +1822,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => r.out && !r.of && r !== o && r.f === o.f),
         slopes = ground().yards.some((q) => q.up !== ground().yards[0].up);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<p>${editingCorners(o) ? "Drag a corner to change the shape, or pull a small dot to add another corner. Put a corner in line with the ones beside it and it goes away." : "Drag a corner to give it a shape of its own, or the dots on its edges to make it bigger."}</p>${o.shape && o.shape.length > 3 ? "<p>Tap a corner to remove it.</p>" : ""}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${num("up", "Height of the ground (m)", yardUp(o))}</div><p>0 is level with the floor of the house. Less than 0 is lower.</p>${covers(o)}<div class="row">${wants("garden_starter") ? '<button data-e="gardenset">Furnish this garden</button>' : ""}<button data-e="part">Add a part, higher or lower</button>${o.shape && chosenCorner?.id === o.id && o.shape.length > 3 && chosenCorner.index < o.shape.length ? '<button data-e="dropcorner">Remove corner</button>' : ""}${!o.shape ? cornerRoom === o.id ? '<button data-e="corners">Resize garden</button>' : '<button data-e="corners">Add corners</button>' : ""}${slopes ? '<button data-e="steps">Add steps</button>' : ""}${o.shape ? '<button data-e="square">Make it a rectangle</button>' : ""}${bin("Remove")}</div>${
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<p>${editingCorners(o) ? "Drag a corner to change the shape, or pull a small dot to add another corner. Put a corner in line with the ones beside it and it goes away." : "Drag a corner to give it a shape of its own, or the dots on its edges to make it bigger."}</p>${o.shape && o.shape.length > 3 ? "<p>Tap a corner to remove it.</p>" : ""}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${num("up", "Height of the ground (m)", yardUp(o))}</div><p>0 is level with the floor of the house. Less than 0 is lower.</p><label class="tick"><input type="checkbox" data-s="fence" ${base(o).unfenced ? "" : "checked"}><span>Fence round this garden</span></label>${covers(o)}<div class="row">${wants("garden_starter") ? '<button data-e="gardenset">Furnish this garden</button>' : ""}<button data-e="part">Add a part, higher or lower</button>${o.shape && chosenCorner?.id === o.id && o.shape.length > 3 && chosenCorner.index < o.shape.length ? '<button data-e="dropcorner">Remove corner</button>' : ""}${!o.shape ? cornerRoom === o.id ? '<button data-e="corners">Resize garden</button>' : '<button data-e="corners">Add corners</button>' : ""}${slopes ? '<button data-e="steps">Add steps</button>' : ""}${o.shape ? '<button data-e="square">Make it a rectangle</button>' : ""}${bin("Remove")}</div>${
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
@@ -3184,6 +3184,11 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       });
     if (!o || !x.dataset.s) return;
     act(() => {
+      if (x.dataset.s === "fence") {
+        if (x.checked) delete base(o).unfenced;
+        else base(o).unfenced = 1;
+        return;
+      }
       if (x.dataset.s === "power_sensor" || x.dataset.s === "active_watts") {
         const q = claim(o);
         if (x.dataset.s === "power_sensor") {
@@ -3294,7 +3299,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!!o.out !== (k === "garden")) {
       // indoors there is no shape or height, and a floor isn't ground
       for (const r of [o, ...P.rooms.filter((q) => q.of === o.id)]) {
-        for (const key of ["shape", "up", "slope", "floor", "walls", "exterior", "ground_colour", "wall_sides"]) delete r[key];
+        for (const key of ["shape", "up", "slope", "floor", "walls", "exterior", "ground_colour", "unfenced", "wall_sides"]) delete r[key];
         if (k === "garden") r.out = 1;
         else delete r.out;
       }

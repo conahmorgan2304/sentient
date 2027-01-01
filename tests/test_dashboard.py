@@ -1012,6 +1012,21 @@ def test_ten_new_catalogue_items_round_trip():
     assert clean_plan(plan) == plan
 
 
+def test_a_garden_can_be_kept_without_its_automatic_fence():
+    from copy import deepcopy
+
+    plan = deepcopy(HOUSE_PLAN)
+    assert "unfenced" not in clean_plan(plan)["rooms"][2]  # old layouts keep their fence
+    plan["rooms"][2]["unfenced"] = 1
+    assert clean_plan(plan) == plan
+    assert _shown_plan(plan, lambda _entity: True) == plan
+    plan["rooms"][0]["unfenced"] = 1  # only a garden has a fence to leave out
+    plan["rooms"].append({"id": "lower", "name": "Garden", "f": 0, "kind": "garden", "out": 1,
+                          "of": plan["rooms"][2]["id"], "r": [0, 6, 4, 8], "unfenced": 1})  # the whole garden says
+    cleaned = clean_plan(plan)
+    assert [r.get("unfenced") for r in cleaned["rooms"]] == [None, None, 1, None]
+
+
 def test_outdoor_surface_colours_are_optional_bounded_and_round_trip():
     from copy import deepcopy
 
