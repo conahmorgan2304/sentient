@@ -558,7 +558,8 @@
           "teach_by_showing": "Uczenie się rutyny przez patrzenie",
           "keep_corrections": "Trzymaj się moich poprawek",
           "learn_levels": "Ucz się, jak lubię",
-          "write_ups": "Opisuj to, czego nie umie naprawić"
+          "write_ups": "Opisuj to, czego nie umie naprawić",
+          "sentient_dashboard_house_humidity": "Widok wilgotności"
         },
         "data_description": {
           "motion_window": "Ile minut historii ruchu brać pod uwagę przy ustalaniu, gdzie są ludzie.",
@@ -1082,7 +1083,8 @@
           "teach_by_showing": "Powiedz „popatrz na to”, zrób to raz ręcznie i powiedz „gotowe”. Sentient powie, co widział, zapyta o nazwę i po Twoim „tak” zapisze to jako rutynę głosową. Zamki, alarmy, bramy i bramy garażowe nigdy do niej nie trafiają. Wyłączone: niczego nie można tak nauczyć, zapisane rutyny zostają. Domyślnie włączone.",
           "keep_corrections": "Gdy powiesz, którego urządzenia nie używać („ogrzewanie to piec, nie grzejnik”), a AI i tak go użyje, zostanie ono od razu przywrócone i użyte będzie właściwe. Urządzenie, które sam nazwiesz, nigdy nie jest przywracane. Wyłączone: AI nadal dostaje poprawki, ale nie są egzekwowane.",
           "learn_levels": "Uczy się jasności i temperatury, które domownicy sami wybierają o różnych porach dnia, i kieruje się nimi, gdy nie podasz poziomu. Nic nie zmienia się samo, a przy gościach niczego się nie uczy. Wyłączenie usuwa to, czego się nauczył.",
-          "write_ups": "Gdy włączone są myślenie w tle i dziennik niezawodności, asystent głosowy może powtórzyć proste pytanie. Najwyżej raz na noc AI Task otrzymuje opis usterki i kod Sentient bez transkrypcji ani domowych skryptów. Propozycje poprawek znajdziesz na stronie Umysł. Wyłączenie usuwa raporty."
+          "write_ups": "Gdy włączone są myślenie w tle i dziennik niezawodności, asystent głosowy może powtórzyć proste pytanie. Najwyżej raz na noc AI Task otrzymuje opis usterki i kod Sentient bez transkrypcji ani domowych skryptów. Propozycje poprawek znajdziesz na stronie Umysł. Wyłączenie usuwa raporty.",
+          "sentient_dashboard_house_humidity": "Widok wilgotności obok Ciepła i wilgotność każdego pokoju na jego karcie. Czyta czujniki Twoich obszarów i niczego nie zapisuje."
         }
       },
       "memories": {

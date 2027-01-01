@@ -480,7 +480,7 @@ export function inventory(hass, what = {}) {
   const of = (id) => ({id, name:nameOf(hass, id), area:areaIdOf(hass, id)});
   const gadgets = new Set(Object.keys(registry).filter((id) => GADGETS.includes(id.split(".", 1)[0])).map((id) => registry[id].device_id).filter(Boolean));
   const sensors = usable.filter((id) => id.startsWith("sensor.") && cls(id) === "temperature");
-  const chosen = new Set(list(what.roomSensors));
+  const chosen = new Set(list(what.roomSensors)), damp = usable.filter((id) => id.startsWith("sensor.") && cls(id) === "humidity");
   const switches = [...new Set([...list(what.devices), ...list(what.kitchen)])]
     .filter((id) => /^(switch|fan)\./.test(id) && registry[id]?.platform !== "sentient");
   const lights = [...new Set([...list(what.lights), ...list(what.kitchen).filter((id) => id.startsWith("light."))])]
@@ -517,6 +517,12 @@ export function inventory(hass, what = {}) {
       if (picked.length) return picked;
       const room = here.filter((id) => !gadgets.has(registry[id]?.device_id) && !chip(id));
       return room.length ? room : list(what.climate).filter((id) => areaIdOf(hass, id) === area);
+    },
+    /* A room's humidity, picked the same way: the sensor its area names, else any in the room that isn't a gadget's own. */
+    humidity(area) {
+      const named = hass.areas?.[area]?.humidity_entity_id;
+      if (named && states[named]) return [named];
+      return damp.filter((id) => areaIdOf(hass, id) === area && !gadgets.has(registry[id]?.device_id) && !chip(id));
     },
   };
 }
@@ -837,6 +843,7 @@ export function houseOf(hass, stock, saved) {
   for (const room of mains) {
     const here = (rows) => rows.filter((row) => row.area && row.area === room.area);
     room.temps = room.area ? stock.temperature(room.area) : [];
+    room.damps = room.area ? stock.humidity(room.area) : [];
     room.motion = here(stock.motion).map((row) => row.id);
     room.cameras = here(shown(stock.cameras)).map((row) => row.id);
   }

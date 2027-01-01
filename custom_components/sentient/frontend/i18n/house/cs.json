@@ -2849,5 +2849,8 @@
  "New 3D house look": "Nový vzhled 3D domu",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Plné stěny a nábytek, malá koule v rohu, tlačítka pro výběr patra a nabídka Vzhled se třemi styly. Když je vypnuto, dům vypadá jako dřív. Každá obrazovka si pamatuje styl, který na ní zvolíte.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D dům má nástěnný tablet a nástěnný reproduktor, které můžete pověsit na zeď. Přidáte je v úpravě půdorysu domu.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D dům má nový vzhled k vyzkoušení: plné místnosti, malou kouli, tlačítka pater a tři styly. Zapněte ho v Nastavení."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D dům má nový vzhled k vyzkoušení: plné místnosti, malou kouli, tlačítka pater a tři styly. Zapněte ho v Nastavení.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "3D dům má nyní úplnou nabídku Vzhled, boční nabídku s hledáním a bezpečností a obrázky každého patra.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Novinka ve 3D domě: zobrazení vlhkosti a karta, která ukazuje jen jednu místnost.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Úprava plánu domu má nyní živé 3D zobrazení, zámek, body obnovení a obkreslování obrázku."
 }

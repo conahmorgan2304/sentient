@@ -2849,5 +2849,8 @@
  "New 3D house look": "3D 房屋新外觀",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "實體牆壁和家具、角落裡的小光球、選擇樓層的按鈕，以及包含三種風格的外觀選單。關閉時房屋與以前相同。每個螢幕會記住在上面選擇的風格。",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D 房屋新增了可掛在牆上的平板和喇叭。請在編輯格局中新增。",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D 房屋有了可試用的新外觀：實體房間、小光球、樓層按鈕和三種風格。在設定中開啟。"
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D 房屋有了可試用的新外觀：實體房間、小光球、樓層按鈕和三種風格。在設定中開啟。",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "3D 房屋現在有完整的外觀選單、含尋找與安全的側邊選單，以及每層樓的圖片。",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "3D 房屋新增：濕度檢視和只顯示一個房間的卡片。",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "編輯房屋格局新增即時 3D 檢視、鎖定、還原點和圖片描摹。"
 }

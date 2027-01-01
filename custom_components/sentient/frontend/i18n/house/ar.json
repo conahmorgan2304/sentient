@@ -2849,5 +2849,8 @@
  "New 3D house look": "مظهر جديد للمنزل ثلاثي الأبعاد",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "جدران وأثاث مجسّمة، وكرة صغيرة في الزاوية، وأزرار لاختيار الطابق، وقائمة مظهر بثلاثة أنماط. عند إيقافه يظهر المنزل كما كان. تتذكر كل شاشة النمط المختار عليها.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "في البيت ثلاثي الأبعاد جهاز لوحي ومكبر صوت يمكن تعليقهما على جدرانك. أضفهما من تعديل مخطط البيت.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "للمنزل ثلاثي الأبعاد مظهر جديد لتجربته: غرف مجسّمة وكرة صغيرة وأزرار للطوابق وثلاثة أنماط. شغّله من الإعدادات."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "للمنزل ثلاثي الأبعاد مظهر جديد لتجربته: غرف مجسّمة وكرة صغيرة وأزرار للطوابق وثلاثة أنماط. شغّله من الإعدادات.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "صار للمنزل ثلاثي الأبعاد قائمة مظهر كاملة وقائمة جانبية للبحث والأمان وصور لكل طابق.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "جديد في المنزل ثلاثي الأبعاد: عرض للرطوبة وبطاقة تعرض غرفة واحدة.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "صار تعديل مخطط المنزل يتضمن عرضًا حيًا ثلاثي الأبعاد وقفلًا ونقاط استعادة وتتبّع صورة."
 }

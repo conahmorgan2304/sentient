@@ -2849,5 +2849,8 @@
  "New 3D house look": "Nieuw uiterlijk voor het 3D-huis",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Massieve muren en meubels, een kleine bol in de hoek, knoppen om een verdieping te kiezen en een menu Uiterlijk met drie stijlen. Uitgeschakeld ziet het huis eruit als voorheen. Elk scherm onthoudt de daar gekozen stijl.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "Het 3D-huis heeft een wandtablet en een wandluidspreker om aan je muren te hangen. Voeg ze toe bij Plattegrond bewerken.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Het 3D-huis heeft een nieuw uiterlijk om te proberen: massieve kamers, een kleine bol, verdiepingsknoppen en drie stijlen. Zet het aan bij Instellingen."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Het 3D-huis heeft een nieuw uiterlijk om te proberen: massieve kamers, een kleine bol, verdiepingsknoppen en drie stijlen. Zet het aan bij Instellingen.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "Het 3D-huis heeft nu een volledig Uiterlijk-menu, een zijmenu met Zoeken en Veiligheid en afbeeldingen van elke verdieping.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Nieuw in het 3D-huis: een luchtvochtigheidsweergave en een kaart die maar één kamer toont.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Huisindeling bewerken heeft nu een live 3D-weergave, een slot, herstelpunten en het overtrekken van een afbeelding."
 }

@@ -2849,5 +2849,8 @@
  "New 3D house look": "Νέα εμφάνιση του 3D σπιτιού",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Συμπαγείς τοίχοι και έπιπλα, μια μικρή σφαίρα στη γωνία, κουμπιά για επιλογή ορόφου και μενού «Εμφάνιση» με τρία στυλ. Όταν είναι ανενεργό, το σπίτι φαίνεται όπως πριν. Κάθε οθόνη θυμάται το στυλ που επιλέχθηκε σε αυτήν.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "Το 3D σπίτι έχει πλέον tablet και ηχείο τοίχου για τους τοίχους σας. Προσθέστε τα από την επεξεργασία της διάταξης του σπιτιού.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Το 3D σπίτι έχει νέα εμφάνιση για δοκιμή: συμπαγή δωμάτια, μικρή σφαίρα, κουμπιά ορόφων και τρία στυλ. Ενεργοποιήστε την στις Ρυθμίσεις."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Το 3D σπίτι έχει νέα εμφάνιση για δοκιμή: συμπαγή δωμάτια, μικρή σφαίρα, κουμπιά ορόφων και τρία στυλ. Ενεργοποιήστε την στις Ρυθμίσεις.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "Το 3D σπίτι έχει πλέον πλήρες μενού Εμφάνισης, πλαϊνό μενού με Εύρεση και Ασφάλεια και εικόνες κάθε ορόφου.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Νέο στο 3D σπίτι: προβολή υγρασίας και κάρτα που δείχνει μόνο ένα δωμάτιο.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Η επεξεργασία κάτοψης έχει τώρα ζωντανή προβολή 3D, κλείδωμα, σημεία επαναφοράς και αντιγραφή εικόνας."
 }

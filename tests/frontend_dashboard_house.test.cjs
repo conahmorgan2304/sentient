@@ -827,7 +827,7 @@ test("the new look is off until it is switched on, then keeps the orb small, pic
     await page.waitForFunction((on) => card._house.inspect().look > 0 === on, on);
   };
   const seen = () => page.evaluate(() => ({look:card._house.inspect().look, orb:card._house.inspect().orb[2] - card._house.inspect().orb[0], left:card._house.inspect().orb[0],
-    rail:!inHouse("#floors").hidden, looks:!inHouse("#looks").hidden, floors:[...inHouse("#floors").children].length, names:inHouse("#app").classList.contains("no-names")}));
+    rail:!inHouse("#floors").hidden, looks:!inHouse("#tools").hidden, floors:[...inHouse("#floors").children].length, names:inHouse("#app").classList.contains("no-names")}));
 
   await button("[data-fold]");
   const before = await seen();
@@ -845,9 +845,10 @@ test("the new look is off until it is switched on, then keeps the orb small, pic
 
   await button("#looks");
   await button("[data-style-to=blueprint]");
-  await button("[data-show=names]");
-  assert.deepEqual([(await seen()).look, (await seen()).names], [3, true]);
-  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("sentient-house-look"))), {style:"blueprint", names:false, buttons:true});
+  await button("[data-set=labels][data-value=off]");
+  assert.deepEqual([(await seen()).look, (await seen()).names, (await seen()).looks], [3, true, true]);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("sentient-house-look"))),
+    {style:"blueprint", walls:"half", sunset:false, furniture:true, labels:"off", buttons:true});
 
   await switched(false);
   const off = await seen();
@@ -855,6 +856,106 @@ test("the new look is off until it is switched on, then keeps the orb small, pic
   assert.ok(Math.abs(off.orb - before.orb) < 1, `the orb is back as it was: ${off.orb} and ${before.orb}`);
   await switched(true);
   assert.equal((await seen()).look, 3);   // this screen kept its choice
+}));
+
+test("the new look's menus: style pictures, wall height, furniture, and Find goes to what is asked for without AI", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => { settings.house.solid = true; for (const notify of subscribers) notify(); });
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  const button = (selector) => page.evaluate((selector) => inHouse(selector).click(), selector);
+  await button("[data-fold]");
+  await button("#looks");
+  // each style has a picture of this house, drawn once the menu is up
+  await page.waitForFunction(() => [...inHouse("#look-menu").querySelectorAll("canvas")].every((c) => c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some((v) => v > 0)));
+  for (const walls of ["full", "low", "half"]) {
+    await button(`[data-set=walls][data-value=${walls}]`);
+    assert.equal(await page.evaluate((walls) => inHouse(`[data-set=walls][data-value=${walls}]`).getAttribute("aria-pressed"), walls), "true");
+  }
+  await button("[data-show=furniture]");
+  assert.equal(await page.evaluate(() => inHouse("[data-show=furniture]").getAttribute("aria-pressed")), "false");
+  await button("[data-show=furniture]");
+
+  await button("#finds");
+  assert.equal(await page.evaluate(() => inHouse("#look-menu").hidden), true);   // one menu at a time
+  await page.evaluate(() => { const box = inHouse("#find-box"); box.value = "bedr"; box.dispatchEvent(new Event("input", {bubbles:true, composed:true})); });
+  assert.match(await page.evaluate(() => inHouse("#found button").textContent), /^Bedroom$/);
+  await button("#found button");
+  await page.waitForFunction(() => inHouse("#open h2")?.textContent === "Bedroom");
+  assert.equal(await page.evaluate(() => inHouse("#find-menu").hidden), true);
+  await button("#open .shut-card");
+
+  // "Where is ...?" in the box along the bottom is answered by the house: nothing is sent to Assist (the fake house would throw)
+  await page.evaluate(() => { inHouse("#q").value = "Where is the kettle?"; inHouse("#ask").requestSubmit(); });
+  await page.waitForFunction(() => inHouse("#open h2")?.textContent === "Kitchen");
+  assert.equal(await page.evaluate(() => inHouse("#voice").textContent), "Kettle: Kitchen");   // words, not markup
+  assert.deepEqual(await page.evaluate(() => window.calls), []);   // and nothing was switched
+}));
+
+test("a phone gets Find, Look and Safety beside its own Dashboard and Close", async () => withPage({width:390, height:844}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => { settings.house.solid = true; for (const notify of subscribers) notify(); });
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && !inHouse("#tools").hidden);
+  assert.deepEqual(await page.evaluate(() => [...inHouse("#tools").querySelectorAll("button")].filter((b) => b.offsetWidth).map((b) => b.id)), ["finds", "looks", "safety"]);
+  await page.evaluate(() => inHouse("#looks").click());
+  const box = await page.evaluate(() => { const r = inHouse("#look-menu").getBoundingClientRect(); return [r.left, r.right, innerWidth]; });
+  assert.ok(box[0] >= 0 && box[1] <= box[2], `the menu is on the screen: ${box}`);
+}, true));
+
+test("a house card given house_room stays in that one room", async () => withPage({width:800, height:600}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(([home]) => { card.remove(); connectHome(home, true, {view:"house", house_room:"bagno"}); }, [makeHome()]);
+  await page.waitForFunction(() => card._house?.showing && inHouse("#open h2")?.textContent === "Bathroom");
+  await page.evaluate(() => inHouse("#app [data-back]").click());
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => inHouse("#open h2").textContent), "Bathroom");
+}));
+
+test("the layout editor can be locked, shows the floor in 3D, traces a picture and loads a restore point", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => {
+    const real = card._hass.callWS;
+    card._hass.callWS = async (msg) => {
+      if (msg.type !== "sentient/dashboard/house_history") return real(msg);
+      const {plan} = document.querySelector(".house-editor").editor.peek();
+      return {points:[{saved_at:new Date().toISOString(), rooms:plan.rooms.length, items:0, plan:{...plan, rooms:plan.rooms.map((room) => room.name === "Kitchen" ? {...room, name:"Old kitchen"} : room)}}]};
+    };
+    void edit();
+  });
+  await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+  const editor = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+
+  await editor.locator("[data-aid=lock]").click();
+  const before = (await peek()).plan;
+  const board = await editor.locator("svg.board").boundingBox();
+  for (const [x, y] of [[.4, .4], [.6, .45]]) {
+    await page.mouse.move(board.x + board.width * x, board.y + board.height * y);
+    await page.mouse.down(); await page.mouse.move(board.x + board.width * x + 60, board.y + board.height * y + 40, {steps:4}); await page.mouse.up();
+  }
+  assert.deepEqual((await peek()).plan, before, "a locked layout isn't dragged about");
+
+  await editor.locator("[data-aid=view]").click();
+  await page.waitForFunction(() => { const c = document.querySelector(".house-editor").shadowRoot.querySelector("#e-3d canvas"); return c.width > 300; });
+
+  await editor.locator("[data-aid=trace]").click();
+  await editor.locator("[data-aid-file]").setInputFiles({name:"map.svg", mimeType:"image/svg+xml", buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#456"/></svg>')});
+  await page.waitForFunction(() => document.querySelector(".house-editor").shadowRoot.querySelector("image.trace"));
+  const wide = () => page.evaluate(() => +document.querySelector(".house-editor").shadowRoot.querySelector("image.trace").getAttribute("width") / document.querySelector(".house-editor").editor.peek().s);
+  assert.ok(Math.abs(await wide() - 10) < .01, "ten metres across until the ruler says otherwise");
+  await editor.locator("[data-aid-do=ruler]").click();
+  const scale = (await peek()).s, at = await editor.locator("svg.board").boundingBox();
+  await page.mouse.click(at.x + at.width * .4, at.y + at.height * .5);
+  await page.mouse.click(at.x + at.width * .4 + scale * 2, at.y + at.height * .5);
+  await editor.locator("[data-aid-length]").fill("4");
+  await editor.locator("[data-aid-do=scale]").click();
+  assert.ok(Math.abs(await wide() - 20) < .3, `two metres marked as four makes it twice as big: ${await wide()}`);
+
+  await editor.locator("[data-aid=restore]").click();
+  await editor.locator("[data-aid-point='0']").click();
+  assert.ok((await peek()).plan.rooms.some((room) => room.name === "Old kitchen"));
+  await editor.locator("[data-e=undo]").click();
+  assert.ok((await peek()).plan.rooms.some((room) => room.name === "Kitchen"));
 }));
 
 test("each part of the house can be switched off, and then does nothing", async () => withPage({width:1280, height:800}, async ({page, open}) => {

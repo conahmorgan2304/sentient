@@ -2849,5 +2849,8 @@
  "New 3D house look": "3D evin yeni görünümü",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Dolu duvarlar ve mobilyalar, köşede küçük bir küre, kat seçme düğmeleri ve üç stilli bir Görünüm menüsü. Kapalıyken ev eskisi gibi görünür. Her ekran kendisinde seçilen stili hatırlar.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D evde artık duvarlarınıza asabileceğiniz bir tablet ve hoparlör var. Ev planını düzenle bölümünden ekleyin.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D evde denenecek yeni bir görünüm var: dolu odalar, küçük bir küre, kat düğmeleri ve üç stil. Ayarlar’dan açın."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D evde denenecek yeni bir görünüm var: dolu odalar, küçük bir küre, kat düğmeleri ve üç stil. Ayarlar’dan açın.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "3B evde artık eksiksiz bir Görünüm menüsü, Bul ve Güvenlik içeren bir yan menü ve her katın resmi var.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "3B evde yeni: nem görünümü ve tek bir odayı gösteren kart.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Ev planı düzenlemede artık canlı 3B görünüm, kilit, geri yükleme noktaları ve resim üzerinden çizim var."
 }

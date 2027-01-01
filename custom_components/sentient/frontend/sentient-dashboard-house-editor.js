@@ -15,6 +15,7 @@ import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 import { CATEGORIES, itemsFor } from "./sentient-dashboard-house-catalogue.js";
 import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
 import { diagonalShapes, diagonalPairs, polygonWallPanels, ANGLE_FURNITURE, ANGLE_KINDS, angleItemTouches, angledFurnitureFits, angledFurnitureRoom } from "./sentient-dashboard-house-polygons.js";
+import { aids } from "./sentient-dashboard-house-aids.js";
 import { t } from "./sentient-i18n.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -151,7 +152,8 @@ const planOf = (P) => ({
 
 /* hass: Home Assistant. stock: the house's things (inventory). saved: the layout kept in Settings, or nothing yet.
    save(plan or null) keeps it; done(changed) is called once the editor has closed. */
-export function editor({ el, root, hass, stock, saved, wants = () => true, save, done }) {
+export function editor({ el, root, hass, stock, saved, wants = () => true, save, done, history }) {
+  let aid = null;
   const load = (plan) => {
       const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, places, steady, guests, outside, room_status_excluded } = houseOf(hass, stock, plan);
       return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, steady, guests, outside, room_status_excluded, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
@@ -788,6 +790,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   function close(changed) {
     if (!on) return;
     on = false;
+    aid?.close();
     stopMarking();
     watch.disconnect();
     done(changed);
@@ -1154,6 +1157,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     for (let x = g0; x < W; x += s) grid += `M${x.toFixed(1)} 0V${V}`;
     for (let y = g1; y < V; y += s) grid += `M0 ${y.toFixed(1)}H${W}`;
     h += `<path d="${grid}" class="grid"/>`;
+    h += aid?.under(X, Y, s) || "";
+    svg.classList.toggle("tracing", Boolean(aid?.tracing()));
     const box = (r, c, more = "") =>
       `<rect x="${X(r[0]).toFixed(1)}" y="${Y(r[1]).toFixed(1)}" width="${((r[2] - r[0]) * s).toFixed(1)}" height="${((r[3] - r[1]) * s).toFixed(1)}" class="${c}" ${more}/>`;
     for (const r of P.rooms) if (r.f !== f && !r.out) h += box(r.r, "ghost");
@@ -1350,6 +1355,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       g+=box(fence.r,"it sel",'data-fence-preview="" '+(fencePicking.measured?'data-measured-fence-preview="" ':'')+'style="stroke-dasharray:5 3;pointer-events:none"'+rotation);
     }
     svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
+    const ruler = aid?.over(X, Y);
+    if (ruler) svg.insertAdjacentHTML("beforeend", ruler);
+    aid?.drawn();
   }
 
   /* The camera's own picture, laid on the plan where the 3D house will lay it on the ground, to line it up by eye. */
@@ -2217,6 +2225,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return;
     }
     if (down.size > 2) return;
+    const held = aid?.claim([(p[0] - ox) / s, (p[1] - oy) / s]);
+    if (held) { drag = { kind: "pan", p, ox, oy, hit: null, held, moved: 1 }; draw(); return; }
+    if (aid?.locked() && !angledFloor()) { drag = { kind: "pan", p, ox, oy, hit: pick(p) }; return; }   // locked: a tap still picks, nothing is dragged
     if(angledFloor()){const hit=mode==="rooms"||mode==="furniture"?pick(p):null;drag={kind:"pan",p,ox,oy,hit:mode==="furniture"&&!anglePieces().some(o=>o.id===hit?.id)?null:hit};return;}
     const o = find(sel);
     let kind = "pan",
@@ -2334,6 +2345,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       }
     }
     guide = [];
+    if (d.held) { d.held(dx / s, dy / s); return draw(); }
     if (d.kind === "pan") {
       ox = d.ox + dx;
       oy = d.oy + dy;
@@ -3361,6 +3373,22 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   floors();
   panel();
   draw();
+  aid = aids({ el, hass, stock, history, editor: {
+    plan: () => planOf(P),
+    floor: () => f,
+    middle: () => [(W / 2 - ox) / s, (V / 2 - oy) / s],
+    redraw: () => draw(),
+    open: (plan) => {   // a restore point: put on the plan as one step, so Undo goes back and Save keeps it
+      mark();
+      P = load(plan);
+      f = Math.min(f, P.floors.length - 1);
+      sel = null;
+      fit = true;
+      commit();
+      floors(); panel(); draw();
+    },
+  } });
+  draw();
   q$("[data-e=leave]").focus({ preventScroll: true });
   return { peek: () => ({ P, sel, s, ox, oy, f, state, undo: undo.length, plan: planOf(P) }) };
 }
@@ -3394,6 +3422,7 @@ export async function openHouseEditor(hass, host) {
         saved: result.settings.house.plan,
         wants: (what) => result.settings.house[what] !== false,
         save: (plan) => hass.callWS({ type: "sentient/dashboard/save_house", revision: result.house_revision, plan }),
+        history: () => hass.callWS({ type: "sentient/dashboard/house_history" }),
         done: (changed) => {
           outer.remove();
           resolve(changed);

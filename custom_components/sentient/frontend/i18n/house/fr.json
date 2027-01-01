@@ -2849,5 +2849,8 @@
  "New 3D house look": "Nouvelle apparence de la maison 3D",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Murs et meubles pleins, une petite sphère dans le coin, des boutons pour choisir l’étage et un menu Apparence avec trois styles. Désactivée, la maison garde son apparence d’avant. Chaque écran retient le style qu’on y a choisi.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "La maison 3D propose une tablette murale et une enceinte murale à accrocher à vos murs. Ajoutez-les dans Modifier le plan de la maison.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "La maison 3D a une nouvelle apparence à essayer : pièces pleines, petite sphère, boutons d’étage et trois styles. Activez-la dans les réglages."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "La maison 3D a une nouvelle apparence à essayer : pièces pleines, petite sphère, boutons d’étage et trois styles. Activez-la dans les réglages.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "La maison 3D a un menu Apparence complet, un menu latéral avec Rechercher et Sécurité, et des images de chaque étage.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Nouveau dans la maison 3D : une vue Humidité et une carte qui n’affiche qu’une pièce.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Modifier le plan propose désormais une vue 3D en direct, un verrou, des points de restauration et le décalquage d’une image."
 }

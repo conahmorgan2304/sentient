@@ -2849,5 +2849,8 @@
  "New 3D house look": "Aspect nou pentru casa 3D",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Pereți și mobilă solide, o sferă mică în colț, butoane pentru alegerea etajului și un meniu Aspect cu trei stiluri. Când e oprit, casa arată ca înainte. Fiecare ecran ține minte stilul ales pe el.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "Casa 3D are o tabletă și o boxă de perete pe care le poți agăța pe pereți. Adaugă-le din editarea planului casei.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Casa 3D are un aspect nou de încercat: camere solide, o sferă mică, butoane de etaj și trei stiluri. Pornește-l din Setări."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "Casa 3D are un aspect nou de încercat: camere solide, o sferă mică, butoane de etaj și trei stiluri. Pornește-l din Setări.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "Casa 3D are acum un meniu Aspect complet, un meniu lateral cu căutare și siguranță și imagini ale fiecărui etaj.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Nou în casa 3D: o vedere a umidității și un card care arată o singură cameră.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Editarea planului casei are acum vedere 3D în direct, blocare, puncte de restaurare și trasarea unei imagini."
 }

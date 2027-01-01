@@ -558,7 +558,8 @@
           "teach_by_showing": "Belajar rutinitas dengan melihat",
           "keep_corrections": "Patuhi koreksimu",
           "learn_levels": "Pelajari kesukaanmu",
-          "write_ups": "Tuliskan yang tidak bisa diperbaiki"
+          "write_ups": "Tuliskan yang tidak bisa diperbaiki",
+          "sentient_dashboard_house_humidity": "Tampilan kelembapan"
         },
         "data_description": {
           "motion_window": "Berapa menit riwayat pergerakan yang perlu dipertimbangkan saat memutuskan di mana orang berada.",
@@ -1082,7 +1083,8 @@
           "teach_by_showing": "Ucapkan “lihat ini”, lakukan sekali dengan tangan, lalu ucapkan “selesai”. Sentient menyebutkan apa yang dilihatnya, menanyakan nama, dan menyimpannya sebagai rutinitas suara setelah Anda setuju. Kunci, alarm, gerbang, dan pintu garasi tidak pernah disertakan. Nonaktif: tidak ada yang bisa dipelajari dengan cara ini, yang tersimpan tetap ada. Aktif secara bawaan.",
           "keep_corrections": "Kalau kamu sudah bilang perangkat mana yang tidak boleh dipakai (“pemanas berarti ketel, bukan pemanas ruangan”) dan AI tetap memakainya, perangkat itu langsung dikembalikan dan yang benar dipakai. Perangkat yang kamu sebut sendiri tidak pernah dikembalikan. Mati: koreksi tetap diberikan ke AI, tetapi tidak dipaksakan.",
           "learn_levels": "Mempelajari kecerahan dan suhu yang dipilih orang sendiri pada setiap waktu dalam sehari, dan mengikutinya saat kamu tidak menyebut tingkatnya. Tidak ada yang berubah sendiri, dan tidak belajar saat ada tamu. Mematikannya menghapus yang sudah dipelajari.",
-          "write_ups": "Jika pemikiran latar belakang dan log keandalan aktif, asisten suara dapat mengulang pertanyaan sederhana. Paling banyak sekali setiap malam, AI Task menerima ringkasan masalah dan kode Sentient tanpa transkrip atau skrip rumah. Lihat saran perbaikan di halaman Pikiran. Menonaktifkan opsi ini menghapus laporan."
+          "write_ups": "Jika pemikiran latar belakang dan log keandalan aktif, asisten suara dapat mengulang pertanyaan sederhana. Paling banyak sekali setiap malam, AI Task menerima ringkasan masalah dan kode Sentient tanpa transkrip atau skrip rumah. Lihat saran perbaikan di halaman Pikiran. Menonaktifkan opsi ini menghapus laporan.",
+          "sentient_dashboard_house_humidity": "Tampilan kelembapan di samping Panas dan kelembapan tiap ruangan di kartunya. Membaca sensor area Anda dan tidak menyimpan apa pun."
         }
       },
       "memories": {

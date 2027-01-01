@@ -670,6 +670,14 @@ async def test_house_layout_is_saved_by_administrators_only(
     await hass.async_block_till_done()
     assert CONF_DASHBOARD_HOUSE_PLAN not in entry.options
 
+    # the layout that save replaced is kept as a restore point, for administrators only
+    await admin.send_json({"id": 90, "type": "sentient/dashboard/house_history"})
+    points = (await admin.receive_json())["result"]["points"]
+    assert [point["plan"] for point in points] == [HOUSE_PLAN]
+    assert points[0]["rooms"] == len(HOUSE_PLAN["rooms"]) and points[0]["saved_at"]
+    await reader.send_json({"id": 91, "type": "sentient/dashboard/house_history"})
+    assert (await reader.receive_json())["error"]["code"] == "unauthorized"
+
 
 def test_precise_garden_levels_keep_the_original_outline_and_gate():
     plan = {

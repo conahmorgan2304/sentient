@@ -2849,5 +2849,8 @@
  "New 3D house look": "A 3D ház új megjelenése",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Tömör falak és bútorok, kis gömb a sarokban, szintválasztó gombok és Megjelenés menü három stílussal. Kikapcsolva a ház a régi módon látszik. Minden képernyő megjegyzi a rajta választott stílust.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "A 3D házban fali táblagép és fali hangszóró is felakasztható a falakra. Az alaprajz szerkesztésében adhatók hozzá.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "A 3D ház új, kipróbálható megjelenést kapott: tömör helyiségek, kis gömb, szintgombok és három stílus. A Beállításokban kapcsolható be."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "A 3D ház új, kipróbálható megjelenést kapott: tömör helyiségek, kis gömb, szintgombok és három stílus. A Beállításokban kapcsolható be.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "A 3D ház teljes Megjelenés menüt, keresést és biztonságot kínáló oldalmenüt és minden emeletről képet kapott.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Újdonság a 3D házban: páratartalom-nézet és egyetlen szobát mutató kártya.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Az alaprajz szerkesztése mostantól élő 3D nézetet, zárolást, visszaállítási pontokat és képátrajzolást kínál."
 }

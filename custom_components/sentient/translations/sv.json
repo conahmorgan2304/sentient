@@ -558,7 +558,8 @@
           "teach_by_showing": "Lär dig en rutin genom att titta",
           "keep_corrections": "Hålla sig till dina rättelser",
           "learn_levels": "Lära sig hur du vill ha det",
-          "write_ups": "Skriva upp det den inte kan laga"
+          "write_ups": "Skriva upp det den inte kan laga",
+          "sentient_dashboard_house_humidity": "Luftfuktighetsvy"
         },
         "data_description": {
           "motion_window": "Hur många minuters rörelsehistoria man ska väga upp när man bestämmer var människor är.",
@@ -1082,7 +1083,8 @@
           "teach_by_showing": "Säg ”titta på det här”, gör det en gång för hand och säg sedan ”klart”. Sentient säger vad den såg, frågar efter ett namn och sparar det som en röstrutin när du säger ja. Lås, larm, grindar och garageportar är aldrig med. Av: inget kan läras så här, sparade rutiner finns kvar. På som standard.",
           "keep_corrections": "När du har sagt vilken enhet som inte ska användas (”värmen är pannan, inte elementet”) och AI:n ändå använder den, ställs den genast tillbaka och rätt enhet används. En enhet du själv nämner ställs aldrig tillbaka. Av: AI:n får fortfarande rättelserna, men de upprätthålls inte.",
           "learn_levels": "Lär sig vilken ljusstyrka och temperatur ni själva väljer vid olika tider på dygnet och går efter det när du inte anger någon nivå. Inget ändras av sig självt och inget lärs in med gäster hemma. Stänger du av raderas det inlärda.",
-          "write_ups": "När bakgrundstänkande och tillförlitlighetsloggen är aktiva kan röstassistenten upprepa en enkel fråga. Högst en gång per natt får AI Task en felsammanfattning och Sentient-kod utan samtalsutskrifter eller hemmets skript. Se förslagen på sidan Sinne. Om du stänger av funktionen raderas rapporterna."
+          "write_ups": "När bakgrundstänkande och tillförlitlighetsloggen är aktiva kan röstassistenten upprepa en enkel fråga. Högst en gång per natt får AI Task en felsammanfattning och Sentient-kod utan samtalsutskrifter eller hemmets skript. Se förslagen på sidan Sinne. Om du stänger av funktionen raderas rapporterna.",
+          "sentient_dashboard_house_humidity": "En luftfuktighetsvy bredvid Värme och varje rums fuktighet på dess kort. Läser dina områdens sensorer och sparar ingenting."
         }
       },
       "memories": {

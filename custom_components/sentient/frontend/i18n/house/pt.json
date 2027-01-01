@@ -2849,5 +2849,8 @@
  "New 3D house look": "Novo aspeto da casa 3D",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Paredes e móveis sólidos, uma pequena esfera no canto, botões para escolher o piso e um menu Aspeto com três estilos. Desligado, a casa fica como antes. Cada ecrã lembra o estilo nele escolhido.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "A casa 3D tem um tablet e uma coluna de parede para pendurar nas paredes. Adicione-os em Editar a planta da casa.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "A casa 3D tem um novo aspeto para experimentar: divisões sólidas, uma pequena esfera, botões de piso e três estilos. Ligue-o nas Definições."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "A casa 3D tem um novo aspeto para experimentar: divisões sólidas, uma pequena esfera, botões de piso e três estilos. Ligue-o nas Definições.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "A casa 3D tem um menu Aspeto completo, um menu lateral com Procurar e Segurança e imagens de cada piso.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Novidade na casa 3D: uma vista de humidade e um cartão que mostra só uma divisão.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Editar a planta tem agora vista 3D em direto, bloqueio, pontos de restauro e decalque de uma imagem."
 }
