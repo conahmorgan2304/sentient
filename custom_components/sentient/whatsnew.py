@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.19": [
+        "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.",
+    ],
     "2.47.18": [
         "Driveway checks compare and analyse the same image, avoiding extra camera requests.",
     ],

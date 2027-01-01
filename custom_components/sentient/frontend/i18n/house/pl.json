@@ -1,4 +1,5 @@
 {
+ "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "Poprawki dotyczące wycofanych urządzeń nie cofają już działań ich sprawnych zamienników, a instrukcje warunkowe pozostają wskazówkami.",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Kontrole podjazdu porównują i analizują ten sam obraz, dzięki czemu nie trzeba wysyłać dodatkowych żądań do kamery.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Przed wypowiedzią obserwacje ponownie sprawdzają drzwi i okna, a przegląd pamięci pomija AI, gdy nie ma nic nowego do sprawdzenia.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Pytania o pomieszczenie, w którym znajduje się wskazany telefon, otrzymują lokalną odpowiedź, a bieżące odczyty domu respektują prywatne pomieszczenia i uprawnienia do encji.",

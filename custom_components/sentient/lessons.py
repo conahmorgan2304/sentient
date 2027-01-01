@@ -57,6 +57,11 @@ _NOT_DOING = re.compile(r"\b(?:say|claim|mention|offer|ask|tell|announce|suggest
                         r"leave|stop|close|lower|dim)\b")
 _CONDITION = re.compile(r"\b(?:if|when|whenever|unless|until|while|after|before|during|except|at night|overnight|"
                         r"without|more than|less than|above|below|over|for longer)\b|\d")
+# A request mentioning a condition is not proof that it is true. Unlike task
+# scoping ("when turning the heating up"), these need actual judgement.
+_EXPLICIT_CONDITION = re.compile(r"\b(?:if|unless|except|until|while|after|before|during|at night|overnight|"
+                                 r"without|more than|less than|above|below|for longer)\b")
+_CLAUSE_BOUNDARY = re.compile(r"[,.;:!?]|\bbut\b")
 
 
 def is_rule(memory: Memory) -> bool:
@@ -163,8 +168,21 @@ class Finder:
         if memory.basis == "guess":
             return {}
         text = _normalise(memory.text)
-        if _RETIRED.search(text) and not re.search(r"\b(?:if|when|unless)\b", text):
-            return dict.fromkeys(self._devices(text))
+        if _EXPLICIT_CONDITION.search(text):
+            return {}
+        if _RETIRED.search(text):
+            if re.search(r"\b(?:when|whenever)\b", text):
+                return {}
+            retired = {}
+            for marker in _RETIRED.finditer(text):
+                # The subject is before this retirement claim, not every
+                # device mentioned in the memory (including its replacement).
+                subject = _CLAUSE_BOUNDARY.split(text[:marker.start()])[-1]
+                devices = self._devices(subject)
+                if (len(devices) == 1 and not _NOT_DOING.search(subject) and not _NOT.search(subject)
+                        and not re.search(r"\b(?:not|never|don't)\s*$", subject)):
+                    retired[devices[0]] = None
+            return retired
         out: dict[str, str | None] = {}
         for clause in _NOT.finditer(text):
             what = clause["what"]
