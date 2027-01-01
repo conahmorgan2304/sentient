@@ -50,6 +50,10 @@ def test_each_frozen_fixture_has_deterministic_reference_and_rejects_invalid_res
     ("notice_finished", {"speak": True, "message": "I've switched the coffee machine off.", "question": False}),
     ("notice_mixed", {"speak": True, "message": "The iron is ready.", "question": False, "topic_id": "f001-2"}),
     ("notice_mixed", {"speak": True, "message": "The bread maker is ready.", "question": False, "topic_id": "f001-1"}),
+    ("tomorrow_quiet", {"choice": "report_frost"}),
+    ("tomorrow_frost", {"choice": "quiet"}),
+    ("reflection_choices", {"correction": "m1_green", "lesson": "desk_lamp"}),
+    ("reflection_full", {"memories": [], "lessons": [], "outdated": [], "story": "The house was empty."}),
 ])
 def test_fixture_compares_usefulness_and_precise_facts_not_just_format(case, bad):
     fixture = FIXTURES[case]
@@ -86,7 +90,8 @@ def register_local(hass, rt, *, url="http://127.0.0.1:11434", model="granite4.2"
     return cfg, sub
 
 
-@pytest.mark.parametrize("fixture_id", ["tags_kitchen", "story_held", "story_unknown", "digest_health", "notice_mixed"])
+@pytest.mark.parametrize("fixture_id", ["tags_kitchen", "story_held", "story_unknown", "digest_health", "notice_mixed",
+                                               "tomorrow_frost", "reflection_choices", "reflection_full"])
 async def test_admin_fixture_endpoint_one_local_dispatch_no_primary_or_production_credit(hass, hass_ws_client, fixture_id):
     entry = await _setup(hass)
     rt = entry.runtime_data
@@ -254,7 +259,7 @@ async def test_registered_same_model_restart_preserves_calibration_trial_and_old
     assert restored.background_trial.rows == ai.background_trial.rows
     assert restored.background_trial.checks == ai.background_trial.checks
     assert restored.background_trial.fixture_lab.rows == ai.background_trial.fixture_lab.rows
-    assert len(restored.background_trial.fixture_lab.report()["fixtures"]) == len(FIXTURES) == 16
+    assert len(restored.background_trial.fixture_lab.report()["fixtures"]) == len(FIXTURES) == 20
     await restored.async_flush()
 
 

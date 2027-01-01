@@ -1,4 +1,5 @@
 {
+ "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Les tests IA en arrière-plan peuvent attendre que l’assistant vocal soit disponible et vérifient désormais les prévisions quotidiennes et la révision de la mémoire.",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "Les prévisions des pièces apprennent désormais les cycles quotidiens de réchauffement et de refroidissement lorsqu’ils améliorent la précision, et revérifient les pièces existantes après la mise à jour.",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "Les corrections concernant des appareils retirés n’annulent plus les actions de leurs remplaçants fonctionnels, et les instructions conditionnelles restent consultatives.",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Les vérifications de l’allée comparent et analysent la même image, évitant des requêtes supplémentaires à la caméra.",

@@ -843,7 +843,11 @@ class BackgroundTrial:
         # checking the pair. Only an explicit admin review may retain answers
         # after comparison, and even that stays in expiring RAM.
         verifier = evidence[1] if evidence and evidence[0] == kind and kind in GUARDED_FAMILIES else None
-        source_current = _recorded.current if _recorded else (evidence[2] if verifier else None)
+        # A caller may establish freshness of an exact diagnostic snapshot
+        # even when it cannot establish the semantic quality of its prose.
+        # That permits deferral, not additional check credit or authority.
+        source_current = (_recorded.current if _recorded else
+                          evidence[2] if evidence and evidence[0] == kind and callable(evidence[2]) else None)
 
         def evidence_ready():
             try:

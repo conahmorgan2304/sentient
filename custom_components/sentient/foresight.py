@@ -69,6 +69,7 @@ class Foresight:
         self._scheduled_task: asyncio.Task | None = None
         self._stopped = False
         self.last: dict[str, Any] | None = None
+        self._trial_epoch = 0
 
     async def async_start(self) -> None:
         self._stopped = False
@@ -229,6 +230,17 @@ class Foresight:
             return {"skipped": "guest mode"}
         if scheduled_current is not None and not scheduled_current():
             return {"skipped": "schedule changed"}
+        self._trial_epoch += 1
+        epoch, options, stamp, day = self._trial_epoch, self.options, privacy_stamp(rt), dt_util.now().date()
+
+        def trial_current():
+            # This comparison is of the exact captured reference, not a live
+            # forecast or action. A newer capture, day, privacy or settings
+            # change invalidates it even while the local runner was busy.
+            return (not self._stopped and self._rt() is rt and self.options is options
+                    and self._trial_epoch == epoch and dt_util.now().date() == day
+                    and not rt.speech.guest_mode and privacy_stamp(rt) == stamp)
+
         facts = await self.gather()
         if scheduled_current is not None and not scheduled_current():
             return {"skipped": "schedule changed"}
@@ -238,7 +250,7 @@ class Foresight:
             return result
         if speak and rt.speech.guest_mode:
             return {"skipped": "guest mode"}
-        out = None if speak and rt.speech.quiet_now() else await self._ask_ai(rt, facts)
+        out = None if speak and rt.speech.quiet_now() else await self._ask_ai(rt, facts, trial_current=trial_current)
         if scheduled_current is not None and not scheduled_current():
             return {"skipped": "schedule changed"}
         if speak and rt.speech.guest_mode:
@@ -257,7 +269,8 @@ class Foresight:
         self.last = result
         return result
 
-    async def _ask_ai(self, rt: Any, facts: dict[str, Any]) -> dict[str, Any] | None:
+    async def _ask_ai(self, rt: Any, facts: dict[str, Any], *,
+                      trial_current: Callable[[], bool] | None = None) -> dict[str, Any] | None:
         rules = (self.options.get(CONF_HOUSE_RULES) or "").strip()
         # The animal example was previously included for every home. It can
         # prime a forecast model to invent a household's rabbits and hutch.
@@ -296,7 +309,10 @@ class Foresight:
         try:
             if not rt.watches.spend("tomorrow"):
                 raise AIUnavailable("today's AI limit is used up")
-            response = await async_generate(self.hass, data)
+            from .background_trial import evidence_check
+
+            with evidence_check("tomorrow", None, current=trial_current):
+                response = await async_generate(self.hass, data)
             return (response or {}).get("data") or {}
         except AIUnavailable as err:
             _LOGGER.debug("Look at tomorrow in plain rules: %s", err)

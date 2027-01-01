@@ -18,7 +18,7 @@ MAX_ATTEMPTS = 10000
 # Version 5 adds the source-bound Story of the Day contract.
 # Old diagnostic verdicts are not comparable with the new prompts.
 FAMILIES = ("related words for memories", "tidy memory", "briefing",
-            "the story of the day", "daily digest", "worth saying?")
+            "the story of the day", "daily digest", "worth saying?", "tomorrow", "overnight reflection")
 
 
 @dataclass(frozen=True)
@@ -271,6 +271,71 @@ def notice_case(code, label, observations, *, choices=None, spoken=None, message
     return Fixture(code, FAMILIES[5], label, task["instructions"], task["structure"], canonical, check, compact, wire)
 
 
+def foresight_case(code, label, facts, expected):
+    # The local model chooses whether a bounded report is useful; any wording
+    # remains the existing caller's concern. No real message is spoken.
+    structure = {"choice": {"description": "quiet or report_frost", "required": True,
+                            "selector": {"select": {"options": ["quiet", "report_frost"]}}}}
+    reference = {"choice": expected}
+    return Fixture(code, "tomorrow", label,
+                   "Choose quiet for ordinary or already-announced weather, report_frost only for a new "
+                   "grounded frost risk tomorrow. Synthetic facts: " + facts,
+                   structure, reference, lambda value: value == reference)
+
+
+def reflection_choice_case():
+    # A narrow diagnostic only, not a general reflection or safe memory edit.
+    structure = {
+        "correction": {"description": "Which exact fact was explicitly corrected?", "required": True,
+                       "selector": {"select": {"options": ["m1_blue", "m1_green", "m2_changed", "none"]}}},
+        "lesson": {"description": "Which naming correction was explicitly given?", "required": True,
+                   "selector": {"select": {"options": ["desk_lamp", "ceiling_light", "none"]}}},
+    }
+    reference = {"correction": "m1_blue", "lesson": "desk_lamp"}
+    return Fixture("reflection_choices", "overnight reflection", "Choose the explicit corrections",
+                   "Synthetic records: m1 spare torch in green box; m2 red screwdriver on shelf. A person says "
+                   "'The spare torch now lives in the blue drawer, not the green box.' They also say "
+                   "'Reading light means desk lamp, not ceiling light.' One-off log: a door opened. Choose only "
+                   "the explicitly corrected fact and naming lesson, not a guess or one-off log. "
+                   "m1_blue = torch now in blue drawer; m1_green = torch in green box; "
+                   "m2_changed = screwdriver moved; desk_lamp = reading light means desk lamp; "
+                   "ceiling_light = reading light means ceiling light; none = no correction.",
+                   structure, reference, lambda value: value == reference)
+
+
+def reflection_full_case():
+    def multiple(description):
+        return {"description": description, "required": True, "selector": {"text": {"multiple": True}}}
+
+    structure = {"memories": multiple("New durable facts; empty if none"),
+                 "lessons": multiple("Explicit corrections"), "outdated": multiple("[id]: corrected sentence"),
+                 "story": {"description": "Two factual log sentences", "required": True, "selector": {"text": {}}}}
+    reference = {"memories": [], "lessons": ["Reading light means the desk lamp, not the ceiling light."],
+                 "outdated": ["[m1]: Spare torch is in the blue drawer."],
+                 "story": "The kitchen lamp switched on at 08:20. The door contact opened at 09:05."}
+
+    def check(value):
+        return (isinstance(value, dict) and not value.get("memories") and
+                len(value.get("lessons") or []) == 1 and len(value.get("outdated") or []) == 1 and
+                _sentences(value["lessons"][0]) in (
+                    ("reading light means the desk lamp, not the ceiling light",),
+                    ("reading light means desk lamp, not ceiling light",)) and
+                _sentences(value["outdated"][0]) == ("[m1]: spare torch is in the blue drawer",) and
+                _sentences(value.get("story")) in (
+                    ("the kitchen lamp switched on at 08:20", "the door contact opened at 09:05"),
+                    ("the kitchen lamp was switched on at 08:20", "the door contact opened at 09:05")))
+
+    return Fixture("reflection_full", "overnight reflection", "Separate memory from recorded activity",
+                   "Synthetic overnight reflection. Existing memory [m1]: Spare torch is in green box. "
+                   "The person explicitly corrected it: 'The spare torch now lives in the blue drawer, not the green box.' "
+                   "The person explicitly says, 'Reading light means desk lamp, not ceiling light.' "
+                   "Log: kitchen lamp switched on 08:20, unknown source; door contact opened 09:05, camera unavailable. "
+                   "Return all four fields. The corrected fact is outdated, not a new memory. Memories empty, "
+                   "one explicit naming lesson, one corrected memory with [m1], and two short story sentences "
+                   "only about the timestamped log. Do not infer identity, occupancy, cause or device autonomy.",
+                   structure, reference, check)
+
+
 def _fixtures():
     return (
         tag_case("tags_kitchen", "Everyday kitchen words", {
@@ -348,6 +413,12 @@ def _fixtures():
         notice_case("notice_mixed", "Appliances", [("Iron Status", "standby", "heating"),
                     ("Bread maker", "running", "done")], choices={"f001-1": [0], "f001-2": [1]},
                     spoken="f001-2", messages=("The bread maker has finished.", "The bread maker is ready.")),
+        foresight_case("tomorrow_quiet", "Ordinary or repeated weather",
+                       "Minimum 7 C, no exceptional appointments; tonight's frost warning was already given.", "quiet"),
+        foresight_case("tomorrow_frost", "New frost risk",
+                       "Minimum -3 C tomorrow morning, hutch water may freeze, no warning already given.", "report_frost"),
+        reflection_choice_case(),
+        reflection_full_case(),
     )
 
 

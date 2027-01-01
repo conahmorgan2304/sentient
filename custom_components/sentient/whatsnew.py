@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.21": [
+        "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.",
+    ],
     "2.47.20": [
         "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.",
     ],

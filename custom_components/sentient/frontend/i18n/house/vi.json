@@ -1,4 +1,5 @@
 {
+ "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Các bài kiểm tra AI chạy nền có thể đợi đến khi trợ lý giọng nói rảnh và nay kiểm tra dự báo hằng ngày cùng việc xem lại bộ nhớ.",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "Dự báo nhiệt độ phòng hiện học các quy luật ấm lên và nguội đi hằng ngày khi chúng giúp cải thiện độ chính xác, đồng thời kiểm tra lại các phòng hiện có sau khi cập nhật.",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "Các sửa đổi về thiết bị đã ngừng sử dụng không còn hoàn tác hoạt động của thiết bị thay thế đang hoạt động, và hướng dẫn có điều kiện vẫn chỉ mang tính tư vấn.",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Việc kiểm tra lối xe vào so sánh và phân tích cùng một hình ảnh, tránh gửi thêm yêu cầu tới camera.",

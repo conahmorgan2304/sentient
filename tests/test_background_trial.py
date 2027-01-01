@@ -798,3 +798,98 @@ def test_frigate_headroom_includes_unmapped_cameras_and_rejects_invalid_load(has
     body["gpu_usages"]["intel"]["gpu"] = "15%"
     receive()
     assert resources_ready(hass, rt)
+
+
+@pytest.mark.parametrize("invalidate", [None, "new_snapshot", "guest"])
+async def test_real_tomorrow_comparison_waits_without_another_primary_call(hass, freezer, invalidate):
+    from tests.test_mind import _setup
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass, **options())
+    rt = entry.runtime_data
+    gate = rt.ai
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    candidate_started, release = asyncio.Event(), asyncio.Event()
+    calls = []
+    primary = {"data": {"speak": False, "message": ""}}
+
+    async def service(data):
+        calls.append(data["entity_id"])
+        if data["entity_id"] == "ai_task.local":
+            candidate_started.set()
+            await release.wait()
+        return primary
+
+    # Actual foresight entry point, with harmless synthetic information, and
+    # the same AIGate and local comparison scheduler used by the house.
+    with patch.object(rt.foresight, "gather", AsyncMock(return_value={
+            "tomorrow": "Saturday", "weather": {"templow": 7}})), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)):
+        answer = await rt.foresight.async_look_ahead(speak=False)
+        assert answer["said"] is None and calls == ["ai_task.main"]
+        assert gate.background_trial.report()["waiting"] == 1
+        assert "Saturday" not in json.dumps(gate.background_trial.saved())
+        if invalidate == "guest":
+            rt.speech.guest_mode = True
+        elif invalidate == "new_snapshot":
+            # A new empty snapshot replaces the earlier evidence, without
+            # dispatching another primary call.
+            with patch.object(rt.foresight, "gather", AsyncMock(return_value={"tomorrow": "Saturday"})):
+                await rt.foresight.async_look_ahead(speak=False)
+        hass.states.async_set("assist_satellite.kitchen", "idle")
+        await _quiet_minute(hass, freezer)
+        if invalidate:
+            assert not candidate_started.is_set() and calls == ["ai_task.main"]
+            assert gate.background_trial.report()["waiting"] == 0
+        else:
+            await asyncio.wait_for(candidate_started.wait(), 1)
+            assert calls == ["ai_task.main", "ai_task.local"]
+            release.set()
+            await finish(gate)
+            assert gate.background_trial.report()["jobs"][0]["agreed"] == 1
+    await gate.async_flush()
+
+
+async def test_real_reflection_comparison_can_resume_after_voice_without_learning_candidate_output(hass, freezer):
+    from tests.test_mind import _setup
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass, **options(reflection=True))
+    rt = entry.runtime_data
+    gate = rt.ai
+    hass.states.async_set("ai_task.main", "idle")
+    hass.states.async_set("ai_task.local", "idle")
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    candidate_started, release = asyncio.Event(), asyncio.Event()
+    calls = []
+
+    async def service(data):
+        calls.append(data["entity_id"])
+        if data["entity_id"] == "ai_task.local":
+            candidate_started.set()
+            await release.wait()
+            return {"data": {"memories": ["Synthetic incorrect candidate memory"]}}
+        return {"data": {"thoughts": ["A lamp was switched on."]}}
+
+    with patch.object(rt.reflection, "_material", return_value=(["08:20: The lamp switched on."], [])), \
+            patch.object(gate, "_async_service", AsyncMock(side_effect=service)):
+        await rt.reflection.async_reflect()
+        assert calls == ["ai_task.main"]
+        assert gate.background_trial.report()["waiting"] == 1
+        assert "08:20" not in json.dumps(gate.background_trial.saved())
+        hass.states.async_set("assist_satellite.kitchen", "idle")
+        await _quiet_minute(hass, freezer)
+        await asyncio.wait_for(candidate_started.wait(), 1)
+        assert calls == ["ai_task.main", "ai_task.local"]
+        release.set()
+        await finish(gate)
+    report = gate.background_trial.report()
+    assert report["jobs"][0]["samples"] == 1
+    assert report["jobs"][0]["decisions"] == 0  # shape alone is not accuracy
+    assert not report["serving"]
+    assert not any("Synthetic incorrect candidate memory" in m.text for m in rt.memory.items)
+    await gate.async_flush()
