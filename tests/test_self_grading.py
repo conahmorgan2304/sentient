@@ -155,3 +155,13 @@ async def test_self_grading_outcome_has_a_local_translation(hass):
     await async_load(hass, "pl")
     assert translate("Self-grading: 1 right, 2 wrong, 3 not verified", "pl") == (
         "Samoocena: 1 poprawnych, 2 błędnych, 3 niezweryfikowanych")
+
+
+def test_the_room_tracker_wording_of_an_instant_answer_is_marked_right():
+    """1 Jan: the house's own answer "The room tracker reports ... in the Kitchen." was marked wrong."""
+    from custom_components.sentient.selftest import _room_answer
+
+    labels = {"Kitchen", "Bedroom"}
+    assert _room_answer("The room tracker reports Alex's phone in the Kitchen.", {"Kitchen"}, labels, "Alex's phone")
+    assert not _room_answer("The room tracker reports Alex's phone in the Bedroom.", {"Kitchen"}, labels, "Alex's phone")
+    assert not _room_answer("The room tracker reports Alex's phone not in the Kitchen.", {"Kitchen"}, labels, "Alex's phone")
