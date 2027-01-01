@@ -947,6 +947,16 @@ test("one tap in the layout editor furnishes the chosen garden, and Undo takes i
   assert.equal(await items(), 0);
 }));
 
+for (const [how, size] of [["upright", {width:412, height:860}], ["on its side", {width:780, height:412}]])
+  test(`on a phone ${how} the editor opens, and its 3D view and the plan each have their own room`, async () => withPage(size, async ({page, openLayout}) => {
+    await openLayout({floors:[{id:"f", name:"Ground"}], rooms:[{id:"house", name:"House", f:0, r:[0,0,4,3], kind:"none"}], openings:[], stairs:[], items:[], places:{}});
+    await page.locator(".house-editor [data-aid=view]").click();
+    await page.waitForFunction(() => document.querySelector(".house-editor").shadowRoot.querySelector("#e-3d canvas").clientWidth > 100);
+    const [plan, view] = await page.evaluate(() => ["svg.board", "#e-3d"].map((s) => { const b = document.querySelector(".house-editor").shadowRoot.querySelector(s).getBoundingClientRect(); return {x:b.x, y:b.y, right:b.right, bottom:b.bottom, wide:b.width, high:b.height}; }));
+    assert.ok(plan.wide > 150 && plan.high > 150 && view.wide > 150 && view.high > 100, JSON.stringify({plan, view}));
+    assert.ok(view.y >= plan.bottom - 1 || view.x >= plan.right - 1, `beside or under, never over: ${JSON.stringify({plan, view})}`);
+  }, true));
+
 test("the layout editor can be locked, shows the floor in 3D, traces a picture and loads a restore point", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   await page.evaluate(() => {

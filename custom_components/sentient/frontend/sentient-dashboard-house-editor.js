@@ -1097,7 +1097,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       b = Math.min(...all.map((r) => r.r[1])),
       c = Math.max(...all.map((r) => r.r[2])),
       d = Math.max(...all.map((r) => r.r[3]));
-    s = Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110);
+    s = Math.max(4, Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110));
     ox = W / 2 - ((a + c) / 2) * s;
     oy = V / 2 - ((b + d) / 2) * s;
   }
@@ -1106,7 +1106,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const all = lensesOf(o).flatMap((lens) => ((q) => [[q.x, q.z], ...q.edge])(sightOf(P, lens))),
       [a, b] = [0, 1].map((i) => Math.min(...all.map((q) => q[i])) - 0.6),
       [c, d] = [0, 1].map((i) => Math.max(...all.map((q) => q[i])) + 0.6);
-    s = Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110);
+    s = Math.max(4, Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110));
     ox = W / 2 - ((a + c) / 2) * s;
     oy = V / 2 - ((b + d) / 2) * s;
     fit = false;
@@ -1152,7 +1152,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const svg = q$("svg.board");
     W = svg.clientWidth;
     V = svg.clientHeight;
-    if (!W) return;
+    if (!W || !V) return;   // no room for the plan yet
     if (fit && !drag?.moved) frame();
     else if (fit);
     else if (!drag || drag.kind === "pan") hold();
