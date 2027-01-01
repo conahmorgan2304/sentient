@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Перетягніть будь-який кінець стіни, щоб змінити її кут.",
+ "Place unlinked furniture precisely inside the selected room.": "Точно розмістіть неприв'язані меблі всередині вибраної кімнати.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: сьогодні збіглися {b}/{c} порівнянь із записаними результатами ({d} запущено; лише навчання).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Звичайні відповіді ШІ за 7 днів: {a} текстових із категорій пробних завдань, {b} медіа, {c} інших; {d} відповідей із категорій пробних завдань без активного профілю випробування.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Коли це станеться, зробіть це' — напр. коли задні двері відчиняються після настання темряви, увімкни світло на кухні. Зроблено тут або голосом («коли задні двері відчиняться після настання темряви, увімкни світло на кухні»), спочатку зачитується назад і робиться лише після «так.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Видалити похилу перегородку",
  "Split an empty, unmapped room into two triangular rooms.": "Розділіть порожню кімнату без прив'язки на дві трикутні кімнати.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Кімнати з похилими стінами залишаються без прив'язки. Видаліть перегородку перед редагуванням стін або стаціонарного обладнання.",
- "Place unlinked furniture precisely inside the selected triangle.": "Точно розмістіть неприв'язані меблі всередині вибраного трикутника.",
  "Furnish this room": "Облаштувати цю кімнату",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Виправлено періодичне просвічування блакитних внутрішніх контурів крізь стіни закритого 3D-будинку, особливо на менших екранах, без зміни зон огляду камер, зовнішніх контурів чи матеріалів.",
  "Look": "Вигляд",

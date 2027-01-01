@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Přetažením některého konce stěny změníte její úhel.",
+ "Place unlinked furniture precisely inside the selected room.": "Umístěte nepřipojený nábytek přesně do vybrané místnosti.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: dnes odpovídá {b}/{c} porovnání zaznamenaných výsledků ({d} odesláno; pouze učení).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Běžné odpovědi AI za 7 dní: {a} textových z kategorií zkušebních úloh, {b} mediálních, {c} ostatních; {d} odpovědí z kategorií zkušebních úloh bez aktivního zkušebního profilu.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Když k tomu dojde, udělejte to' — e.g. když se po setmění otevřou zadní dveře, rozsviťte kuchyňské světlo. Vyrobeno zde nebo hlasem („když se po setmění otevřou zadní dveře, rozsviťte kuchyňské světlo“), nejprve si přečti a teprve po ano.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Odstranit šikmou příčku",
  "Split an empty, unmapped room into two triangular rooms.": "Rozdělte prázdnou nepřiřazenou místnost na dvě trojúhelníkové místnosti.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Místnosti se šikmými stěnami zůstávají nepřiřazené. Před úpravou stěn nebo vybavení odstraňte příčku.",
- "Place unlinked furniture precisely inside the selected triangle.": "Umístěte nepřipojený nábytek přesně do vybraného trojúhelníku.",
  "Furnish this room": "Zařídit tuto místnost",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Opraveno občasné prosvítání tyrkysových vnitřních obrysů skrz zavřené stěny 3D domu, zejména na menších obrazovkách, beze změn pokrytí kamer, vnějších obrysů nebo materiálů.",
  "Look": "Vzhled",

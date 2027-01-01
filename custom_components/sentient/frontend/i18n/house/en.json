@@ -65,6 +65,7 @@
  "0 is level with the floor of the house. Less than 0 is lower.",
  "20 minutes after they got in",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.",
  "; heating put back: {a}",
  "; {a} on the never-touch list",
  "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.",

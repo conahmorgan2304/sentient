@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D ház: a ferde fal bármilyen szögben futhat. Ossz fel egy helyiséget átlósan, majd húzd a fal valamelyik végét.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "A helyi háttértesztek tömör előrejelzéseket és rögzített aktivitást használhatnak anélkül, hogy megváltoztatnák, mit mond vagy tanul a Sentient.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "A helyi háttér-AI kisebb, bizonyítékokon alapuló kéréseket tesztelhet akkor is, ha az eredeti AI-utasítás hosszú.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "A háttérben futó AI-tesztek megvárhatják, amíg a hangasszisztens szabaddá válik, és most a napi előrejelzéseket és a memória áttekintését is ellenőrzik.",

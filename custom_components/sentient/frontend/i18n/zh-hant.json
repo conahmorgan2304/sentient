@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "拖曳牆的任一端即可改變角度。",
+ "Place unlinked furniture precisely inside the selected room.": "將未連結的家具精確放置在所選房間內。",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}：今天有 {b}/{c} 次已記錄結果的比較相符（已派送 {d} 次；僅供學習）。",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "7 天內的一般 AI 回應：試驗適用任務類別的文字 {a} 則、媒體 {b} 則、其他 {c} 則；沒有啟用試驗設定檔的試驗適用任務類別回應 {d} 則。",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'當這種情況發生時，就這樣做」——例如天黑後後門打開時，將廚房的燈調暗。在這裡或通過語音製作（“天黑後後門打開時，打開廚房燈”），先讀一遍，只有在回答“是”後才製作。",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "移除斜隔牆",
  "Split an empty, unmapped room into two triangular rooms.": "將未對應的空房間分割為兩個三角形房間。",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "有斜牆的房間保持未對應狀態。編輯牆壁或固定設備前請移除隔牆。",
- "Place unlinked furniture precisely inside the selected triangle.": "將未連結的家具精確放置在所選三角形內。",
  "Furnish this room": "布置此房間",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "修正封閉的 3D 房屋牆壁偶爾透出青色內部輪廓的問題，尤其是在較小的螢幕上，且不變更攝影機涵蓋範圍、外部輪廓或材質。",
  "Look": "外觀",

@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "A fal szögének módosításához húzd valamelyik végét.",
+ "Place unlinked furniture precisely inside the selected room.": "Helyezz el nem kapcsolt bútorokat pontosan a kiválasztott helyiségen belül.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: ma {b}/{c} rögzített eredmény összehasonlítása egyezett ({d} elindítva; csak tanulás).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Szokásos AI-válaszok 7 nap alatt: {a} szöveges válasz a próba feladatkategóriáiban, {b} médiaválasz, {c} egyéb; {d} válasz a próba feladatkategóriáiban aktív próbaprofil nélkül.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "„Ha ez történik, tedd azt” — pl. ha sötétedés után kinyílik a hátsó ajtó, kapcsold be a konyhai lámpát tompítva. Itt vagy hanggal hozható létre („ha sötétedés után kinyílik a hátsó ajtó, kapcsold be a konyhai lámpát”), előbb felolvassa, és csak igen után hozza létre.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Ferde válaszfal eltávolítása",
  "Split an empty, unmapped room into two triangular rooms.": "Ossz két háromszög alakú helyiségre egy üres, hozzá nem rendelt helyiséget.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "A ferde falú helyiségek hozzárendelés nélkül maradnak. A falak vagy rögzített szerelvények szerkesztése előtt távolítsd el a válaszfalat.",
- "Place unlinked furniture precisely inside the selected triangle.": "Helyezz el nem kapcsolt bútorokat pontosan a kiválasztott háromszögön belül.",
  "Furnish this room": "Helyiség berendezése",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Javítva a zárt 3D-s ház falain időnként átütő ciánkék belső körvonalak hibája, különösen kisebb képernyőkön, a kameralefedettség, a külső körvonalak és az anyagok módosítása nélkül.",
  "Look": "Megjelenés",

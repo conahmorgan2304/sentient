@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D 집: 비스듬한 벽을 원하는 각도로 만들 수 있습니다. 방을 대각선으로 나눈 다음 벽의 한쪽 끝을 끌어 보세요.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "로컬 백그라운드 테스트는 Sentient가 말하거나 학습하는 내용을 바꾸지 않고 간결한 예측과 기록된 활동을 사용할 수 있습니다.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "로컬 백그라운드 AI는 원래 AI 프롬프트가 길어도 근거에 기반한 더 작은 요청을 테스트할 수 있습니다.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "백그라운드 AI 테스트는 음성 도우미가 유휴 상태가 될 때까지 기다릴 수 있으며, 이제 일일 예측과 메모리 검토도 확인합니다.",

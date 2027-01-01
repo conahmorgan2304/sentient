@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Dra i en av endene på veggen for å endre vinkelen.",
+ "Place unlinked furniture precisely inside the selected room.": "Plasser ikke-tilknyttede møbler presist inne i det valgte rommet.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: {b}/{c} sammenligninger av registrerte resultater samsvarte i dag ({d} sendt; bare læring).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Vanlige AI-svar på 7 dager: {a} tekstsvar i prøveoppgavekategorier, {b} mediesvar, {c} øvrige; {d} svar i prøveoppgavekategorier uten en aktiv prøveprofil.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Når dette skjer, gjør det' — e.g. når bakdøren åpnes etter mørkets frembrudd, sett kjøkkenlyset på dim. Laget her eller med stemmen ('når bakdøren åpnes etter mørkets frembrudd, slå på kjøkkenlyset'), les tilbake først og først laget etter et ja.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Fjern skrå skillevegg",
  "Split an empty, unmapped room into two triangular rooms.": "Del et tomt rom uten tilknytning i to trekantede rom.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Rom med skrå vegger forblir uten tilknytning. Fjern skilleveggen før du redigerer vegger eller fast inventar.",
- "Place unlinked furniture precisely inside the selected triangle.": "Plasser ikke-tilknyttede møbler presist inne i den valgte trekanten.",
  "Furnish this room": "Innred dette rommet",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Rettet periodiske cyanblå innvendige konturer som syntes gjennom veggene i det lukkede 3D-huset, særlig på mindre skjermer, uten å endre kameradekning, utvendige konturer eller materialer.",
  "Look": "Utseende",
