@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-huset uppdaterar historik och personliga uppgifter när enheter, konton eller gästläge ändras.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind- och röstdiagnostiken uppdateras effektivare, ignorerar gamla svar och håller körningar i tidsordning.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Lokala svar håller sig inom det begärda tidsintervallet, och gästläget avbryter privata eller inaktuella svar.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "”Är något öppet?” och ”Är larmet på?” besvaras nu direkt utifrån huset, utan att vänta på AI:n.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "I 3D-huset kan du nu skriva i ett rums fält för att säga något på en surfplatta eller telefon utan att tangentbordet stängs eller döljer det.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Av de försöken var {a} övningskörningar och {b} gick till den alternativa AI:n",

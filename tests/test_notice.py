@@ -1149,3 +1149,78 @@ def test_unrelated_subject_cannot_borrow_completion_even_in_the_same_clause():
     assert contradicts("The oven is ready.", [bread], [bread, iron])
     assert contradicts("The oven is ready beside the bread maker.", [bread], [bread, iron])
     assert not contradicts("The bread maker is ready.", [bread], [bread, iron])
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+async def test_pending_notice_does_not_speak_after_guest_roundtrip(hass, freezer, explicit):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass, grouped_noticing=False)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls = []
+
+    async def generate(call):
+        if call.data["task_name"] == "Sentient: worth saying?":
+            calls.append(call)
+            set_guest_mode(hass, entry, True)
+            set_guest_mode(hass, entry, False)
+        return {"data":{"speak":True,"message":"The washing machine has finished.","question":False}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    if explicit:
+        record = await rt.noticer.async_notice("Washing machine finished its cycle", entity_id="sensor.washer")
+    else:
+        hass.states.async_set("sensor.washer", "finished", {"friendly_name":"Washing machine"})
+        await hass.async_block_till_done()
+        await _settle(hass, freezer)
+        record = rt.noticer.decisions[0]
+    assert len(calls) == 1 and not said
+    assert record["result"] == "cancelled" and record["changes"] == []
+    assert not rt.feedback.last_remark and not rt.noticer._said_about
+
+
+async def test_ungrouped_delivery_guest_roundtrip_does_not_teach_stale_feedback(hass, freezer):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass, grouped_noticing=False)
+    rt = entry.runtime_data
+    attempts = []
+
+    async def announce(call):
+        attempts.append(call)
+        set_guest_mode(hass, entry, True)
+        set_guest_mode(hass, entry, False)
+
+    hass.services.async_register("assist_satellite","announce",announce)
+    ai = _ai(hass, {"speak":True,"message":"The washing machine has finished.","question":False})
+    hass.states.async_set("sensor.washer","finished",{"friendly_name":"Washing machine"})
+    await hass.async_block_till_done()
+    await _settle(hass, freezer)
+    assert len(ai) == len(attempts) == 1  # cannot recall a submitted speech request
+    record = rt.noticer.decisions[0]
+    assert record["result"] == "cancelled" and record["changes"] == []
+    assert not rt.feedback.last_remark and not rt.noticer._said_about
+
+
+async def test_guest_mode_discards_pre_guest_queue_and_does_not_collect_guest_changes(hass, freezer):
+    from custom_components.sentient.switch import set_guest_mode
+
+    entry = await _setup(hass, grouped_noticing=False)
+    rt = entry.runtime_data
+    ai = _ai(hass, {"speak":True,"message":"The washing machine has finished.","question":False})
+    said = async_mock_service(hass,"assist_satellite","announce")
+    hass.states.async_set("sensor.washer","finished",{"friendly_name":"Washing machine"})
+    await hass.async_block_till_done()
+    assert rt.noticer._pending
+    set_guest_mode(hass, entry, True)
+    private_record = await rt.noticer.async_notice("Synthetic private guest detail")
+    assert private_record["result"] == "skipped: guest_mode" and private_record["changes"] == []
+    hass.states.async_set("binary_sensor.back_door","on",{"friendly_name":"Back door"})
+    await hass.async_block_till_done()
+    set_guest_mode(hass, entry, False)
+    await _settle(hass, freezer)
+    assert not ai and not said
+    assert not rt.noticer._pending
+    result = await rt.noticer.async_notice("The washing machine finished its cycle", entity_id="sensor.washer")
+    assert result["result"] == "spoken" and len(ai) == len(said) == 1

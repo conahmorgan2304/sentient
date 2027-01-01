@@ -85,3 +85,44 @@ async def test_mqtt_only_doctor_requires_fresh_positive_same_source(hass: HomeAs
     if expected == "camera_source_offline":
         assert "Frigate reported" in rows[0]["detail"]
         assert "camera.drive" not in str(rows)  # no private camera names in advice
+
+
+async def test_background_headroom_honours_proven_mqtt_only_frigate_even_after_feed_goes_stale(hass, mqtt_mock, freezer):
+    from custom_components.sentient.background_trial import resources_ready
+
+    hass.states.async_set("camera.drive", "idle")
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={
+        "security_event_evidence": True, "frigate_pipeline_health": True, "clip_cameras": ["camera.drive"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    rt = entry.runtime_data
+    assert not hass.config_entries.async_entries("frigate")
+    assert resources_ready(hass, rt)  # No verified Frigate source in a generic MQTT setup.
+    body = {"cameras": {"drive": {"camera_fps": 5, "process_fps": 5, "skipped_fps": 0}},
+            "cpu_usages": {"frigate.full_system": {"cpu": "20"}}, "gpu_usages": {"intel": {"gpu": "15%"}}}
+
+    async def fire(topic, payload, retain=False):
+        async_fire_mqtt_message(hass, topic, payload if isinstance(payload, str) else json.dumps(payload), retain=retain)
+        await hass.async_block_till_done()
+
+    await fire("frigate/stats", body, retain=True)
+    await fire("frigate/available", "offline", retain=True)
+    assert resources_ready(hass, rt)  # Retained broker messages are not proof of use.
+    await fire("frigate/available", "online")
+    await fire("frigate/stats", body)
+    assert resources_ready(hass, rt)
+    await fire("frigate/available", "offline")
+    assert not resources_ready(hass, rt)
+    await fire("frigate/available", "online")
+    await fire("frigate/stats", body)
+    assert resources_ready(hass, rt)
+    freezer.tick(STALE_AFTER + timedelta(seconds=1))
+    assert not resources_ready(hass, rt)
+    # Even unrelated events pruning recent evidence must not forget a known feed.
+    await fire("frigate/events", {"type": "end", "after": {"id": "ignored"}})
+    assert not resources_ready(hass, rt)
+    await fire("frigate/stats", body)
+    assert resources_ready(hass, rt)
+    hass.states.async_remove("camera.drive")
+    assert resources_ready(hass, rt)  # The only known camera was removed.

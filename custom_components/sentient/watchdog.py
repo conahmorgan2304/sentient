@@ -53,6 +53,21 @@ BATTERY_OUTCOMES = ("hit", "false_alarm", "miss", "correct_clear", "unverified")
 BATTERY_REBOUND = 5  # percentage points of recovery that start a new discharge cycle
 
 
+def recent_drop_times(times: list[str], now: datetime) -> list[str]:
+    """The observed drops in the last seven days, oldest first, not future or invalid rows."""
+    recent: list[tuple[datetime, str]] = []
+    for stamp in times:
+        if not isinstance(stamp, str):
+            continue
+        try:
+            when = dt_util.parse_datetime(stamp)
+            if when is not None and when.tzinfo is not None and timedelta(0) <= now - when < WEEK:
+                recent.append((when, stamp))
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return [stamp for _, stamp in sorted(recent, key=lambda row: row[0])]
+
+
 def _days_ago(iso_day: str, today: datetime) -> int:
     try:
         return (today.date() - datetime.fromisoformat(iso_day).date()).days
@@ -209,7 +224,7 @@ class Watchdog:
             return
         now = dt_util.utcnow()
         for name in new:
-            self.drops[name] = [t for t in self.drops.get(name, []) if now - dt_util.parse_datetime(t) < WEEK] + [now.isoformat()]
+            self.drops[name] = recent_drop_times(self.drops.get(name, []), now) + [now.isoformat()]
         self._save()
 
     def observe_dropouts(self, now: datetime, observations, excluded: set[str], *, paused: bool = False) -> None:
@@ -768,7 +783,7 @@ class Watchdog:
         for dev in [d for d in self.drops if d in ignored or self._is_gone(d)]:
             self.drops.pop(dev, None)  # "stop flagging it": its history goes too, not just the warning
         for dev, times in self.drops.items():
-            week = [t for t in times if now - dt_util.parse_datetime(t) < WEEK]
+            week = recent_drop_times(times, now)
             if self._offline and dev in self._offline:
                 continue  # offline right now: House health already says so, once
             if len(week) >= DROPS:

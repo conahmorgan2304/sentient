@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "בית התלת־ממד מרענן את ההיסטוריה והפרטים האישיים כאשר המכשירים, החשבונות או מצב האורח משתנים.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "אבחון Mind והקול מתעדכן ביעילות רבה יותר, מתעלם מתשובות ישנות ושומר על סדר הריצות לפי הזמן.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "התשובות המקומיות משתמשות בטווח הזמן המבוקש, ומצב האורח מבטל תשובות פרטיות או מיושנות.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "על „יש משהו פתוח?” ועל „האזעקה דולקת?” יש עכשיו תשובה מיידית ישירות מהבית, בלי לחכות ל־AI.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "בבית התלת־ממדי אפשר עכשיו להקליד בתיבת ההודעה של חדר בטאבלט או בטלפון בלי שהמקלדת תיסגר או תסתיר אותה.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "מתוך הניסיונות האלה, {a} היו ריצות תרגול ו־{b} נשלחו ל־AI החלופי",

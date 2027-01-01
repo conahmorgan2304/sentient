@@ -3871,6 +3871,7 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .focus import future_device_request, turn_flags
         from .lists import LIST_WORDS, SHOW
+        from .request_evidence import NOT_AVAILABLE, privacy_stamp
         from .voice_actions import NativeLightEvidence, TrackEvidence, track_request
 
         track = track_request(user_input.text)
@@ -3888,6 +3889,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         from . import outage
 
         rt_now = getattr(self._entry, "runtime_data", None)
+        # Keep the original request's privacy scope, including time spent
+        # waiting for a failed primary provider, not just the local lookup.
+        stamp = privacy_stamp(rt_now)
+        local_options = getattr(rt_now, "options", None)
         work_offline = (bool(self._options().get(outage.CONF_WORK_OFFLINE, outage.DEFAULT))
                         and not self._is_selftest(user_input))
         internet = outage.of(self.hass)
@@ -4001,10 +4006,23 @@ class BackedUpAgent(conversation.ConversationEntity):
             private = private_history(rt_local, user_input.device_id, satellite_id=user_input.satellite_id)
         except Exception:  # noqa: BLE001 - cannot establish privacy
             private = True
+        def current_local_answer() -> bool:
+            try:
+                return (rt_local is rt_now and rt_local is getattr(self._entry, "runtime_data", None)
+                        and local_options is getattr(rt_local, "options", None) and privacy_stamp(rt_local) == stamp
+                        and (private or not private_history(rt_local, user_input.device_id,
+                                                           satellite_id=user_input.satellite_id)))
+            except Exception:  # noqa: BLE001 - cannot establish current privacy
+                return False
+
         # A few everyday questions Home Assistant's own agent can't answer come straight from the house, no AI.
         lookup = {}
         local = await local_answer(self.hass, rt_local, user_input.text, user_input.context,
-                                   evidence=lookup, private=private)
+                                   evidence=lookup, private=private, current=current_local_answer)
+        if not current_local_answer():
+            # A private reply started before a privacy transition is not safe
+            # to speak, record or retry through another provider.
+            return self._plain_reply(user_input, NOT_AVAILABLE, failed=True)
         if local:
             if rt_local is not None:
                 from .cognitive import decision

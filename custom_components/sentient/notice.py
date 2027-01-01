@@ -562,11 +562,21 @@ class Noticer:
             self._flush_unsub()
             self._flush_unsub = None
 
+    @callback
+    def cancel_pending(self) -> None:
+        """Do not replay changes collected before or during a privacy transition."""
+        self._pending.clear()
+        if self._flush_unsub:
+            self._flush_unsub()
+            self._flush_unsub = None
+        self._held_down.clear()
+        self._held_total = 0
+
     # ----- collecting -----------------------------------------------------------
     @callback
     def _on_state_changed(self, event: Event[EventStateChangedData]) -> None:
         new = event.data["new_state"]
-        if new is None or new.entity_id not in self.entities or self.per_hour <= 0:
+        if self.speech.guest_mode or new is None or new.entity_id not in self.entities or self.per_hour <= 0:
             return
         if self.skip is not None and self.skip(event):
             return  # an appliance: it says when it's finished itself, in plain words
@@ -634,8 +644,16 @@ class Noticer:
     def _flush(self, _now: datetime) -> None:
         self._flush_unsub = None
         changes, self._pending = self._pending, []
-        if changes:
-            self.hass.async_create_task(self.async_consider(changes))
+        if changes and not self.speech.guest_mode:
+            stamp = self._completion_stamp()
+
+            async def consider_if_current():
+                # The callback can be queued just before Guest mode changes,
+                # then run only after the switch is back off.
+                if stamp == self._completion_stamp() and not self.speech.guest_mode:
+                    await self.async_consider(changes)
+
+            self.hass.async_create_task(consider_if_current())
 
     # ----- deciding -------------------------------------------------------------
     def _completion_stamp(self):
@@ -710,6 +728,10 @@ class Noticer:
         return {f"{batch_id}-{i}": group for i, group in enumerate(groups.values(), 1)}
 
     async def _async_decide(self, changes: list[Change]) -> dict[str, Any]:
+        if self.speech.guest_mode:
+            record = {"time": dt_util.now().isoformat(), "changes": [], "result": "skipped: guest_mode"}
+            self.decisions.appendleft(record)
+            return record
         generation = (getattr(self.speech, "_privacy_generation", 0), self._generation)
         record: dict[str, Any] = {
             "time": dt_util.now().isoformat(),
@@ -721,7 +743,7 @@ class Noticer:
 
         def invalidated() -> bool:
             return (generation != (getattr(self.speech, "_privacy_generation", 0), self._generation)
-                    or (grouped and guest_generation != getattr(self.speech, "_guest_generation", 0)))
+                    or guest_generation != getattr(self.speech, "_guest_generation", 0))
 
         if grouped:
             # The legacy entities/changes fields describe all candidates, not a speech receipt.
@@ -832,8 +854,6 @@ class Noticer:
         record["message"] = message
         if speak:
             self._remarks.append(dt_util.utcnow())
-            if not grouped and self.feedback is not None:
-                self.feedback.remarked([c.entity_id for c in changes], message)
             try:
                 with because("I noticed " + "; ".join(c.describe() for c in selected[:3]) + " and thought it worth mentioning"):
                     if decision.get("question") is True:
@@ -841,15 +861,15 @@ class Noticer:
                     else:
                         result = await self.speech.async_say(message, "normal", None, source="notice")
             except HomeAssistantError:
-                if not grouped:
-                    raise  # explicit notices and opt-out retain their established service behaviour
                 if invalidated() or self.speech.guest_mode:
                     record.clear()
                     record.update(time=dt_util.now().isoformat(), changes=[], result="cancelled")
-                else:
-                    record["result"] = "delivery_failed"
+                    return record
+                if not grouped:
+                    raise  # explicit notices and opt-out retain their established service behaviour
+                record["result"] = "delivery_failed"
                 return record  # no qualifying receipt (including a failed start_conversation)
-            if grouped and (invalidated() or self.speech.guest_mode):
+            if invalidated() or self.speech.guest_mode:
                 record.clear()
                 record.update(time=dt_util.now().isoformat(), changes=[], result="cancelled")
                 return record
@@ -860,6 +880,8 @@ class Noticer:
                     record["attributed_entities"] = record["selected_entities"]
                     if self.feedback is not None:
                         self.feedback.remarked(list(record["attributed_entities"]), result.message or message)
+                elif self.feedback is not None:
+                    self.feedback.remarked([c.entity_id for c in changes], result.message or message)
                 now = dt_util.utcnow()
                 self._said_about = {k: t for k, t in self._said_about.items() if now - t < timedelta(hours=24)}
                 for c in selected:

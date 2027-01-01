@@ -309,6 +309,11 @@ def hush(hass: HomeAssistant, entry, until) -> None:
 def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
     rt = entry.runtime_data
     speech = rt.speech
+    if bool(speech.guest_mode) != on:
+        from .voice_runs import of as voice_runs_of
+
+        if (runs := voice_runs_of(rt)) is not None:
+            runs.discard_pending()
     if on:
         if (trial := getattr(getattr(rt, "ai", None), "background_trial", None)) is not None:
             trial.review.clear_pending()
@@ -327,6 +332,8 @@ def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
             rt.alarm_confirmations.clear()
         if getattr(rt, "notifier", None) is not None:
             rt.notifier.invalidate_questions()
+        if getattr(rt, "noticer", None) is not None:
+            rt.noticer.cancel_pending()
         speech._guest_generation = getattr(speech, '_guest_generation', 0) + 1
         if (tasks := getattr(entry.runtime_data, "household_tasks", None)) is not None:
             tasks.clear()

@@ -19,6 +19,23 @@ STALE_AFTER = timedelta(minutes=3)
 _LOGGER = logging.getLogger(__name__)
 
 
+def camera_rates_ready(rows):
+    """A complete, healthy camera report; an unknown or stalled camera is not spare capacity."""
+    if not isinstance(rows, dict) or not rows:
+        return False
+    for row in rows.values():
+        if not isinstance(row, dict):
+            return False
+        fields = [row.get(key) for key in ("camera_fps", "process_fps", "skipped_fps")]
+        if any(type(value) is bool for value in fields):
+            return False
+        camera, processed, skipped = (finite_float(value) for value in fields)
+        if (camera is None or processed is None or skipped is None or camera <= 0
+                or processed < camera * 0.8 or not 0 <= skipped <= 0.5):
+            return False
+    return True
+
+
 class FrigateHealth:
     def __init__(self, hass, options):
         self.hass = hass
@@ -33,6 +50,7 @@ class FrigateHealth:
         self.events = {}
         self._mqtt_use_source = None
         self._mqtt_use = {}
+        self._mqtt_known = set()
         self._mqtt_available = None
 
     @callback
@@ -50,6 +68,7 @@ class FrigateHealth:
         self.events.clear()
         self._mqtt_use_source = None
         self._mqtt_use.clear()
+        self._mqtt_known.clear()
         self._mqtt_available = None
 
     @callback
@@ -116,6 +135,7 @@ class FrigateHealth:
         if source != self._mqtt_use_source:
             self._mqtt_use_source = source
             self._mqtt_use.clear()
+            self._mqtt_known.clear()
             self._mqtt_available = None
         return source
 
@@ -123,9 +143,22 @@ class FrigateHealth:
         # Only currently configured, real camera entities establish use of this
         # feed. Unrelated or stale topics from a previous setup are not proof.
         if self.hass.states.get(camera) is not None:
+            self._mqtt_known.add(camera)
             self._mqtt_use[camera] = max(self._mqtt_use.get(camera, occurred), occurred)
             if self._mqtt_available is not None and occurred >= self._mqtt_available[0]:
                 self._mqtt_available = None  # newer positive telemetry contradicts an earlier outage report
+
+    def mqtt_only_in_use(self):
+        """A previously proven feed on this same active source, even if its telemetry goes stale.
+
+        This is for the background resource guard, not an assertion that an
+        offline camera is necessarily faulty. Never latch a retained claim.
+        """
+        source = self._mqtt_only_source()
+        if source is None or source != self._mqtt_use_source:
+            return False
+        configured = configured_cameras(self.hass, self.options)
+        return any(camera in configured and self.hass.states.get(camera) is not None for camera in self._mqtt_known)
 
     def mqtt_only_availability(self, now=None):
         """None without fresh positive same-source evidence; never infer a camera outage."""
@@ -171,6 +204,7 @@ class FrigateHealth:
         cameras = configured_cameras(self.hass, self.options)
         now = dt_util.utcnow()
         if source is not None:
+            self._mqtt_known.intersection_update(cameras)
             self._mqtt_use = {camera: stamp for camera, stamp in self._mqtt_use.items()
                               if camera in cameras and timedelta(0) <= now - stamp <= STALE_AFTER}
         if topic == "stats" and isinstance(data.get("cameras"), dict):
@@ -200,8 +234,14 @@ class FrigateHealth:
         try:
             stats = self._load_stats
             loads = [stats["cpu_usages"]["frigate.full_system"]["cpu"], *(row["gpu"] for row in stats["gpu_usages"].values())]
-            return {"at": self.stats_at, "process": min(float(row["process_fps"]) for row in stats["cameras"].values()),
-                    "load": max(float(str(value).removesuffix("%")) for value in loads)}
+            loads = [finite_float(str(value).removesuffix("%")) for value in loads]
+            if any(value is None or value < 0 for value in loads):
+                return None
+            cameras = stats["cameras"]
+            # Camera monitoring on the dashboard is deliberately scoped, but
+            # model dispatch shares resources with *every* Frigate camera.
+            return {"at": self.stats_at, "process": min(float(row["process_fps"]) for row in cameras.values()),
+                    "load": max(loads), "all_camera_rates_ready": camera_rates_ready(cameras)}
         except (KeyError, TypeError, ValueError, AttributeError):
             return None
 

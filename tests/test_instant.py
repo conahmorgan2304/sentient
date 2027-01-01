@@ -853,3 +853,86 @@ async def test_two_alarm_panels_are_left_to_the_ai(hass: HomeAssistant) -> None:
         hass.states.async_set(f"alarm_control_panel.{name}", "disarmed", {"friendly_name": f"{name} alarm"})
         async_expose_entity(hass, "conversation", f"alarm_control_panel.{name}", True)
     assert await async_answer(hass, rt, "Is the alarm on?", None) is None
+
+
+async def test_visitor_shortcut_never_answers_another_day_or_unrelated_question(hass):
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.local_answers import async_answer as offline
+    rt = await _house(hass)
+    row = {"time":dt_util.utcnow().isoformat(), "description":"a courier delivered a parcel"}
+    rt.visitors = SimpleNamespace(today=lambda:[row], summary=lambda limit=8:["today: a courier delivered a parcel"])
+    for question in ("Did anyone come round yesterday?", "Has anyone been round this week?",
+                     "Did anyone come round at 9am today?", "Who are my visitors tomorrow?",
+                     "How many visitors did I have last month?", "What does the visitor log say about yesterday?",
+                     "Has my neighbour's parcel arrived?", "Why did anyone come round today?"):
+        assert await async_answer(hass, rt, question, None) is None, question
+        assert await offline(hass, rt, question, None) is None, question
+    for question in ("Did anyone come round today?", "Has anyone been to the front door today?",
+                     "Who came to the door?", "Any visitors today?"):
+        assert "a courier delivered a parcel" in (await async_answer(hass, rt, question, None) or ""), question
+        assert "a courier delivered a parcel" in (await offline(hass, rt, question, None) or ""), question
+
+
+async def test_current_house_security_does_not_answer_historical_or_compound_questions(hass):
+    from custom_components.sentient.local_answers import async_answer as offline
+    rt = await _house(hass)
+    with patch("custom_components.sentient.security.check_for_voice", AsyncMock(return_value={"summary":"All secure now."})) as check:
+        for question in ("Was the house secure last night?", "Was the back door open yesterday?",
+                         "Is the house secure and what is on TV?", "Was everything locked up yesterday?"):
+            assert await async_answer(hass, rt, question, None) is None, question
+            assert await offline(hass, rt, question, None) is None, question
+        check.assert_not_awaited()
+        assert await async_answer(hass, rt, "Is the house secure?", None) == "All secure now."
+        assert "All secure now." in await offline(hass, rt, "Is the house secure?", None)
+
+
+async def test_a_parcel_question_needs_recorded_parcel_evidence(hass):
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.local_answers import async_answer as offline
+    rt = await _house(hass)
+    when = dt_util.utcnow().isoformat()
+    rows = [{"time":when, "description":"a visitor with no parcel", "kind":"visitor"},
+            {"time":when, "description":"a delivery driver carrying a parcel", "kind":"delivery", "parcel":True}]
+    rt.visitors = SimpleNamespace(today=lambda:rows)
+    assert await async_answer(hass, rt, "Has a parcel arrived?", None) is None
+    assert await offline(hass, rt, "Has a parcel arrived?", None) is None
+    rows.append({"time":when, "description":"a driver left a box", "kind":"delivery", "parcel_left":True})
+    for reply in (await async_answer(hass, rt, "Has a parcel arrived?", None),
+                  await offline(hass, rt, "Has a parcel arrived?", None)):
+        assert "a driver left a box" in reply and "left a parcel" in reply
+        assert "a visitor with no parcel" not in reply and "carrying" not in reply
+
+
+async def test_guest_mode_changed_during_permissions_withholds_visitor_answer(hass):
+    from homeassistant.util import dt as dt_util
+    rt = await _house(hass)
+    rt.visitors = SimpleNamespace(today=lambda:[{"time":dt_util.utcnow().isoformat(),"description":"Synthetic visitor record"}])
+    async def permission(*args):
+        rt.speech.guest_mode = True
+        return lambda _entity: True
+    with patch("custom_components.sentient.llm_api._entity_read_permission", side_effect=permission):
+        assert await async_answer(hass, rt, "Did anyone come round today?", None) is None
+
+
+async def test_mid_read_privacy_changes_do_not_return_private_calendar_or_reminders(hass):
+    from custom_components.sentient.local_answers import _coming_up
+    rt = await _house(hass)
+
+    async def calendar(*args):
+        rt.speech.guest_mode = True
+        return "Synthetic calendar event"
+
+    with patch("custom_components.sentient.instant._calendar", side_effect=calendar):
+        assert await async_answer(hass, rt, "What is on my calendar today?", None) is None
+    rt.speech.guest_mode = False
+
+    async def permission(*args):
+        # A Guest mode round trip changes the generation even if the final
+        # switch state is off (the existing speech privacy stamp).
+        rt.speech._guest_generation = 1
+        return lambda _entity: True
+
+    with patch("custom_components.sentient.llm_api._entity_read_permission", side_effect=permission), \
+         patch("custom_components.sentient.local_answers._coming_up", wraps=_coming_up) as coming:
+        assert await async_answer(hass, rt, "What alarms have I got?", None) is None
+        coming.assert_not_called()

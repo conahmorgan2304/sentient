@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.47.14
+
+- **3D house:** history, saved views, personal notes and energy totals now refresh when their device or signed-in account scope changes. Guest mode and changes of user or role discard stale requests, and saved views cannot be edited until the current account's list has loaded.
+- **Mind and voice diagnostics:** a lone diagnostic event causes one state update instead of two. Compact voice statistics avoid rebuilding the seven-day report; late-finishing runs stay in start-time order. Delayed diagnostic replies cannot overwrite newer or private data. Voice diagnostic runs spanning a Guest mode transition are excluded from later household statistics.
+- **More accurate local answers:** visitor and parcel records are matched to the requested local day, and current security readings are not used for historical or compound questions. Confirmed yesterday visitor or parcel records can answer locally without another AI call, without guessing missing visits or whether a parcel is still there.
+- **Privacy and offline answers:** Guest and private voice requests cannot retrieve the visitor log. A Guest transition discards stale local and offline answers and queued or pending AI notices, even if Guest mode has ended before the result arrives. Already accepted speech cannot be recalled. Battery lookups still respect actual device, satellite and voice privacy.
+
+- **Device availability:** Mind, House health and ongoing situations use the same rolling seven-day dropout evidence, ignoring invalid and future rows. Old drops no longer reduce device trust indefinitely or imply that an offline device has recovered.
+
+- **Local AI and camera headroom:** background comparisons and local fault drafts now check all cameras in passive Frigate telemetry, not just the mapped dashboard cameras. A previously proven MQTT-only feed must also have current healthy readings before dispatch; missing, stalled or invalid measurements defer work. No new polling or changes to camera mappings.
+
 ## 2.47.13
 
 - **Learned skills can't answer from memory:** a skill that only answers must now work its answer out from the house. One with fixed words (such as "Yes, the window is shut") is refused when it's worked out, when you approve it and when it runs, so it can't go on saying something that is no longer true.

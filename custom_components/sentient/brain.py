@@ -1106,10 +1106,14 @@ class Brain:
         rt = self._rt()
         out = []
         if rt is not None and getattr(rt, "watchdog", None) is not None:
+            from .watchdog import recent_drop_times
+
+            now = dt_util.utcnow()
             for device, times in rt.watchdog.drops.items():
-                if len(times) >= 3:
-                    out.append({"name": device, "trust": round(max(0.1, 1 - 0.03 * len(times)), 2),
-                                "why": f"dropped offline {len(times)} times this week"})
+                count = len(recent_drop_times(times, now))
+                if count >= 3:
+                    out.append({"name": device, "trust": round(max(0.1, 1 - 0.03 * count), 2),
+                                "why": f"dropped offline {count} times this week"})
         if rt is not None and getattr(rt, "sleep", None) is not None:
             for r in rt.sleep.never_rests():
                 out.append({"name": r.get("name"), "trust": 0.3, "why": "on most of the time, so it can't say who's up"})

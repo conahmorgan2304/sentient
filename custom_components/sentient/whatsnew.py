@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.14": [
+        "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.",
+        "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.",
+        "Local answers use the requested time window, and Guest mode cancels private or stale replies.",
+    ],
     "2.47.13": [
         "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.",
         "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.",

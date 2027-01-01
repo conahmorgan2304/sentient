@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-дом обновляет историю и личные данные при изменении устройств, учётных записей или гостевого режима.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Диагностика Mind и голосовых запросов обновляется эффективнее, игнорирует устаревшие ответы и сохраняет хронологический порядок запусков.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Локальные ответы ограничены запрошенным периодом, а гостевой режим отменяет частные или устаревшие ответы.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "На вопросы «Что-нибудь открыто?» и «Сигнализация включена?» теперь отвечают сразу по данным дома, не дожидаясь ИИ.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "В 3D-доме теперь можно писать в поле сообщения для комнаты с планшета или телефона, и клавиатура не закрывается и не заслоняет его.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Из этих попыток пробных было {a}, а к альтернативному ИИ ушло {b}",

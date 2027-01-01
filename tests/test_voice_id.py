@@ -33,6 +33,26 @@ def test_lines_name_the_speaker_or_say_it_is_unknown_or_cautious() -> None:
     assert not any("guest" in x for x in voice_id.prompt_lines({}, nobody))
 
 
+def test_private_history_checks_only_actual_room_origins_and_keeps_guest_protection():
+    profiles = SimpleNamespace(for_device=Mock(return_value={"private": True}),
+                               for_speaker=Mock(return_value={"private": True}))
+    rt = SimpleNamespace(profiles=profiles, options={"voice_id_unknown": True},
+                         speech=SimpleNamespace(guest_mode=False))
+    assert not voice_id.private_history(rt, None)
+    profiles.for_device.assert_not_called()
+    assert voice_id.private_history(rt, "private-room")
+    profiles.for_device.assert_called_once_with("private-room")
+    assert voice_id.private_history(rt, None, satellite_id="assist_satellite.private")
+    profiles.for_speaker.assert_called_once_with("assist_satellite.private")
+    token = voice_id.current_speaker.set(voice_id.UNKNOWN_SPEAKER)
+    try:
+        assert voice_id.private_history(rt, None)
+    finally:
+        voice_id.current_speaker.reset(token)
+    rt.speech.guest_mode = True
+    assert voice_id.private_history(rt, None)
+
+
 async def test_lookup_needs_the_setting_and_a_running_integration(hass: HomeAssistant) -> None:
     find = Mock(return_value=SimpleNamespace(speaker_id="a", display_name="Alex", share_name=True))
     hass.data[SPEAKER_FOR_TURN] = find
@@ -365,16 +385,20 @@ async def test_unverified_satellite_and_speaker_switch_cannot_inherit_confirmati
 
 async def test_guest_timeline_is_private_in_prompt_and_tools(hass, tmp_path):
     from homeassistant.core import Context
-    from custom_components.sentient.llm_api import SentientAPI, TimelineTool, WhyTool
+    from custom_components.sentient.llm_api import SentientAPI, TimelineTool, VisitorsTool, WhyTool
+    from homeassistant.util import dt as dt_util
 
     entry, _ = await _setup(hass, tmp_path, voice_id=True, voice_id_unknown=True)
     entry.runtime_data.timeline.add("visitor", "Private appointment", "Personal details")
+    entry.runtime_data.visitors.log.appendleft({"time":dt_util.utcnow().isoformat(), "description":"Synthetic visitor record"})
     ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant=None, device_id=None)
     assert "Private appointment" in SentientAPI(hass)._prompt(ctx)
+    assert any(tool.name == "sentient_visitors" for tool in (await SentientAPI(hass).async_get_api_instance(ctx)).tools)
     token = voice_id.current_speaker.set(voice_id.UNKNOWN_SPEAKER)
     try:
         assert "Private appointment" not in SentientAPI(hass)._prompt(ctx)
-        for tool, args in ((TimelineTool(), {}), (WhyTool(), {"what": "Private appointment"})):
+        assert not any(tool.name == "sentient_visitors" for tool in (await SentientAPI(hass).async_get_api_instance(ctx)).tools)
+        for tool, args in ((TimelineTool(), {}), (WhyTool(), {"what": "Private appointment"}), (VisitorsTool(), {})):
             out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args=args), ctx)
             assert "private" in out["error"]
     finally:
@@ -490,3 +514,31 @@ def test_carried_voice_is_a_continuity_hint_never_a_fresh_personal_identity():
     assert "Alex" not in " ".join(voice_id.prompt_lines({"voice_id": True}, carried))
     assert "no fresh voice match" in voice_id.prompt_lines({"voice_id": True}, carried)[0]
     assert voice_id.attribute({"voice_id": True}, carried, "remember that I like tea", "likes tea") == "likes tea"
+
+
+async def test_visitor_tool_rechecks_guest_mode_and_satellite_privacy(hass, tmp_path):
+    from homeassistant.core import Context
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.conversation_quality import TURN
+    from custom_components.sentient.llm_api import SentientAPI, VisitorsTool
+
+    entry, _ = await _setup(hass, tmp_path)
+    rt = entry.runtime_data
+    rt.visitors.log.appendleft({"time":dt_util.utcnow().isoformat(), "description":"Synthetic visitor record"})
+    ctx = llm.LLMContext("test", Context(), "en", "conversation", None)
+    tool = VisitorsTool()
+    ask = lambda: tool.async_call(hass, llm.ToolInput(tool.name, {}), ctx)
+    assert (await ask())["logged_today"] == 1
+    rt.speech.guest_mode = True
+    assert "private" in (await ask())["error"]
+    rt.speech.guest_mode = False
+    token = TURN.set({"history_satellite":"assist_satellite.test_room"})
+    try:
+        with patch.object(rt.profiles,"for_speaker",return_value={"private":True}):
+            assert "private" in (await ask())["error"]
+            api = await SentientAPI(hass).async_get_api_instance(ctx)
+            assert "Visitors to the door today" not in api.api_prompt
+            assert not any(t.name == "sentient_visitors" for t in api.tools)
+    finally:
+        TURN.reset(token)
+    assert (await ask())["logged_today"] == 1

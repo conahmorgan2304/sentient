@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3B ev, cihazlar, hesaplar veya misafir modu değiştiğinde geçmişi ve kişisel bilgileri yeniler.",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind ve ses tanılaması daha verimli yenilenir, eski yanıtları yok sayar ve çalıştırmaları zaman sırasına göre tutar.",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Yerel yanıtlar istenen zaman aralığını kullanır ve misafir modu özel veya eski yanıtları iptal eder.",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "\"Açık bir şey var mı?\" ve \"Alarm açık mı?\" soruları artık yapay zekâyı beklemeden doğrudan evden hemen yanıtlanıyor.",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "3B evde artık tablette veya telefonda bir odanın seslenme kutusuna, klavye kapanmadan ya da kutuyu örtmeden yazabilirsiniz.",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "Bu denemelerin {a} tanesi alıştırmaydı ve {b} tanesi alternatif yapay zekâya gitti",

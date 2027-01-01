@@ -180,15 +180,18 @@ class VoiceRuns:
             if data:
                 await self._store.async_remove()
             return
-        for row in (data.get("runs") or [])[-KEEP:]:
-            if isinstance(row, dict) and isinstance(row.get("time"), str) and row.get("outcome") in ("answered", "no_words", "error"):
-                self.runs.append(row)
-                if isinstance(row.get("id"), str):
-                    self._remember(row["id"])
+        retained = [row for row in (data.get("runs") or [])[-KEEP:]
+                    if isinstance(row, dict) and isinstance(row.get("time"), str)
+                    and row.get("outcome") in ("answered", "no_words", "error")]
+        # Older releases could append late-finishing runs out of order.
+        for row in sorted(retained, key=lambda r: r["time"])[-KEEP:]:
+            self.runs.append(row)
+            if isinstance(row.get("id"), str):
+                self._remember(row["id"])
 
     @callback
     def async_start(self) -> None:
-        self._mark_existing()  # what's already in the debug view was either kept before or happened while off
+        self._mark_existing(include_unfinished=self._guest())  # skip the previous debug history
 
         @callback
         def _changed(event) -> None:
@@ -222,16 +225,21 @@ class VoiceRuns:
             for run_id, run in list(getattr(runs, "items", lambda: [])()):
                 yield pipeline_id, run_id, list(getattr(run, "events", None) or [])
 
-    def _mark_existing(self) -> None:
+    def _mark_existing(self, *, include_unfinished=False) -> None:
         for _pipeline, run_id, events in self._debug_runs():
-            if any(str(_field(e, "type")) == "run-end" for e in events):
+            if include_unfinished or any(str(_field(e, "type")) == "run-end" for e in events):
                 self._remember(run_id)
+
+    @callback
+    def discard_pending(self) -> None:
+        """Do not collect runs spanning a privacy boundary, even if they finish later."""
+        self._mark_existing(include_unfinished=True)
 
     @callback
     def collect(self) -> int:
         """Keep the runs that finished since the last look. Returns how many were added."""
         if not self.enabled() or self._guest():
-            self._mark_existing()
+            self.discard_pending()
             return 0
         added = []
         for pipeline_id, run_id, events in self._debug_runs():
@@ -251,7 +259,15 @@ class VoiceRuns:
             added.append(row)
         if not added:
             return 0
-        self.runs.extend(sorted(added, key=lambda r: r["time"]))
+        added.sort(key=lambda r: r["time"])
+        if self.runs and added[0]["time"] < self.runs[-1]["time"]:
+            # Runs from different satellites can finish in another order than
+            # they began. Keep the newest-by-time rows, not newest arrival.
+            ordered = sorted([*self.runs, *added], key=lambda r: r["time"])
+            self.runs.clear()
+            self.runs.extend(ordered[-KEEP:])
+        else:
+            self.runs.extend(added)
         cutoff = (dt_util.utcnow() - timedelta(days=KEEP_DAYS)).isoformat()
         while self.runs and self.runs[0]["time"] < cutoff:
             self.runs.popleft()
@@ -298,12 +314,8 @@ class VoiceRuns:
             "stages_ms": stages, "slowest_stage": max(known, key=known.get) if known else None,
         }
 
-    def summary(self) -> dict[str, Any]:
-        """The last day overall and per speaker, plus the last seven days one by one. Counts and timings only."""
-        if not self.enabled() or self._guest():
-            return {}
-        slow = self.slow_ms()
-        recent = self._recent()
+    def _daily_summary(self, recent: list[dict[str, Any]], slow: int) -> dict[str, Any]:
+        """Share the last 24 hours of statistics between the sensor and detailed view."""
         out = self._stats(recent, slow)
         out["slow_ms"] = slow
         out["error_codes"] = dict(Counter(r["error"] for r in recent if r.get("error")))
@@ -315,6 +327,15 @@ class VoiceRuns:
                                                "no_words": stats["no_words"], "miss_evidence": stats["miss_evidence"],
                                                "median_ms": stats["median_ms"],
                                                "slow": stats["slow"], "slowest_stage": stats["slowest_stage"]}
+        return out
+
+    def summary(self) -> dict[str, Any]:
+        """The last day overall and per speaker, plus the last seven days one by one. Counts and timings only."""
+        if not self.enabled() or self._guest():
+            return {}
+        slow = self.slow_ms()
+        recent = self._recent()
+        out = self._daily_summary(recent, slow)
         # the runs behind the counts, newest first, so a slow or missed one can be traced
         out["slow_runs"] = [
             {"time": r["time"], "speaker": self._name(r.get("satellite")), "wait_ms": r["wait_ms"],
@@ -328,11 +349,13 @@ class VoiceRuns:
             for r in reversed(recent) if r["outcome"] == "no_words"][:LISTED]
         days = []
         today = dt_util.as_local(dt_util.utcnow()).date()
+        by_day = {}
+        for row in self.runs:
+            if (when := dt_util.parse_datetime(row["time"])) is not None:
+                by_day.setdefault(dt_util.as_local(when).date(), []).append(row)
         for back in range(KEEP_DAYS - 1, -1, -1):
             day = today - timedelta(days=back)
-            rows = [r for r in self.runs
-                    if (when := dt_util.parse_datetime(r["time"])) is not None and dt_util.as_local(when).date() == day]
-            stats = self._stats(rows, slow)
+            stats = self._stats(by_day.get(day, []), slow)
             days.append({"day": day.isoformat(), "runs": stats["runs"], "median_ms": stats["median_ms"],
                          "no_words": stats["no_words"]})
         out["days"] = days
@@ -340,9 +363,9 @@ class VoiceRuns:
 
     def compact(self) -> dict[str, Any]:
         """What the Mind sensor carries for cards and the Sentient Dashboard."""
-        full = self.summary()
-        if not full:
+        if not self.enabled() or self._guest():
             return {}
+        full = self._daily_summary(self._recent(), self.slow_ms())
         return {k: full[k] for k in ("runs", "no_words", "miss_evidence", "median_ms", "slow", "slow_ms", "slowest_stage")} | {
             "speakers": {k: {x: v[x] for x in ("runs", "no_words", "miss_evidence", "median_ms", "slow")} for k, v in full["speakers"].items()}}
 

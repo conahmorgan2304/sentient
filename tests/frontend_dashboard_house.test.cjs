@@ -24,6 +24,7 @@ window.loadCardHelpers = async () => ({createCardElement() {return document.crea
 window.connectHome = (home, on, config = {}, occupancy = false) => {
   window.settings = {persona:"Orbit", ...(on && {house:{plan:null, ...(occupancy && {occupancy:true})}})};
   window.evidenceRequests = [];
+  window.historyRequests = [];
   const connection = {subscribeEvents:async (fn) => {subscribers.push(fn); return () => {};}, subscribeMessage:async () => () => {}};
   const base = {...home, devices:{}, connection, user:{is_admin:true}, language:"en", locale:{language:"en", time_format:"24"},
     config:{unit_system:{temperature:"°C"}, time_zone:"Europe/London"}, hassUrl:(u) => u,
@@ -38,7 +39,11 @@ window.connectHome = (home, on, config = {}, occupancy = false) => {
           sources:[{kind:"motion", status:"positive", age_seconds:1}]}]};
         return {rooms:[{confidence:"unknown", fresh_sources:0, permitted_sources:0, sources:[]}]};
       }
-      if (msg.type === "history/history_during_period") return structuredClone(window.recorded || {});
+      if (msg.type === "history/history_during_period") {
+        historyRequests.push([...msg.entity_ids]);
+        if (window.deferHistory) return new Promise(resolve => window.pendingHistory.push(resolve));
+        return structuredClone(window.recorded || {});
+      }
       if (msg.type === "recorder/statistics_during_period") {
         (window.statistics ||= []).push(msg);
         return Object.fromEntries(msg.statistic_ids.map((id) => [id, [{start:Date.now() - 3 * 3600000, mean:1000}]]));
@@ -926,6 +931,8 @@ test("a light is given its rooms in the layout editor, and lights every one of t
 }));
 
 test("after a restart a quiet room isn't moving, and an open door keeps its time", async () => withPage({width:1334, height:801}, async ({page, open}) => {
+  // Keep elapsed minutes fixed even on slower software renderers.
+  await page.clock.setFixedTime(new Date("2026-06-21T12:00:00Z"));
   await open(false);
   const words = (after) => page.evaluate(async ([home, after]) => {
     // everything came back a moment ago, so Home Assistant says it all changed just now
@@ -1124,6 +1131,59 @@ for (const rows of ["empty", "partial", "complete"]) {
     assert.deepEqual(view.calls, []);
   }));
 }
+
+test("history follows the current house and guest mode, not an old request", async () => withPage({width:390, height:844}, async ({page, open}) => {
+  await page.route("**/sentient-dashboard-holo.js*", route => route.abort());
+  await open(true);
+  await page.evaluate(() => {
+    const stamp = new Date().toISOString(), h = card._hass;
+    card.hass = {...h, states:{...h.states, "switch.guests":{entity_id:"switch.guests", state:"off", attributes:{friendly_name:"Guest mode"}, last_changed:stamp}},
+      entities:{...h.entities, "switch.guests":{entity_id:"switch.guests", platform:"sentient", translation_key:"guest_mode"}}};
+    window.putGuest = state => {
+      const h = card._hass;
+      card.hass = {...h, states:{...h.states, "switch.guests":{...h.states["switch.guests"], state}}};
+    };
+    window.deferHistory = true; window.pendingHistory = [];
+    for (const notify of subscribers) notify();
+  });
+  await page.evaluate(() => card.shadowRoot.querySelector("[data-house]").click());
+  await page.waitForFunction(() => card._house?.showing && pendingHistory.length === 1);
+  await page.evaluate(() => putGuest("on"));
+  await page.waitForFunction(() => card._house.inspect().guests);
+  await page.evaluate(() => { pendingHistory.shift()({"light.cucina":[{s:"on",lu:Date.now()/1000-7200}]}); });
+  await page.waitForTimeout(250);
+  assert(!await page.evaluate(() => card._house.inspect().day), "an old reply must not restore the guest-hidden timeline");
+  await page.evaluate(() => putGuest("off"));
+  await page.waitForFunction(() => pendingHistory.length === 1, null, {timeout:6000});
+  await page.evaluate(() => { pendingHistory.shift()({"light.cucina":[{s:"off",lu:Date.now()/1000-7200}]}); });
+  await page.waitForFunction(() => card._house.inspect().day);
+  await page.evaluate(() => { const slider = inHouse("#when"); slider.value = 1380; slider.dispatchEvent(new Event("input",{bubbles:true})); });
+  assert(!await page.evaluate(() => card._house.inspect().live));
+  await page.evaluate(() => putGuest("on"));
+  await page.waitForFunction(() => card._house.inspect().guests);
+  assert(await page.evaluate(() => card._house.inspect().live), "guest mode must return to live, not remain in the past");
+  assert(!await page.evaluate(() => card._house.inspect().day));
+  await page.evaluate(() => {putGuest("off");});
+  await page.waitForFunction(() => pendingHistory.length === 1, null, {timeout:6000});
+  await page.evaluate(() => {pendingHistory.shift()({});});
+  await page.waitForFunction(() => card._house.inspect().day);
+  // A newly selected temperature sensor changes the scope before the 30-minute cache expires.
+  await page.evaluate(() => {
+    const h = card._hass, id = "sensor.new_temp";
+    card.hass = {...h, states:{...h.states, [id]:{entity_id:id,state:"20",attributes:{device_class:"temperature",unit_of_measurement:"°C"}}},
+      entities:{...h.entities,[id]:{entity_id:id,area_id:"salotto"}},
+      areas:{...h.areas,salotto:{...h.areas.salotto,temperature_entity_id:id}}};
+    card._house.refresh();
+  });
+  await page.waitForFunction(() => pendingHistory.length === 1, null, {timeout:6000});
+  assert(await page.evaluate(() => historyRequests.at(-1).includes("sensor.new_temp")));
+  await page.evaluate(() => {pendingHistory.shift()({});});
+  await page.waitForFunction(() => card._house.inspect().day);
+  const count = await page.evaluate(() => historyRequests.length);
+  await page.evaluate(() => card._house.refresh());
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => historyRequests.length),count,"unchanged refresh reuses current history");
+}, true));
 
 /* ---------- What else the house shows, and what can be done from it ---------- */
 const twoRooms = {floors:[{id:"g", name:"Ground"}, {id:"u", name:"Up"}], hidden:[], cameras:[], places:{}, items:[], steady:[],
@@ -5963,3 +6023,76 @@ test("the story panel discards recorded moments when wording loses access", asyn
     assert.doesNotMatch(await page.evaluate(() => inHouse("#tale").textContent), /Recorded (outing|visitor)|Visitors/);
   }, true,
 ));
+
+
+test("saved house views cannot cross a signed-in user change", async () => withPage({width:390, height:844}, async ({page, open}) => {
+  await page.route("**/sentient-dashboard-holo.js*", route => route.abort());
+  await open(true);
+  await page.evaluate(() => {
+    const h = card._hass, original = h.callWS;
+    window.pendingViews = []; window.viewWrites = [];
+    card.hass = {...h, user:{id:"admin-a", is_admin:true}, callWS:async msg => {
+      if (msg.type === "frontend/get_user_data") return new Promise(resolve => pendingViews.push(resolve));
+      if (msg.type === "frontend/set_user_data") {viewWrites.push(msg); return null;}
+      return original(msg);
+    }};
+  });
+  await page.evaluate(() => card.shadowRoot.querySelector("[data-house]").click());
+  await page.waitForFunction(() => card._house?.showing && pendingViews.length === 1);
+  await page.evaluate(() => { const h = card._hass; card.hass = {...h, user:{id:"admin-b", is_admin:true}}; });
+  await page.waitForFunction(() => pendingViews.length === 2, null, {timeout:6000});
+  await page.evaluate(() => {
+    pendingViews.shift()({value:[{lens:"light", name:"First user's view"}]});
+    inHouse('[data-lens-to="more"]').click();
+    inHouse('[data-tool="views"]')?.click();
+  });
+  await page.waitForTimeout(200);
+  assert.deepEqual(await page.evaluate(() => card._house.inspect().views), []);
+  assert(!await page.evaluate(() => inHouse("[data-keep]")), "cannot overwrite another user's views while fetching them");
+  await page.evaluate(() => pendingViews.shift()({value:[{lens:"light", name:"Second user's view"}]}));
+  await page.waitForFunction(() => card._house.inspect().views.includes("Second user's view"));
+  assert.deepEqual(await page.evaluate(() => card._house.inspect().views), ["Second user's view"]);
+  assert.deepEqual(await page.evaluate(() => viewWrites), []);
+}, true));
+
+
+test("house memory and energy replies remain within the current account", async () => withPage({width:390,height:844}, async ({page,open}) => {
+  await page.route("**/sentient-dashboard-holo.js*", route => route.abort());
+  await open(true);
+  await page.evaluate(() => {
+    const h = card._hass, original = h.callWS;
+    window.pendingNotes = []; window.pendingEnergy = [];
+    card.hass = {...h, user:{id:"first",is_admin:true}, callWS:async msg => {
+      if (msg.type === "sentient/memories") return new Promise(resolve => pendingNotes.push(resolve));
+      if (msg.type === "sentient/energy") return new Promise(resolve => pendingEnergy.push(resolve));
+      return original(msg);
+    }};
+  });
+  await page.evaluate(() => card.shadowRoot.querySelector("[data-house]").click());
+  await page.waitForFunction(() => card._house?.showing && pendingNotes.length === 1 && pendingEnergy.length === 1);
+  await page.evaluate(() => {const h=card._hass;card.hass={...h,user:{id:"second",is_admin:true}};});
+  await page.waitForFunction(() => pendingNotes.length === 2 && pendingEnergy.length === 2, null, {timeout:6000});
+  await page.evaluate(() => {
+    pendingNotes.shift()({items:[{id:"old",text:"Old account note",source:"house",links:["area:cucina"]}]});
+    pendingEnergy.shift()({enabled:true,device_data_available:true,device_total_kwh:99,up_to:"09:00"});
+    if (card._house.inspect().shut) inHouse("[data-fold]").click();
+    inHouse('[data-lens-to="mind"]').click();
+  });
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(() => inHouse("#energy-today").hidden),true);
+  assert.equal(await page.evaluate(() => !!inHouse('[data-star]')),false);
+  await page.evaluate(() => {
+    pendingNotes.shift()({items:[{id:"fresh",text:"New account note",source:"house",links:["area:cucina"]}]});
+    pendingEnergy.shift()({enabled:true,device_data_available:true,device_total_kwh:1.25,up_to:"09:10"});
+  });
+  await page.waitForFunction(() => !inHouse("#energy-today").hidden && inHouse('[data-star]'), null, {timeout:20000});
+  await page.evaluate(() => inHouse('[data-star]').click());
+  assert.match(await page.evaluate(() => inHouse("#voice").textContent), /New account note/);
+  assert.match(await page.evaluate(() => inHouse("#energy-today").textContent), /1\.25 kWh/);
+  // A role change for the same account is also a new privacy scope.
+  await page.evaluate(() => {const h=card._hass;card.hass={...h,user:{...h.user,is_admin:false}};});
+  await page.waitForFunction(() => inHouse("#energy-today").hidden && pendingNotes.length === 1);
+  assert.equal(await page.evaluate(() => pendingEnergy.length),0);
+  await page.evaluate(() => pendingNotes.shift()({items:[]}));
+  await page.waitForFunction(() => !inHouse('[data-star]'));
+}, true));

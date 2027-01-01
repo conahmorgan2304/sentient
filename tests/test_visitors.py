@@ -320,3 +320,60 @@ async def test_no_ring_parcel_does_not_label_english_text_as_italian(hass):
     assert row["written_description"] == "È stato lasciato un pacco davanti alla porta d'ingresso."
     assert row["description"] == "someone left a brown box without ringing"
     assert len(ai) == 1
+
+
+async def test_today_visitors_are_bounded_and_format_only_actual_today_records(hass, freezer):
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.local_answers import _visitors
+    freezer.move_to("2027-01-01T12:00:00+00:00")
+    await _setup(hass)
+    from custom_components.sentient.llm_api import _runtime
+    rt = _runtime(hass)
+    rt.visitors.log.clear()
+    now = dt_util.utcnow()
+    rt.visitors.log.extend([
+        {"time":(now - timedelta(days=1)).isoformat(), "description":"yesterday only"},
+        {"time":(now - timedelta(hours=3)).isoformat(), "description":"today earlier"},
+        {"time":(now + timedelta(hours=1)).isoformat(), "description":"future clock error"},
+        {"time":(now - timedelta(hours=1)).isoformat(), "description":"today latest"},
+    ])
+    assert [row["description"] for row in rt.visitors.today()] == ["today latest", "today earlier"]
+    reply = _visitors(rt, question="Did anyone come round today?")
+    assert "today latest" in reply and "today earlier" in reply
+    assert "yesterday only" not in reply and "future clock error" not in reply
+
+
+@pytest.mark.parametrize(("now","start","end"), [
+    ("2026-03-30T12:00:00+01:00","2026-03-29T00:00:00+00:00","2026-03-29T23:00:00+00:00"),
+    ("2026-10-26T12:00:00+00:00","2026-10-24T23:00:00+00:00","2026-10-26T00:00:00+00:00"),
+])
+async def test_yesterday_local_visitor_answer_uses_exact_local_day(hass, freezer, now, start, end):
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.local_answers import async_answer as offline
+    from custom_components.sentient.instant import async_answer as instant
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(now)
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options["instant_answers"] = True
+    a, b = dt_util.parse_datetime(start), dt_util.parse_datetime(end)
+    rows = [
+        {"time":b.isoformat(),"kind":"visitor","description":"Today's visitor"},
+        {"time":(a-timedelta(seconds=1)).isoformat(),"kind":"visitor","description":"Previous day's visitor"},
+        {"time":a.isoformat(),"kind":"visitor","description":"Yesterday at midnight"},
+        {"time":(b-timedelta(seconds=1)).isoformat(),"kind":"delivery","description":"Yesterday's courier","parcel_left":True},
+        {"time":(a+timedelta(hours=1)).isoformat(),"kind":"nobody","description":"No visitor was visible"},
+    ]
+    rt.visitors.log.extend(rows)
+    reply = await instant(hass, rt, "Did anyone come round yesterday?", None)
+    assert reply and "Yesterday's courier" in reply and "Yesterday at midnight" in reply
+    assert all(text not in reply for text in ("Today's visitor","Previous day's visitor","No visitor was visible"))
+    assert "visitor log" in reply.casefold()
+    evidence = {}
+    offline_reply = await offline(hass, rt, "Did anyone come round yesterday?", None, evidence=evidence)
+    assert reply in offline_reply and evidence.get("from_records")
+    parcel = await instant(hass, rt, "Did a parcel arrive yesterday?", None)
+    assert "Yesterday's courier" in parcel and "Yesterday at midnight" not in parcel
+    rt.visitors.log.clear()
+    assert await instant(hass, rt, "Did anyone come round yesterday?", None) is None
+    assert await offline(hass, rt, "Did anyone come round yesterday?", None) is None

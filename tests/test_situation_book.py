@@ -120,3 +120,19 @@ async def test_voice_is_told_whats_over(hass):
         platform="test", context=Context(), language="en", assistant="conversation", device_id=None))
     prompt = api.api_prompt
     assert "Over since" in prompt and "Lounge struggling to reach 20°" in prompt and "something over is over" in prompt
+
+
+async def test_only_recent_drop_times_create_a_failing_situation_and_expiry_is_not_recovery(hass):
+    book, rt = _book(hass)
+    now = dt_util.utcnow()
+    rt.watchdog = SimpleNamespace(drops={"Hallway tablet": [(now - timedelta(days=d)).isoformat() for d in (10, 9, 8)]},
+                                  ignores=lambda name: False)
+    rt.health = SimpleNamespace(all_issues=[{"kind": "offline", "name": "Hallway tablet"}])
+    assert not book.lines(now)
+    rt.watchdog.drops["Hallway tablet"].extend([(now - timedelta(days=d)).isoformat() for d in (2, 1, 0)])
+    assert "dropped 3 times this week" in book.lines(now)[0]
+    lines = book.lines(now + timedelta(days=8))
+    assert lines[0].startswith("Going on since") and "Hallway tablet is offline" in lines[0]
+    assert "dropped 0 times this week" in lines[0]
+    rt.health.all_issues = []
+    assert book.lines(now + timedelta(days=8, seconds=1))[0].startswith("Over since")

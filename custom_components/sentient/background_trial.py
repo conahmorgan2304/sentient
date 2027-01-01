@@ -229,18 +229,20 @@ def resources_ready(hass, rt):
             return False
         if not 0 <= reading[0] < ceiling:
             return False
-    if not hass.config_entries.async_entries("frigate"):
-        return True
     monitor = getattr(rt, "frigate_health", None)
+    if (not hass.config_entries.async_entries("frigate")
+            and not getattr(monitor, "mqtt_only_in_use", lambda: False)()):
+        return True
     if monitor is None or not monitor.stats_fresh() or not monitor.stats:
         return False
-    for row in monitor.stats.values():
-        camera, processed, skipped = (finite_float(row.get(k)) for k in ("camera_fps", "process_fps", "skipped_fps"))
-        if (camera is None or processed is None or skipped is None or camera <= 0
-                or processed < camera * 0.8 or skipped > 0.5):
-            return False
+    from .frigate_health import camera_rates_ready
+
+    if not camera_rates_ready(monitor.stats):
+        return False
     reading = monitor.load_reading()
-    load = finite_float(reading.get("load")) if isinstance(reading, dict) else None
+    if not isinstance(reading, dict) or reading.get("all_camera_rates_ready") is not True:
+        return False
+    load = finite_float(reading.get("load"))
     # A fresh FPS report without a usable load report cannot establish
     # the headroom of a shared Frigate/AI machine.
     return load is not None and 0 <= load < 70

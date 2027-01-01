@@ -18,7 +18,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import logging
 from pathlib import Path
 import re
@@ -84,6 +84,16 @@ FROM_CLIP_KIND = {"delivery": "delivery", "visitor": "visitor", "household": "ho
 PARCEL_WORDS = re.compile(r"\b(parcels?|packages?|boxes|box)\b", re.I)
 DELIVERY_WORDS = re.compile(r"\b(deliver(y|ing|s|ed)?|delivery driver|courier|postman|postwoman|postal worker)\b", re.I)
 LOWER_FIRST = {"A", "An", "The", "Someone", "Somebody", "One", "Two", "Three", "Several", "Person", "People"}
+
+
+def describe_visit(row: dict[str, Any]) -> str:
+    """Format the selected log row, without substituting a different time or visit."""
+    when = dt_util.parse_datetime(row.get("time") or "")
+    who = f"{row['name']} — " if row.get("name") else ""
+    line = f"{local_when(when) if when else ''}: {who}{row['description']}"
+    if row.get("parcel_left"):
+        line += " (left a parcel)"
+    return line
 
 
 @dataclass
@@ -227,20 +237,27 @@ class Visitors:
     def zone_doors(self) -> set[str]:
         return set(self.options.get(CONF_ZONE_DOOR_SENSORS) or [])
 
+    def records_for_day(self, day: date) -> list[dict[str, Any]]:
+        """Retained records within the exact local calendar day, never future records."""
+        start = dt_util.as_utc(dt_util.start_of_local_day(day))
+        end = dt_util.as_utc(dt_util.start_of_local_day(day + timedelta(days=1)))
+        now = dt_util.utcnow()
+        matched = []
+        for row in self.log:
+            if row.get("household"):
+                continue
+            when = dt_util.parse_datetime(row.get("time") or "")
+            if when is not None and when.tzinfo is not None:
+                when = dt_util.as_utc(when)
+                if start <= when < end and when <= now:
+                    matched.append((when, row))
+        return [row for _, row in sorted(matched, key=lambda item: item[0], reverse=True)]
+
     def today(self) -> list[dict[str, Any]]:
-        start = dt_util.start_of_local_day()
-        return [v for v in self.log if not v.get("household") and (t := dt_util.parse_datetime(v["time"])) and t >= start]
+        return self.records_for_day(dt_util.now().date())
 
     def summary(self, limit: int = 8) -> list[str]:
-        out = []
-        for v in [v for v in self.log if not v.get("household")][:limit]:
-            when = dt_util.parse_datetime(v["time"])
-            who = f"{v['name']} — " if v.get("name") else ""
-            line = f"{local_when(when) if when else ''}: {who}{v['description']}"
-            if v.get("parcel_left"):
-                line += " (left a parcel)"
-            out.append(line)
-        return out
+        return [describe_visit(row) for row in [v for v in self.log if not v.get("household")][:limit]]
 
     def recognised_name(self) -> str | None:
         """A name from the face-recognition sensor, if one appeared just now."""

@@ -149,15 +149,28 @@ class SituationBook:
         if watchdog is None or health is None:
             return {}
         offline = {i["name"] for i in getattr(health, "all_issues", []) if i.get("kind") == "offline"}
+        from .watchdog import recent_drop_times
+
         out = {}
         for name, times in (watchdog.drops or {}).items():
-            if name in offline and len(times) >= FAILS:
-                last = dt_util.parse_datetime(times[-1]) or now
-                out[f"failing:{name}"] = {
-                    "kind": "device keeps failing", "title": f"{name} keeps dropping offline", "started": last,
-                    "evidence": [f"offline now; dropped {len(times)} times this week"],
-                    "sure": "from Home Assistant's own availability",
-                    "ends_when": "it's back online"}
+            if name not in offline:
+                continue
+            recent = recent_drop_times(times, now)
+            key = f"failing:{name}"
+            known = self.items.get(key)
+            continuing = known is not None and not known.get("ended")
+            if len(recent) < FAILS and not continuing:
+                continue
+            # An old drop ageing out of the rolling window is not proof a
+            # device came back online. Keep an existing outage until it does.
+            repeated = len(recent) >= FAILS
+            last = dt_util.parse_datetime(recent[-1]) if recent else now
+            title = f"{name} keeps dropping offline" if repeated else f"{name} is offline"
+            evidence = f"offline now; dropped {len(recent)} times this week"
+            out[key] = {
+                "kind": "device keeps failing", "title": title, "started": last,
+                "evidence": [evidence], "sure": "from Home Assistant's own availability",
+                "ends_when": "it's back online"}
         return out
 
     def _ignored(self, name: str) -> bool:

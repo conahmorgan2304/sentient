@@ -1,4 +1,7 @@
 {
+ "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "裝置、帳戶或訪客模式變更時，3D 房屋會更新歷史記錄和個人資訊。",
+ "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind 和語音診斷更新更有效率，忽略過期回覆，並依時間順序保留執行記錄。",
+ "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "本機回答使用所要求的時間範圍，訪客模式會取消私密或過期的回覆。",
  "\"Is anything open?\" and \"Is the alarm on?\" are now answered straight away from the house, without waiting for the AI.": "「有什麼開著嗎？」和「警報開著嗎？」現在會直接根據家中狀態立即回答，不必等待 AI。",
  "In the 3D house, you can now type in a room's say-something box on a tablet or phone without the keyboard closing or hiding it.": "在 3D 房屋中，現在用平板或手機在房間的喊話框裡打字時，鍵盤不會關閉，也不會遮住輸入框。",
  "Of those attempts, {a} were practice runs and {b} went to the alternative AI": "在這些嘗試中，{a} 次是練習，{b} 次送到替代 AI",

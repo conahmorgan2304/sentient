@@ -235,7 +235,7 @@
       if (this._wizForm) this._wizForm.hass = hass;
       for (const f of (this._forms && this._forms.length ? this._forms : [this._form])) if (f) f.hass = hass;
       const ids = this._ids();
-      const sig = KEYS.map((k) => { const s = ids[k] && hass.states[ids[k]]; return s ? s.last_updated : ""; }).join("|") + "#" + this._security().key;
+      const sig = KEYS.map((k) => { const s = ids[k] && hass.states[ids[k]]; return s ? s.last_updated : ""; }).join("|") + "#" + this._security().key + "#" + this._innerScope().key;
       if (sig !== this._sig) {
         const memChanged = ids.memories && hass.states[ids.memories] && hass.states[ids.memories].last_updated !== this._memSig;
         this._sig = sig;
@@ -271,6 +271,7 @@
     }
     disconnectedCallback() {
       window.removeEventListener("sentient-refresh", this._keep);
+      this._clearMindDetails();
       this._clearBackgroundReview();
       this._clearCapabilityMap();
       this._clearOfflineDoctor();
@@ -759,8 +760,39 @@
     }
 
     // ---------- overview ----------
+    _clearMindDetails() {
+      this._mindDetails = this._mindDetailsStamp = this._mindDetailsRequest = null;
+    }
+
+    _refreshMindDetails() {
+      const {key} = this._innerScope();
+      // Invalidate before drawing any card, even when Settings or another
+      // page is open and will not request detailed diagnostics.
+      if (this._mindDetailsScope !== key) {
+        this._clearMindDetails();
+        this._mindDetailsScope = key;
+      }
+      if (!this._st("likely_room") || !["overview", "mind", "security"].includes(this._view)) return;
+      const stamp = `${this._st("mind")?.last_updated || ""}:${Math.floor(Date.now() / 60000)}`;
+      if (this._mindDetailsStamp === stamp) return;
+      this._mindDetailsStamp = stamp;
+      const request = this._mindDetailsRequest = {};
+      const current = () => this.isConnected && this._mindDetailsRequest === request
+        && this._innerScope().key === key;
+      this._hass.callWS({ type: "sentient/mind/details" }).then((details) => {
+        if (!current()) return;
+        this._mindDetails = details;
+        this._render();
+      }, () => {
+        if (!current()) return;
+        this._mindDetails = null;  // older versions publish the data on the sensor
+        this._render();
+      });
+    }
+
     _render() {
       if (!this._hass || !this.shadowRoot) return;
+      this._refreshMindDetails();
       if (this._menu) this._menu.hass = this._hass;
       const R = (id) => this._$(id);
       const room = this._st("likely_room");
@@ -962,21 +994,6 @@
       const mindAttrs = mindState?.attributes || {};
       const guest = mindAttrs.guest_mode || this._st("guest_mode")?.state === "on";
       const privateDetails = !guest && this._hass.user?.is_admin;
-      // refetched when the sensor changes, and at most once a minute while one of these pages is open (the sensor
-      // no longer changes every minute by itself)
-      const stamp = `${mindState?.last_updated || ""}:${privateDetails ? "private" : "public"}:${Math.floor(Date.now() / 60000)}`;
-      if (this._mindDetailsScope !== privateDetails) {
-        this._mindDetails = null;
-        this._mindDetailsScope = privateDetails;
-      }
-      if (this._mindDetailsStamp !== stamp && ["overview", "mind", "security"].includes(this._view)) {
-        this._mindDetailsStamp = stamp;
-        this._hass.callWS({ type: "sentient/mind/details" }).then((details) => {
-          if (this._mindDetailsStamp !== stamp) return;
-          this._mindDetails = details;
-          this._render();
-        }, () => { this._mindDetails = null; });  // older versions publish the data on the sensor
-      }
       const mind = { ...mindAttrs, ...this._mindDetails };
       if (!privateDetails) {
         for (const key of ["speech_deliveries", "voice_timings", "voice_sessions", "conversation_diagnostics", "recent_conversations"]) delete mind[key];
@@ -5154,8 +5171,7 @@
       if (!this._hass.user?.is_admin) return;
       try {
         await this._hass.callWS({ type: "sentient/reliability/clear" });
-        this._mindDetailsStamp = null;
-        this._mindDetails = null;
+        this._clearMindDetails();
       } catch (_err) { /* shown on the next refresh */ }
       this._render();
     }

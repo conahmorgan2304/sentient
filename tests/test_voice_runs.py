@@ -269,3 +269,81 @@ async def test_the_summary_lists_the_slow_and_unheard_runs(hass: HomeAssistant, 
     assert [(r["listened_ms"], r["voice_activity_reported"]) for r in s["unheard_runs"]] == [(3400, True)]
     assert s["slow_runs"][0]["speaker"] and s["unheard_runs"][0]["time"] == unheard["time"]
     assert "slow_runs" not in runs.compact()  # the sensor stays small
+
+
+async def test_compact_voice_summary_matches_full_today_without_rebuilding_week(hass: HomeAssistant, monkeypatch, freezer):
+    freezer.move_to("2027-01-01T02:00:00+00:00")
+    runs = VoiceRuns(hass, None, lambda: {}, None)
+    now = dt_util.utcnow()
+    for i in range(400):
+        when = now - timedelta(minutes=20 * i)
+        row = parse_run(heard_nothing(when) if i % 5 == 0 else answered(when, think=(i % 7) / 2))
+        row["satellite"] = (SAT, "assist_satellite.hallway", None)[i % 3]
+        runs.runs.appendleft(row)
+    full = runs.summary()
+    expected = {k: full[k] for k in ("runs", "no_words", "miss_evidence", "median_ms", "slow", "slow_ms", "slowest_stage")}
+    expected["speakers"] = {k: {x: v[x] for x in ("runs", "no_words", "miss_evidence", "median_ms", "slow")}
+                            for k, v in full["speakers"].items()}
+    parsed = []
+    original = dt_util.parse_datetime
+
+    def counted(value):
+        parsed.append(value)
+        return original(value)
+
+    monkeypatch.setattr(dt_util, "parse_datetime", counted)
+    assert runs.compact() == expected
+    assert not parsed  # the sensor never asks for day-by-day history
+    week = runs.summary()["days"]
+    assert week == full["days"]
+    assert len(parsed) == len(runs.runs)  # the detailed view parses each timestamp once
+
+
+async def test_overlapping_speaker_runs_keep_actual_start_order(hass: HomeAssistant):
+    debug = _debug(hass)
+    runs = VoiceRuns(hass, None, lambda: {}, None)
+    now = dt_util.utcnow()
+    # A quick request can finish before an older slow request on another speaker.
+    older = answered(now - timedelta(seconds=20), think=21.0)
+    older[0]["data"]["satellite_id"] = "assist_satellite.hallway"
+    _add(debug, "older", older[:-1])
+    _add(debug, "newer", answered(now - timedelta(seconds=8)))
+    assert runs.collect() == 1
+    _add(debug, "older", older)
+    assert runs.collect() == 1
+    assert [r["id"] for r in runs.runs] == ["older", "newer"]
+    assert runs.collect() == 0
+
+
+async def test_restored_voice_runs_repair_previous_out_of_order_history(hass: HomeAssistant, hass_storage):
+    now = dt_util.utcnow()
+    older = {**parse_run(heard_nothing(now - timedelta(seconds=10))), "id":"older"}
+    newer = {**parse_run(heard_nothing(now - timedelta(seconds=5))), "id":"newer"}
+    key = "sentient.test.voice_runs"
+    hass_storage[key] = {"version":1, "key":key, "data":{"runs":[newer, older]}}
+    runs = VoiceRuns(hass, "test", lambda: {}, None)
+    await runs.async_load()
+    assert [r["id"] for r in runs.runs] == ["older", "newer"]
+    assert len(runs._seen) == 2
+
+
+async def test_guest_transition_never_retains_unfinished_or_uncollected_guest_runs(hass: HomeAssistant, freezer):
+    from custom_components.sentient.switch import set_guest_mode
+
+    debug = _debug(hass)
+    entry = await _setup(hass)
+    runs = entry.runtime_data.voice_runs
+    now = dt_util.utcnow()
+    _add(debug, "ordinary", answered(now))
+    await _finish(hass)
+    _add(debug, "crossing-in", answered(now)[:-1])
+    set_guest_mode(hass, entry, True)
+    _add(debug, "completed-guest", answered(now, text="guest"))
+    _add(debug, "crossing-out", answered(now)[:-1])
+    set_guest_mode(hass, entry, False)
+    _add(debug, "crossing-in", answered(now))
+    _add(debug, "crossing-out", answered(now))
+    _add(debug, "ordinary-after", answered(now))
+    set_guest_mode(hass, entry, False)  # an unchanged mode must not discard a normal run
+    await _finish(hass)
+    assert [row["id"] for row in runs.runs] == ["ordinary", "ordinary-after"]

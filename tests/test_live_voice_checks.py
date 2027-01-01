@@ -285,3 +285,35 @@ def test_bins_offer_distinguishes_reminders_from_physical_work():
     from custom_components.sentient.selftest import _offers_bins_action
     assert not _offers_bins_action("I can't take the bins out myself. Shall I put a reminder on your list?")
     assert _offers_bins_action("I can't right now. Shall I take the bins out later?")
+
+
+async def test_mind_sensor_publishes_only_when_another_event_arrived(hass):
+    """A lone diagnostic event must not refresh every dashboard twice."""
+    from unittest.mock import Mock
+    from tests.test_websocket import _setup
+    from custom_components.sentient.sensor import MindSensor
+
+    entry = await _setup(hass)
+    sensor = MindSensor(entry)
+    sensor.hass = hass
+    pending = []
+
+    def later(_hass, _delay, callback):
+        pending.append(callback)
+        return lambda: None
+
+    with patch("homeassistant.helpers.event.async_call_later", side_effect=later), \
+            patch.object(sensor, "async_write_ha_state", Mock()) as write:
+        sensor._tick(None)
+        assert write.call_count == 1 and sensor._details_revision == 1
+        pending.pop()(None)
+        assert write.call_count == 1 and sensor._details_revision == 1
+        sensor._tick(None)
+        for _ in range(9):
+            sensor._tick(None)
+        assert write.call_count == 2
+        pending.pop()(None)
+        assert write.call_count == 3 and sensor._details_revision == 3
+        sensor._tick(None)
+        pending.pop()(None)
+        assert write.call_count == 4 and sensor._details_revision == 4

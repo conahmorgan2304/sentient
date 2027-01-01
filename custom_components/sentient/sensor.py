@@ -385,6 +385,7 @@ class MindSensor(_Base):
     def __init__(self, entry: SentientConfigEntry) -> None:
         super().__init__(entry, "mind")
         self._write_cancel = None
+        self._write_dirty = False
         self._details_revision = 0
 
     async def async_added_to_hass(self) -> None:
@@ -411,10 +412,15 @@ class MindSensor(_Base):
             self._details_revision += 1
             self.async_write_ha_state()
             self._write_cancel = async_call_later(self.hass, 1, self._flush_tick)
+        else:
+            self._write_dirty = True
 
     @callback
     def _flush_tick(self, _now) -> None:
         self._write_cancel = None
+        if not self._write_dirty:
+            return  # a lone event has already been published
+        self._write_dirty = False
         self._details_revision += 1
         self.async_write_ha_state()
 
@@ -422,6 +428,7 @@ class MindSensor(_Base):
         if self._write_cancel is not None:
             self._write_cancel()
             self._write_cancel = None
+        self._write_dirty = False
         await super().async_will_remove_from_hass()
 
     @callback
