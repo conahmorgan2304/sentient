@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.12
+
+- **Finding slow and missed voice requests:** each timed speaker run now keeps the names of the tools the answer needed and how many times the AI was asked (never what was said, passed to a tool or returned). The detailed voice figures list the last day's slow answers and the runs that heard no words, with how long the microphone was open. Nothing changes in how Sentient listens or answers.
+
 ## 2.47.11
 
 - **Slovak confirmations (#632):** with "Enforced voice confirmation" and "Say built-in sentences in the house's language" on, a Slovak device action is read back and its result reported in Slovak with fixed wording. Only exact replies such as "áno", "nie" or "zruš" count. Other Sentient sentences and the settings pages are not translated into Slovak yet.

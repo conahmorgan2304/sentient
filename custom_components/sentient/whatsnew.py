@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.12": [
+        "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.",
+    ],
     "2.47.11": [
         "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.",
     ],

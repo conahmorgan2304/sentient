@@ -2828,5 +2828,6 @@
  "Memory cleanup preserves protected and meaningfully different records, and noticing rejects unsupported appliance completion claims without adding speech.": "ניקוי הזיכרון שומר על רשומות מוגנות ועל רשומות השונות זו מזו באופן משמעותי, ומנגנון התצפית דוחה טענות לא מבוססות על סיום פעילות של מכשירי חשמל בלי להוסיף דיבור.",
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "בבית התלת־ממדי, מקש Enter ולחצן השליחה פועלים כעת כדי לומר משהו בחדר, להצמיד פתק ולשאול את Sentient, גם כשהבית נמצא בתוך כרטיס מותאם אישית בלוח המחוונים.",
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "התדריכים והסיכומים היומיים נשארים כעת אצל ה-AI הרגיל שלך כשניתוב ל-AI זול יותר מופעל.",
- "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "עם קול בסלובקית, פעולות מוגנות במכשירים נשאלות ומדווחות כעת בסלובקית, ועונים עליהן ב-\"áno\" או \"nie\"."
+ "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "עם קול בסלובקית, פעולות מוגנות במכשירים נשאלות ומדווחות כעת בסלובקית, ועונים עליהן ב-\"áno\" או \"nie\".",
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "אבחון הקול שומר עכשיו אילו כלים נדרשו לתשובה איטית, ומציג את הפעמים שבהן לא נשמע דבר."
 }

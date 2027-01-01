@@ -44,6 +44,7 @@ NO_WORDS = "stt-no-text-recognized"
 MISS_WINDOW = 6  # a speaker's last runs looked at for "keeps hearing nothing"
 MISS_MIN = 3
 SLOW_MIN_RUNS = 5  # answered runs in a day before a speaker's replies are called slow
+LISTED = 8  # slow and unheard runs listed in the detailed summary; also the most tool names kept for one run
 STAGES = ("heard_ms", "think_ms", "voice_ms")
 STAGE_NAMES = {"heard_ms": "hearing you", "think_ms": "working out the answer",
                "voice_ms": "turning the reply into speech"}
@@ -62,6 +63,26 @@ def _ms(start: datetime | None, end: datetime | None) -> int | None:
     if start is None or end is None:
         return None
     return max(0, round((end - start).total_seconds() * 1000))
+
+
+def _work(events: list[Any]) -> dict[str, Any]:
+    """Which tools an answer needed and how many times the model was asked, from the reply's deltas.
+
+    Tool names and counts only: never what was passed to a tool or what it returned."""
+    tools: list[str] = []
+    rounds = 0
+    for event in events:
+        if str(_field(event, "type") or "") != "intent-progress":
+            continue
+        delta = _field(_field(event, "data") or {}, "chat_log_delta")
+        if not delta:
+            continue
+        rounds += _field(delta, "role") == "assistant"
+        names = [_field(call, "tool_name") for call in _field(delta, "tool_calls") or []]
+        if _field(delta, "role") == "tool_result":
+            names.append(_field(delta, "tool_name"))
+        tools.extend(n for n in names if isinstance(n, str) and n not in tools)
+    return {"tools": tools[:LISTED], "ai_rounds": rounds}
 
 
 def parse_run(events: list[Any]) -> dict[str, Any] | None:
@@ -107,6 +128,7 @@ def parse_run(events: list[Any]) -> dict[str, Any] | None:
         row["voice_activity_reported"] = "stt-vad-start" in first or "stt-vad-end" in first
     if outcome == "answered":
         audio = streaming_at or t.get("tts-end") or t.get("intent-end")
+        row.update(_work(events))
         row.update({
             "heard_ms": _ms(t.get("stt-vad-end"), t.get("stt-end")) if "stt-vad-end" in first else None,
             "think_ms": _ms(t.get("intent-start"), t.get("intent-end")),
@@ -293,6 +315,17 @@ class VoiceRuns:
                                                "no_words": stats["no_words"], "miss_evidence": stats["miss_evidence"],
                                                "median_ms": stats["median_ms"],
                                                "slow": stats["slow"], "slowest_stage": stats["slowest_stage"]}
+        # the runs behind the counts, newest first, so a slow or missed one can be traced
+        out["slow_runs"] = [
+            {"time": r["time"], "speaker": self._name(r.get("satellite")), "wait_ms": r["wait_ms"],
+             "think_ms": r.get("think_ms"), "local": bool(r.get("local")),
+             "ai_rounds": r.get("ai_rounds"), "tools": r.get("tools")}
+            for r in reversed(recent)
+            if r["outcome"] == "answered" and isinstance(r.get("wait_ms"), (int, float)) and r["wait_ms"] > slow][:LISTED]
+        out["unheard_runs"] = [
+            {"time": r["time"], "speaker": self._name(r.get("satellite")), "listened_ms": r.get("listened_ms"),
+             "voice_activity_reported": r.get("voice_activity_reported")}
+            for r in reversed(recent) if r["outcome"] == "no_words"][:LISTED]
         days = []
         today = dt_util.as_local(dt_util.utcnow()).date()
         for back in range(KEEP_DAYS - 1, -1, -1):

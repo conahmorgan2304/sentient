@@ -236,3 +236,36 @@ async def test_debug_data_changing_shape_never_breaks_anything(hass: HomeAssista
     assert runs.collect() == 0
     hass.data["assist_pipeline"] = object()
     assert runs.collect() == 0
+
+
+def test_a_run_keeps_which_tools_the_answer_needed_and_how_often_the_ai_was_asked():
+    start = dt_util.utcnow()
+    events = answered(start, think=6.0)
+    call = SimpleNamespace(tool_name="GetLiveContext", tool_args={"name": "secret"})
+    extra = [{"chat_log_delta": {"role": "assistant"}},
+             {"chat_log_delta": {"tool_calls": [call]}},
+             {"chat_log_delta": {"role": "tool_result", "tool_name": "GetLiveContext", "tool_result": {"x": "secret"}}},
+             {"chat_log_delta": {"role": "assistant"}},
+             {"chat_log_delta": {"tool_calls": [{"tool_name": "sentient_history", "tool_args": {}}]}},
+             {"chat_log_delta": {"role": "assistant", "content": "Done."}}]
+    at = next(i for i, e in enumerate(events) if e["type"] == "intent-end")
+    events[at:at] = [{"type": "intent-progress", "timestamp": start.isoformat(), "data": data} for data in extra]
+    row = parse_run(events)
+    assert row["tools"] == ["GetLiveContext", "sentient_history"]
+    assert row["ai_rounds"] == 3
+    assert "secret" not in str(row)
+
+
+async def test_the_summary_lists_the_slow_and_unheard_runs(hass: HomeAssistant, hass_storage):
+    entry = await _setup(hass)
+    runs = entry.runtime_data.voice_runs
+    now = dt_util.utcnow()
+    slow = parse_run(answered(now - timedelta(minutes=2), think=6.0))
+    quick = parse_run(answered(now - timedelta(minutes=3), think=0.5))
+    unheard = parse_run(heard_nothing(now - timedelta(minutes=1)))
+    runs.runs.extend([quick, slow, unheard])
+    s = runs.summary()
+    assert [(r["wait_ms"], r["think_ms"], r["tools"]) for r in s["slow_runs"]] == [(slow["wait_ms"], 6000, [])]
+    assert [(r["listened_ms"], r["voice_activity_reported"]) for r in s["unheard_runs"]] == [(3400, True)]
+    assert s["slow_runs"][0]["speaker"] and s["unheard_runs"][0]["time"] == unheard["time"]
+    assert "slow_runs" not in runs.compact()  # the sensor stays small
