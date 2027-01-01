@@ -2079,5 +2079,7 @@
  "rooms": "oda",
  "items": "öğe",
  "Nothing is kept yet.": "Henüz saklanan bir şey yok.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Yüklendi. Kontrol edin; tutmak için Kaydet’e, dönmek için Geri al’a basın."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Yüklendi. Kontrol edin; tutmak için Kaydet’e, dönmek için Geri al’a basın.",
+ "Furnish this garden": "Bu bahçeyi döşe",
+ "There isn’t room for anything more here.": "Burada başka bir şeye yer yok."
 }

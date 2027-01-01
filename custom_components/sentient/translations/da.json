@@ -560,7 +560,8 @@
           "keep_corrections": "Holde sig til dine rettelser",
           "learn_levels": "Lære, hvordan du kan lide det",
           "write_ups": "Skrive det op, den ikke kan løse",
-          "sentient_dashboard_house_humidity": "Fugtighedsvisning"
+          "sentient_dashboard_house_humidity": "Fugtighedsvisning",
+          "sentient_dashboard_house_garden_starter": "Havestarter"
         },
         "data_description": {
           "motion_window": "Hvor mange minutters bevægelseshistorie skal man veje op, når man beslutter, hvor folk er.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "Når du har sagt, hvilken enhed der ikke skal bruges (»varmen er kedlen, ikke varmeblæseren«), og AI'en bruger den alligevel, sættes den straks tilbage, og den rigtige bruges. En enhed, du selv nævner, sættes aldrig tilbage. Fra: AI'en får stadig rettelserne, men de håndhæves ikke.",
           "learn_levels": "Lærer den lysstyrke og temperatur, folk selv vælger på forskellige tider af døgnet, og går efter det, når du ikke nævner et niveau. Intet ændres af sig selv, og intet læres med gæster i huset. Slår du fra, slettes det lærte.",
           "write_ups": "Med baggrundstænkning og pålidelighedsloggen slået til kan stemmeassistenten gentage et enkelt spørgsmål. Højst én gang om natten får AI Task en fejloversigt og Sentient-kode uden samtaleudskrifter eller hjemmets scripts. Se forslag til rettelser på siden Sind. Deaktivering sletter rapporterne.",
-          "sentient_dashboard_house_humidity": "En fugtighedsvisning ved siden af Varme og hvert rums fugtighed på dets kort. Den læser dine områders sensorer og gemmer intet."
+          "sentient_dashboard_house_humidity": "En fugtighedsvisning ved siden af Varme og hvert rums fugtighed på dets kort. Den læser dine områders sensorer og gemmer intet.",
+          "sentient_dashboard_house_garden_starter": "En knap, Indret denne have, i redigering af husets plan, der med ét tryk sætter plantekasser, buske og siddepladser i en have. Slået fra skjules den; placerede ting bliver."
         }
       },
       "memories": {

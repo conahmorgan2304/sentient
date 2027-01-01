@@ -560,7 +560,8 @@
           "keep_corrections": "수정한 내용 지키기",
           "learn_levels": "취향 배우기",
           "write_ups": "고칠 수 없는 문제 기록하기",
-          "sentient_dashboard_house_humidity": "습도 보기"
+          "sentient_dashboard_house_humidity": "습도 보기",
+          "sentient_dashboard_house_garden_starter": "정원 시작 세트"
         },
         "data_description": {
           "motion_window": "사람들이 어디에 있는지 결정할 때 고려해야 할 모션 기록은 몇 분입니까.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "사용하지 말라고 한 기기를(“난방은 보일러이고 히터가 아니야”) AI가 그래도 사용하면 바로 되돌리고 올바른 기기를 사용합니다. 직접 이름을 말한 기기는 되돌리지 않습니다. 끄면 수정 내용은 AI에 계속 전달되지만 강제되지는 않습니다.",
           "learn_levels": "시간대별로 사람들이 직접 고른 밝기와 온도를 배우고, 수준을 말하지 않고 요청하면 그에 맞춥니다. 저절로 바뀌는 것은 없으며 손님이 있을 때는 배우지 않습니다. 끄면 배운 내용이 삭제됩니다.",
           "write_ups": "백그라운드 사고와 신뢰성 로그를 켜면 음성 도우미가 간단한 질문을 다시 시도할 수 있습니다. AI Task는 밤에 최대 한 번 오류 요약과 Sentient 코드만 받으며 대화 기록과 집의 스크립트는 제외됩니다. 마음 페이지에서 수정 제안을 확인하세요. 끄면 보고서가 삭제됩니다.",
-          "sentient_dashboard_house_humidity": "온기 옆의 습도 보기와 각 방 카드의 습도. 영역의 센서를 읽을 뿐 아무것도 저장하지 않습니다."
+          "sentient_dashboard_house_humidity": "온기 옆의 습도 보기와 각 방 카드의 습도. 영역의 센서를 읽을 뿐 아무것도 저장하지 않습니다.",
+          "sentient_dashboard_house_garden_starter": "집 배치 편집의 ‘이 정원 꾸미기’ 버튼은 한 번 눌러 화분, 관목, 앉을 자리를 정원에 배치합니다. 끄면 버튼이 숨겨지고 이미 놓은 것은 남습니다."
         }
       },
       "memories": {

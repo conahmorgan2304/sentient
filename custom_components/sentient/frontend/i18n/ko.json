@@ -2079,5 +2079,7 @@
  "rooms": "방",
  "items": "항목",
  "Nothing is kept yet.": "아직 보관된 것이 없습니다.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "불러왔습니다. 확인한 뒤 저장을 누르면 유지하고, 실행 취소를 누르면 되돌립니다."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "불러왔습니다. 확인한 뒤 저장을 누르면 유지하고, 실행 취소를 누르면 되돌립니다.",
+ "Furnish this garden": "이 정원 꾸미기",
+ "There isn’t room for anything more here.": "여기에는 더 놓을 자리가 없습니다."
 }

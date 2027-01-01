@@ -2079,5 +2079,7 @@
  "rooms": "غرف",
  "items": "عناصر",
  "Nothing is kept yet.": "لم يُحفظ شيء بعد.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "تم التحميل. تحقّق منه ثم اضغط «حفظ» للإبقاء عليه أو «تراجع» للعودة."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "تم التحميل. تحقّق منه ثم اضغط «حفظ» للإبقاء عليه أو «تراجع» للعودة.",
+ "Furnish this garden": "أثّث هذه الحديقة",
+ "There isn’t room for anything more here.": "لا يوجد متسع لأي شيء آخر هنا."
 }

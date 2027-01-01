@@ -2079,5 +2079,7 @@
  "rooms": "rom",
  "items": "ting",
  "Nothing is kept yet.": "Ingenting er lagret ennå.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Lastet inn. Sjekk den, og trykk Lagre for å beholde den, eller Angre for å gå tilbake."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Lastet inn. Sjekk den, og trykk Lagre for å beholde den, eller Angre for å gå tilbake.",
+ "Furnish this garden": "Innred denne hagen",
+ "There isn’t room for anything more here.": "Det er ikke plass til mer her."
 }

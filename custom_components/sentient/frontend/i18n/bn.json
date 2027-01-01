@@ -2079,5 +2079,7 @@
  "rooms": "ঘর",
  "items": "জিনিস",
  "Nothing is kept yet.": "এখনও কিছু রাখা হয়নি।",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "লোড হয়েছে। দেখে নিয়ে রাখতে সংরক্ষণ চাপুন, বা ফিরতে পূর্বাবস্থা চাপুন।"
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "লোড হয়েছে। দেখে নিয়ে রাখতে সংরক্ষণ চাপুন, বা ফিরতে পূর্বাবস্থা চাপুন।",
+ "Furnish this garden": "এই বাগান সাজান",
+ "There isn’t room for anything more here.": "এখানে আর কিছু রাখার জায়গা নেই।"
 }

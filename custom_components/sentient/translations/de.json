@@ -560,7 +560,8 @@
           "keep_corrections": "An deine Korrekturen halten",
           "learn_levels": "Lernen, wie du es magst",
           "write_ups": "Aufschreiben, was es nicht beheben kann",
-          "sentient_dashboard_house_humidity": "Luftfeuchtigkeitsansicht"
+          "sentient_dashboard_house_humidity": "Luftfeuchtigkeitsansicht",
+          "sentient_dashboard_house_garden_starter": "Gartenstarter"
         },
         "data_description": {
           "motion_window": "Wie viele Minuten Bewegungsverlauf berücksichtigt werden, um zu entscheiden, wo Leute sind.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "Hast du gesagt, welches Gerät nicht gemeint ist („die Heizung ist der Kessel, nicht der Heizlüfter“), und die KI nutzt es trotzdem, wird es sofort zurückgestellt und das richtige genommen. Ein Gerät, das du selbst nennst, wird nie zurückgestellt. Aus: Korrekturen bekommt die KI weiterhin, sie werden aber nicht durchgesetzt.",
           "learn_levels": "Lernt, welche Helligkeit und Temperatur ihr zu jeder Tageszeit selbst wählt, und richtet sich danach, wenn du keinen Wert nennst. Von allein wird nichts geändert, und mit Gästen wird nichts gelernt. Ausschalten löscht das Gelernte.",
           "write_ups": "Bei aktivem Hintergrunddenken und Zuverlässigkeitsprotokoll kann der Sprachassistent eine einfache Frage wiederholen. Höchstens einmal pro Nacht erhält AI Task eine Fehlerübersicht und Sentient-Code ohne Gesprächsmitschriften oder Skripte des Haushalts. Lösungsvorschläge stehen auf der Geist-Seite. Ausschalten löscht die Berichte.",
-          "sentient_dashboard_house_humidity": "Eine Ansicht „Luftfeuchtigkeit“ neben „Wärme“ und die Feuchtigkeit jedes Raums auf seiner Karte. Sie liest die Sensoren deiner Bereiche und speichert nichts."
+          "sentient_dashboard_house_humidity": "Eine Ansicht „Luftfeuchtigkeit“ neben „Wärme“ und die Feuchtigkeit jedes Raums auf seiner Karte. Sie liest die Sensoren deiner Bereiche und speichert nichts.",
+          "sentient_dashboard_house_garden_starter": "Eine Schaltfläche „Diesen Garten einrichten“ in der Grundrissbearbeitung, die mit einem Tipp Pflanzkästen, Sträucher und Sitzplätze im Garten verteilt. Aus blendet sie aus; Platziertes bleibt."
         }
       },
       "memories": {

@@ -892,6 +892,15 @@ test("the new look's menus: style pictures, wall height, furniture, and Find goe
   assert.deepEqual(await page.evaluate(() => window.calls), []);   // and nothing was switched
 }));
 
+test("the side buttons start under the weather and power lines, however many there are", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => { settings.house.solid = true; for (const notify of subscribers) notify(); });
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && !inHouse("#tools").hidden);
+  await page.evaluate(() => { inHouse("#sky").style.paddingBottom = "120px"; for (const notify of subscribers) notify(); });
+  await page.waitForFunction(() => inHouse("#tools").getBoundingClientRect().top >= inHouse("#sky").getBoundingClientRect().bottom);
+}));
+
 test("a phone gets Find, Look and Safety beside its own Dashboard and Close", async () => withPage({width:390, height:844}, async ({page, open}) => {
   await open(true);
   await page.evaluate(() => { settings.house.solid = true; for (const notify of subscribers) notify(); });
@@ -911,6 +920,42 @@ test("a house card given house_room stays in that one room", async () => withPag
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => inHouse("#open h2").textContent), "Bathroom");
 }));
+
+test("Furnish this garden puts the standard pieces round the chosen garden, clear of the house and of each other", async () => {
+  const {gardenPieces} = await import(pathToFileURL(join(root, "sentient-dashboard-house-garden.js")));
+  const {FURNITURE} = await import(pathToFileURL(join(root, "sentient-dashboard-house-furniture.js")));
+  const lawn = {id:"lawn", f:0, r:[0, 2, 6, 14], out:1}, house = [{r:[0, -6, 6, 2]}];
+  const set = gardenPieces(lawn, house, FURNITURE, (piece) => piece.r);
+  assert.equal(set.length, 14);
+  for (const [i, {r}] of set.entries()) {
+    assert.ok(r[0] >= 0 && r[2] <= 6 && r[3] <= 14 && r[1] >= 3 - 1e-9, `inside, and a metre off the back door: ${r}`);
+    for (const other of set.slice(i + 1)) assert.ok(r[2] < other.r[0] || other.r[2] < r[0] || r[3] < other.r[1] || other.r[3] < r[1], "nothing on top of anything");
+  }
+  assert.equal(gardenPieces({...lawn, r:[0, 2, 3, 6]}, house, FURNITURE, (piece) => piece.r).length, 3, "a small one gets a few");
+  assert.deepEqual(gardenPieces(lawn, house, FURNITURE, () => null), []);
+});
+
+test("one tap in the layout editor furnishes the chosen garden, and Undo takes it all back", async () => withPage({width:1000, height:800}, async ({page, openLayout}) => {
+  await openLayout({floors:[{id:"f", name:"Ground"}], rooms:[{id:"house", name:"House", f:0, r:[0,0,4,3], kind:"none"},
+    {id:"yard", name:"Garden", f:0, r:[0,3,6,11], kind:"garden", out:1}], openings:[], stairs:[], items:[], places:{}});
+  const editor = page.locator(".house-editor"), items = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek().plan.items.length);
+  const label = await editor.locator("svg.board text", {hasText:"Garden"}).first().boundingBox();
+  await page.mouse.click(label.x + label.width / 2, label.y + label.height / 2);
+  await editor.locator("[data-e=gardenset]").click();
+  assert.ok(await items() >= 8);
+  await editor.locator("[data-e=undo]").click();
+  assert.equal(await items(), 0);
+}));
+
+for (const [how, size] of [["upright", {width:412, height:860}], ["on its side", {width:780, height:412}]])
+  test(`on a phone ${how} the editor opens, and its 3D view and the plan each have their own room`, async () => withPage(size, async ({page, openLayout}) => {
+    await openLayout({floors:[{id:"f", name:"Ground"}], rooms:[{id:"house", name:"House", f:0, r:[0,0,4,3], kind:"none"}], openings:[], stairs:[], items:[], places:{}});
+    await page.locator(".house-editor [data-aid=view]").click();
+    await page.waitForFunction(() => document.querySelector(".house-editor").shadowRoot.querySelector("#e-3d canvas").clientWidth > 100);
+    const [plan, view] = await page.evaluate(() => ["svg.board", "#e-3d"].map((s) => { const b = document.querySelector(".house-editor").shadowRoot.querySelector(s).getBoundingClientRect(); return {x:b.x, y:b.y, right:b.right, bottom:b.bottom, wide:b.width, high:b.height}; }));
+    assert.ok(plan.wide > 150 && plan.high > 150 && view.wide > 150 && view.high > 100, JSON.stringify({plan, view}));
+    assert.ok(view.y >= plan.bottom - 1 || view.x >= plan.right - 1, `beside or under, never over: ${JSON.stringify({plan, view})}`);
+  }, true));
 
 test("the layout editor can be locked, shows the floor in 3D, traces a picture and loads a restore point", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);

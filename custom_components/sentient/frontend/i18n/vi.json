@@ -2079,5 +2079,7 @@
  "rooms": "phòng",
  "items": "vật",
  "Nothing is kept yet.": "Chưa giữ gì cả.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Đã tải. Kiểm tra rồi bấm Lưu để giữ, hoặc Hoàn tác để quay lại."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Đã tải. Kiểm tra rồi bấm Lưu để giữ, hoặc Hoàn tác để quay lại.",
+ "Furnish this garden": "Bày trí khu vườn này",
+ "There isn’t room for anything more here.": "Không còn chỗ cho thêm thứ gì ở đây."
 }

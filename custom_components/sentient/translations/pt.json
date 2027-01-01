@@ -560,7 +560,8 @@
           "keep_corrections": "Respeitar as tuas correções",
           "learn_levels": "Aprender como gostas",
           "write_ups": "Descrever o que não consegue resolver",
-          "sentient_dashboard_house_humidity": "Vista de humidade"
+          "sentient_dashboard_house_humidity": "Vista de humidade",
+          "sentient_dashboard_house_garden_starter": "Jardim inicial"
         },
         "data_description": {
           "motion_window": "Quantos minutos de histórico de movimento ponderar para decidir onde estão as pessoas.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "Se disseste que dispositivo não usar («o aquecimento é a caldeira, não o aquecedor») e a IA o usar mesmo assim, volta logo a ficar como estava e é usado o certo. Um dispositivo que tu próprio nomeias nunca é reposto. Desligado: a IA continua a receber as correções, mas não são impostas.",
           "learn_levels": "Aprende o brilho e a temperatura que cada um escolhe a cada hora do dia e guia-se por isso quando não dás um nível. Nada muda sozinho e nada é aprendido com convidados em casa. Desligar apaga o que aprendeu.",
           "write_ups": "Com a reflexão em segundo plano e o registo de fiabilidade ativos, o assistente de voz pode repetir uma pergunta simples. No máximo uma vez por noite, o AI Task recebe um resumo da falha e código do Sentient, sem transcrições nem scripts da casa. Consulte as sugestões na página Mente. Ao desativar, apaga os relatórios.",
-          "sentient_dashboard_house_humidity": "Uma vista de humidade junto a Calor e a humidade de cada divisão no seu cartão. Lê os sensores das suas áreas e não guarda nada."
+          "sentient_dashboard_house_humidity": "Uma vista de humidade junto a Calor e a humidade de cada divisão no seu cartão. Lê os sensores das suas áreas e não guarda nada.",
+          "sentient_dashboard_house_garden_starter": "Um botão Mobilar este jardim na edição da planta que coloca floreiras, arbustos e assentos num jardim com um toque. Desligado fica oculto; o que já foi colocado mantém-se."
         }
       },
       "memories": {

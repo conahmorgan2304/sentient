@@ -560,7 +560,8 @@
           "keep_corrections": "遵守你的纠正",
           "learn_levels": "学习你的喜好",
           "write_ups": "写下自己修不好的问题",
-          "sentient_dashboard_house_humidity": "湿度视图"
+          "sentient_dashboard_house_humidity": "湿度视图",
+          "sentient_dashboard_house_garden_starter": "花园一键布置"
         },
         "data_description": {
           "motion_window": "在决定人们所在位置时需要权衡多少分钟的运动历史。",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "如果你说过不要用哪个设备（“暖气指锅炉，不是取暖器”），而 AI 还是用了，会立即恢复原状并改用正确的设备。你自己点名的设备绝不会被恢复。关闭后：纠正仍会提供给 AI，但不强制执行。",
           "learn_levels": "学习大家在一天中各个时段自己选择的亮度和温度，在你没有说明数值时以此为准。不会自行更改任何东西，有客人时也不学习。关闭会删除已学到的内容。",
           "write_ups": "开启后台思考和可靠性日志后，语音助手可能会重试简单的问题。AI Task 每晚最多接收一次故障摘要和 Sentient 代码，不含对话文本或家中脚本。请在“思维”页面查看修复建议。关闭此选项会删除报告。",
-          "sentient_dashboard_house_humidity": "在“温度”旁增加湿度视图，并在房间卡片上显示湿度。读取各区域的传感器，不保存任何数据。"
+          "sentient_dashboard_house_humidity": "在“温度”旁增加湿度视图，并在房间卡片上显示湿度。读取各区域的传感器，不保存任何数据。",
+          "sentient_dashboard_house_garden_starter": "户型编辑中的“布置这个花园”按钮，一键在花园里摆放花箱、灌木和座椅。关闭后按钮隐藏，已摆放的物品保留。"
         }
       },
       "memories": {

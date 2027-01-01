@@ -560,7 +560,8 @@
           "keep_corrections": "Držet se tvých oprav",
           "learn_levels": "Učit se, jak to máš rád",
           "write_ups": "Sepsat, co neumí opravit",
-          "sentient_dashboard_house_humidity": "Zobrazení vlhkosti"
+          "sentient_dashboard_house_humidity": "Zobrazení vlhkosti",
+          "sentient_dashboard_house_garden_starter": "Zahrada jedním klepnutím"
         },
         "data_description": {
           "motion_window": "Kolik minut historie pohybu zvážit při rozhodování, kde se lidé nacházejí.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "Když jsi řekl, které zařízení nepoužívat („topení je kotel, ne přímotop“), a AI ho přesto použije, hned se vrátí zpět a použije se to správné. Zařízení, které sám jmenuješ, se nikdy nevrací. Vypnuto: AI opravy dál dostává, ale nevynucují se.",
           "learn_levels": "Učí se jas a teplotu, které si lidé sami volí v různou denní dobu, a řídí se jimi, když neřekneš úroveň. Nic se nemění samo a s hosty v domě se nic neučí. Vypnutí smaže, co se naučil.",
           "write_ups": "Při zapnutém přemýšlení na pozadí a záznamu spolehlivosti může hlasový asistent zopakovat jednoduchou otázku. Nejvýše jednou za noc dostane AI Task souhrn závady a kód Sentientu bez přepisů nebo domácích skriptů. Návrhy oprav jsou na stránce Mysl. Vypnutím se zprávy smažou.",
-          "sentient_dashboard_house_humidity": "Zobrazení vlhkosti vedle Tepla a vlhkost každé místnosti na její kartě. Čte senzory vašich oblastí a nic neukládá."
+          "sentient_dashboard_house_humidity": "Zobrazení vlhkosti vedle Tepla a vlhkost každé místnosti na její kartě. Čte senzory vašich oblastí a nic neukládá.",
+          "sentient_dashboard_house_garden_starter": "Tlačítko Zařídit tuto zahradu v úpravě plánu domu rozmístí jedním klepnutím truhlíky, keře a sezení po zahradě. Vypnutím se skryje; umístěné prvky zůstanou."
         }
       },
       "memories": {

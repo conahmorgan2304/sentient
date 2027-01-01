@@ -560,7 +560,8 @@
           "keep_corrections": "Tartsa magát a javításaidhoz",
           "learn_levels": "Tanulja meg, hogyan szereted",
           "write_ups": "Írja le, amit nem tud megjavítani",
-          "sentient_dashboard_house_humidity": "Páratartalom-nézet"
+          "sentient_dashboard_house_humidity": "Páratartalom-nézet",
+          "sentient_dashboard_house_garden_starter": "Kertindító"
         },
         "data_description": {
           "motion_window": "Hány percnyi mozgás-előzményt vegyen figyelembe, amikor eldönti, hol vannak az emberek.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "Ha megmondtad, melyik eszközt ne használja („a fűtés a kazán, nem a hősugárzó”), és az MI mégis azt használja, azonnal visszaállítja, és a megfelelőt használja. Az általad megnevezett eszközt soha nem állítja vissza. Kikapcsolva: az MI továbbra is megkapja a javításokat, de nem tartatja be őket.",
           "learn_levels": "Megtanulja, milyen fényerőt és hőmérsékletet választanak az itthoniak a nap különböző szakaiban, és ehhez igazodik, ha nem mondasz szintet. Magától semmit sem változtat, és vendégek mellett nem tanul. Kikapcsoláskor törli a tanultakat.",
           "write_ups": "Ha a háttérben gondolkodás és a megbízhatósági napló be van kapcsolva, a hangasszisztens megismételhet egy egyszerű kérdést. Az AI Task éjszakánként legfeljebb egyszer kap hibaösszegzést és Sentient-kódot, leiratok és otthoni szkriptek nélkül. A javítási javaslatok az Elme oldalon láthatók. Kikapcsoláskor a jelentések törlődnek.",
-          "sentient_dashboard_house_humidity": "Páratartalom-nézet a Hő mellett, és minden szoba páratartalma a kártyáján. A területeid érzékelőit olvassa, és semmit sem tárol."
+          "sentient_dashboard_house_humidity": "Páratartalom-nézet a Hő mellett, és minden szoba páratartalma a kártyáján. A területeid érzékelőit olvassa, és semmit sem tárol.",
+          "sentient_dashboard_house_garden_starter": "Az alaprajz szerkesztőjében a Kert berendezése gomb egy koppintással virágládákat, bokrokat és ülőhelyeket tesz a kertbe. Kikapcsolva eltűnik; az elhelyezett elemek maradnak."
         }
       },
       "memories": {

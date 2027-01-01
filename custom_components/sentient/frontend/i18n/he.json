@@ -2079,5 +2079,7 @@
  "rooms": "חדרים",
  "items": "פריטים",
  "Nothing is kept yet.": "עדיין לא נשמר דבר.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "נטען. בדקו ולחצו \"שמור\" כדי להשאיר, או \"בטל\" כדי לחזור."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "נטען. בדקו ולחצו \"שמור\" כדי להשאיר, או \"בטל\" כדי לחזור.",
+ "Furnish this garden": "ריהוט הגינה הזו",
+ "There isn’t room for anything more here.": "אין כאן מקום לעוד משהו."
 }

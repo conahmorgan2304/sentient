@@ -560,7 +560,8 @@
           "teach_by_showing": "Learn a routine by watching",
           "keep_corrections": "Hold it to your corrections",
           "learn_levels": "Learn how you like it",
-          "write_ups": "Write up what it can't fix"
+          "write_ups": "Write up what it can't fix",
+          "sentient_dashboard_house_garden_starter": "Garden starter"
         },
         "data_description": {
           "motion_window": "How many minutes of motion history to weigh up when deciding where people are.",
@@ -1086,7 +1087,8 @@
           "teach_by_showing": "Say “watch this”, do it once by hand, then say “that's it”. Sentient says what it saw, asks for a name and saves it as a voice routine after your yes. Locks, alarms, gates and garage doors are never part of one. Off: nothing can be learned this way, and saved ones stay. On by default.",
           "keep_corrections": "When you've said which device not to use (“the heating means the boiler, not the heater”) and the AI uses it anyway, it's put straight back and the right one is used. A device you name yourself is never put back. Off: corrections are still given to the AI, but not enforced.",
           "learn_levels": "Learns the brightness and temperature people choose for themselves at each time of day, and goes by them when you ask without giving a level. Nothing is changed by itself, and nothing is learned with guests in. Turning it off deletes what was learned.",
-          "write_ups": "With background thinking and the reliability log on, the voice agent may retry a plain question. Once a night at most, AI Task gets a fault summary and Sentient code, without transcripts or household scripts. See suggested fixes on the Mind page. Switching this off deletes the reports."
+          "write_ups": "With background thinking and the reliability log on, the voice agent may retry a plain question. Once a night at most, AI Task gets a fault summary and Sentient code, without transcripts or household scripts. See suggested fixes on the Mind page. Switching this off deletes the reports.",
+          "sentient_dashboard_house_garden_starter": "A Furnish this garden button in Edit house layout that puts planters, shrubs and seating round a garden in one tap. Off hides it; pieces already placed stay."
         }
       },
       "memories": {

@@ -2079,5 +2079,7 @@
  "rooms": "ruangan",
  "items": "benda",
  "Nothing is kept yet.": "Belum ada yang disimpan.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Dimuat. Periksa, lalu tekan Simpan untuk memakainya, atau Urungkan untuk kembali."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Dimuat. Periksa, lalu tekan Simpan untuk memakainya, atau Urungkan untuk kembali.",
+ "Furnish this garden": "Isi taman ini",
+ "There isn’t room for anything more here.": "Tidak ada ruang untuk apa pun lagi di sini."
 }

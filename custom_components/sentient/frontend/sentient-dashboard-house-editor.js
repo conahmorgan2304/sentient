@@ -15,6 +15,7 @@ import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 import { CATEGORIES, itemsFor } from "./sentient-dashboard-house-catalogue.js";
 import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
 import { diagonalShapes, diagonalPairs, polygonWallPanels, ANGLE_FURNITURE, ANGLE_KINDS, angleItemTouches, angledFurnitureFits, angledFurnitureRoom } from "./sentient-dashboard-house-polygons.js";
+import { gardenPieces } from "./sentient-dashboard-house-garden.js";
 import { aids } from "./sentient-dashboard-house-aids.js";
 import { t } from "./sentient-i18n.js";
 const KINDS = [
@@ -703,6 +704,13 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(!best)return angleFailure();
     act(()=>{P.items.push({...candidate,r:best});sel={t:"item",id:candidate.id};});
   }
+  function furnishGarden(room){
+    const obstacles=[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs],G=ground();
+    const set=gardenPieces(room,P.rooms.filter(q=>q.f===room.f&&!q.out),FURNITURE,
+      (piece,x,z,taken)=>precisePieceSpot(P,room,piece,x,z,[...obstacles,...taken],G),400-P.items.length);
+    if(!set.length){state="There isn’t room for anything more here.";tell();return draw();}
+    act(()=>{P.items.push(...set.map(q=>({id:"i"+uid(),...q})));});
+  }
   function editAngled(piece,turn=false){
     const room=angledFurnitureRoom(P,piece);if(!room||room.f!==f)return;
     const next=copy(piece);
@@ -1089,7 +1097,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       b = Math.min(...all.map((r) => r.r[1])),
       c = Math.max(...all.map((r) => r.r[2])),
       d = Math.max(...all.map((r) => r.r[3]));
-    s = Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110);
+    s = Math.max(4, Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110));
     ox = W / 2 - ((a + c) / 2) * s;
     oy = V / 2 - ((b + d) / 2) * s;
   }
@@ -1098,7 +1106,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const all = lensesOf(o).flatMap((lens) => ((q) => [[q.x, q.z], ...q.edge])(sightOf(P, lens))),
       [a, b] = [0, 1].map((i) => Math.min(...all.map((q) => q[i])) - 0.6),
       [c, d] = [0, 1].map((i) => Math.max(...all.map((q) => q[i])) + 0.6);
-    s = Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110);
+    s = Math.max(4, Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110));
     ox = W / 2 - ((a + c) / 2) * s;
     oy = V / 2 - ((b + d) / 2) * s;
     fit = false;
@@ -1144,7 +1152,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const svg = q$("svg.board");
     W = svg.clientWidth;
     V = svg.clientHeight;
-    if (!W) return;
+    if (!W || !V) return;   // no room for the plan yet
     if (fit && !drag?.moved) frame();
     else if (fit);
     else if (!drag || drag.kind === "pan") hold();
@@ -1814,7 +1822,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => r.out && !r.of && r !== o && r.f === o.f),
         slopes = ground().yards.some((q) => q.up !== ground().yards[0].up);
-      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<p>${editingCorners(o) ? "Drag a corner to change the shape, or pull a small dot to add another corner. Put a corner in line with the ones beside it and it goes away." : "Drag a corner to give it a shape of its own, or the dots on its edges to make it bigger."}</p>${o.shape && o.shape.length > 3 ? "<p>Tap a corner to remove it.</p>" : ""}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${num("up", "Height of the ground (m)", yardUp(o))}</div><p>0 is level with the floor of the house. Less than 0 is lower.</p>${covers(o)}<div class="row"><button data-e="part">Add a part, higher or lower</button>${o.shape && chosenCorner?.id === o.id && o.shape.length > 3 && chosenCorner.index < o.shape.length ? '<button data-e="dropcorner">Remove corner</button>' : ""}${!o.shape ? cornerRoom === o.id ? '<button data-e="corners">Resize garden</button>' : '<button data-e="corners">Add corners</button>' : ""}${slopes ? '<button data-e="steps">Add steps</button>' : ""}${o.shape ? '<button data-e="square">Make it a rectangle</button>' : ""}${bin("Remove")}</div>${
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<p>${editingCorners(o) ? "Drag a corner to change the shape, or pull a small dot to add another corner. Put a corner in line with the ones beside it and it goes away." : "Drag a corner to give it a shape of its own, or the dots on its edges to make it bigger."}</p>${o.shape && o.shape.length > 3 ? "<p>Tap a corner to remove it.</p>" : ""}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${num("up", "Height of the ground (m)", yardUp(o))}</div><p>0 is level with the floor of the house. Less than 0 is lower.</p>${covers(o)}<div class="row">${wants("garden_starter") ? '<button data-e="gardenset">Furnish this garden</button>' : ""}<button data-e="part">Add a part, higher or lower</button>${o.shape && chosenCorner?.id === o.id && o.shape.length > 3 && chosenCorner.index < o.shape.length ? '<button data-e="dropcorner">Remove corner</button>' : ""}${!o.shape ? cornerRoom === o.id ? '<button data-e="corners">Resize garden</button>' : '<button data-e="corners">Add corners</button>' : ""}${slopes ? '<button data-e="steps">Add steps</button>' : ""}${o.shape ? '<button data-e="square">Make it a rectangle</button>' : ""}${bin("Remove")}</div>${
         o.of
           ? ""
           : `<div class="nums"><label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label><label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`
@@ -2544,6 +2552,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       o = find(sel);
     if(x.angleRoom)return angleFurnish(byId(x.angleRoom));
     if(x.e==="angle-furnish")return angleFurnish(o);
+    if(x.e==="gardenset")return furnishGarden(o);
     if(x.e==="angle-place"||x.e==="angle-turn")return editAngled(o,x.e==="angle-turn");
     if(x.e==="angle-remove-piece"&&anglePieces().includes(o))return act(()=>{P.items=P.items.filter(q=>q!==o);sel=null;});
     if(x.add&&angledFloor())return addAngled(x.add);

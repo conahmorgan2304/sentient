@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.50.0
+
+- **Edit house layout on a phone:** the 3D view shows (the plan only shrank), and the editor opens with the phone on its side.
+- **Edit house layout:** a wall tablet can be saved. Saving one used to say "That isn’t a house layout", and with it nothing else changed at the same time was saved.
+- **3D house:** the side buttons no longer cover the weather and power lines, and "Dampest room" means a room, not the garden.
+- **Edit house layout, Furnish this garden:** choose a garden and one tap puts planters, shrubs, a tree, seating, a barbecue and a bin round it, clear of the house. Move or remove any of them afterwards. It has its own switch in Settings.
+
 ## 2.49.1
 
 - **Security overview:** a new list, **Leave out of the Security overview** (Settings, Safety & security), for contact sensors such as a pantry door (#650). They drop out of the overview's open, unknown and total counts, the Sentient Dashboard's perimeter, the "is the house locked up?" answer and the briefing's security line. Reminders, the check when everyone goes out, alarms, direct questions and the 3D house still include them. Empty by default.

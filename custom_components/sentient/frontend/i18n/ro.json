@@ -2079,5 +2079,7 @@
  "rooms": "camere",
  "items": "obiecte",
  "Nothing is kept yet.": "Nu s-a păstrat încă nimic.",
- "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Încărcat. Verifică-l și apasă Salvează pentru a-l păstra, sau Anulează pentru a reveni."
+ "Loaded. Check it, then press Save to keep it, or Undo to go back.": "Încărcat. Verifică-l și apasă Salvează pentru a-l păstra, sau Anulează pentru a reveni.",
+ "Furnish this garden": "Amenajează această grădină",
+ "There isn’t room for anything more here.": "Aici nu mai este loc pentru nimic."
 }

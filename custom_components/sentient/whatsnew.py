@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.50.0": [
+        "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.",
+    ],
     "2.49.1": [
         "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.",
     ],

@@ -560,7 +560,8 @@
           "keep_corrections": "Pidä kiinni korjauksistani",
           "learn_levels": "Opi, mistä pidän",
           "write_ups": "Kirjaa, mitä se ei osaa korjata",
-          "sentient_dashboard_house_humidity": "Kosteusnäkymä"
+          "sentient_dashboard_house_humidity": "Kosteusnäkymä",
+          "sentient_dashboard_house_garden_starter": "Puutarhan aloitus"
         },
         "data_description": {
           "motion_window": "Kuinka monta minuuttia liikehistoriaa on punnittava, kun päätetään, missä ihmiset ovat.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "Kun olet kertonut, mitä laitetta ei saa käyttää (”lämmitys tarkoittaa kattilaa, ei lämmitintä”), ja tekoäly käyttää sitä silti, se palautetaan heti ja käytetään oikeaa. Itse nimeämääsi laitetta ei koskaan palauteta. Pois: tekoäly saa korjaukset yhä, mutta niitä ei valvota.",
           "learn_levels": "Oppii kirkkauden ja lämpötilan, jotka ihmiset itse valitsevat eri vuorokaudenaikoina, ja käyttää niitä, kun et sano tasoa. Mikään ei muutu itsestään, eikä vieraiden aikana opita mitään. Poistaminen käytöstä poistaa opitun.",
           "write_ups": "Kun taustapohdinta ja luotettavuusloki ovat käytössä, puheavustaja voi toistaa yksinkertaisen kysymyksen. AI Task saa enintään kerran yössä vikayhteenvedon ja Sentientin koodia ilman keskustelujen tekstejä tai kodin komentosarjoja. Katso korjausehdotukset Mieli-sivulta. Poistaminen käytöstä poistaa raportit.",
-          "sentient_dashboard_house_humidity": "Kosteusnäkymä Lämmön vieressä ja jokaisen huoneen kosteus sen kortilla. Lukee alueidesi anturit eikä tallenna mitään."
+          "sentient_dashboard_house_humidity": "Kosteusnäkymä Lämmön vieressä ja jokaisen huoneen kosteus sen kortilla. Lukee alueidesi anturit eikä tallenna mitään.",
+          "sentient_dashboard_house_garden_starter": "Pohjapiirroksen muokkauksen Kalusta tämä puutarha -painike sijoittaa yhdellä napautuksella istutuslaatikot, pensaat ja istuimet puutarhaan. Pois päältä painike piilotetaan; sijoitetut esineet pysyvät."
         }
       },
       "memories": {

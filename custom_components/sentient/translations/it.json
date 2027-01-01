@@ -560,7 +560,8 @@
           "keep_corrections": "Rispettare le tue correzioni",
           "learn_levels": "Imparare come ti piace",
           "write_ups": "Descrivere ciò che non può sistemare",
-          "sentient_dashboard_house_humidity": "Vista umidità"
+          "sentient_dashboard_house_humidity": "Vista umidità",
+          "sentient_dashboard_house_garden_starter": "Giardino pronto"
         },
         "data_description": {
           "motion_window": "Quanti minuti di cronologia del movimento considerare per decidere dove sono le persone.",
@@ -1086,7 +1087,8 @@
           "keep_corrections": "Se hai detto quale dispositivo non usare («il riscaldamento è la caldaia, non la stufetta») e l'IA lo usa lo stesso, viene subito rimesso com'era e si usa quello giusto. Un dispositivo che nomini tu non viene mai rimesso. Disattivato: l'IA riceve comunque le correzioni, ma non vengono fatte rispettare.",
           "learn_levels": "Impara la luminosità e la temperatura che ognuno sceglie nei vari momenti della giornata e le segue quando non indichi un livello. Non cambia nulla da solo e non impara quando ci sono ospiti. Disattivandolo si cancella ciò che ha imparato.",
           "write_ups": "Con il ragionamento in background e il registro di affidabilità attivi, l’assistente vocale può ripetere una domanda semplice. Al massimo una volta per notte, AI Task riceve una sintesi del problema e codice di Sentient senza trascrizioni né script di casa. Vedi le soluzioni suggerite nella pagina Mente. La disattivazione elimina i rapporti.",
-          "sentient_dashboard_house_humidity": "Una vista Umidità accanto a Calore e l’umidità di ogni stanza sulla sua scheda. Legge i sensori delle tue aree e non memorizza nulla."
+          "sentient_dashboard_house_humidity": "Una vista Umidità accanto a Calore e l’umidità di ogni stanza sulla sua scheda. Legge i sensori delle tue aree e non memorizza nulla.",
+          "sentient_dashboard_house_garden_starter": "Un pulsante Arreda questo giardino nell’editor della pianta che con un tocco dispone fioriere, arbusti e sedute in un giardino. Disattivato è nascosto; gli elementi già messi restano."
         }
       },
       "memories": {
