@@ -19,14 +19,15 @@ export function roofsOf(home, storey, wall, ridge) {
       half = (hi - lo) / 2,
       eave = f * storey + (Number.isFinite(p.eave) ? p.eave : wall),
       rise = flat ? 0 : Number.isFinite(p.rise) ? p.rise : ridge,
-      part = { id: p.id, f, flat, alongX, a, b, c, d, lo, hi, mid, half, eave, rise, top: eave + rise };
+      inset = Math.min(ROOF_INSET, (c - a) / 4, (d - b) / 4),
+      part = { id: p.id, f, flat, alongX, a, b, c, d, lo, hi, mid, half, inset, eave, rise, top: eave + rise };
     part.at = (x, z) => (x < a - 1e-6 || x > c + 1e-6 || z < b - 1e-6 || z > d + 1e-6 ? -Infinity : flat ? eave : eave + rise * (1 - Math.abs((alongX ? z : x) - mid) / half));
     return part;
   });
   /* how high the roof is over a spot, whichever part is highest there: -Infinity where none covers it */
-  const top = (x, z, but) => {
+  const top = (x, z, but, minFloor = 0) => {
     let y = -Infinity;
-    for (const p of parts) if (p !== but) y = Math.max(y, p.at(x, z));
+    for (const p of parts) if (p !== but && p.f >= minFloor) y = Math.max(y, p.at(x, z));
     return y;
   };
   return { parts, top, highest: parts.reduce((y, p) => Math.max(y, p.top), -Infinity) };
@@ -71,16 +72,16 @@ export function roofShown(roofs, p, q) {
    The wall may be on the roof's own floor or, unless own is set, on the one underneath that the gable carries straight on from. */
 export function onGable(roofs, alongX, where, u, f, own = false) {
   return roofs.parts.some((p) => !p.flat && p.alongX !== alongX && (p.f === f || (!own && p.f === f + 1))
-    && u > p.lo + ROOF_INSET + 0.02 && u < p.hi - ROOF_INSET - 0.02
-    && (alongX ? [p.b, p.d] : [p.a, p.c]).some((end, i) => Math.abs(end + (i ? -ROOF_INSET : ROOF_INSET) - where) < 0.3));
+    && u > p.lo + p.inset + 0.02 && u < p.hi - p.inset - 0.02
+    && (alongX ? [p.b, p.d] : [p.a, p.c]).some((end, i) => Math.abs(end + (i ? -p.inset : p.inset) - where) < 0.3));
 }
 
 /* the pane of a roof window, lying just over the slope, for a window w wide at u on a wall (running along x or z, at where) whose
    top would come through a pitched roof; null for one that fits under the roof over it, as in a dormer. up is its floor's height. */
-export function rooflight(roofs, alongX, where, u, w, up, head, long = 1.1) {
+export function rooflight(roofs, alongX, where, u, w, up, head, long = 1.1, floor = 0) {
   const spot = alongX ? [u, where] : [where, u],
-    top = roofs.top(...spot),
-    part = roofs.parts.find((p) => !p.flat && p.alongX === alongX && p.at(...spot) > top - 1e-6);
+    top = roofs.top(...spot, null, floor),
+    part = roofs.parts.find((p) => p.f >= floor && !p.flat && p.alongX === alongX && p.at(...spot) > top - 1e-6);
   if (!part || top - up >= head) return null;
   const way = where < part.mid ? 1 : -1,
     l = Math.hypot(part.half, part.rise),
@@ -119,7 +120,7 @@ export function roofFaces(roofs, part, up, wall, storey, wallAt = () => false) {
     { a, b, c, d, alongX, lo, hi, mid, half, flat } = part,
     y = part.eave - up,
     h = part.top - up,
-    I = ROOF_INSET,
+    I = part.inset,
     /* a point so far along the ridge, so far across it and so high */
     P = (along, across, high) => (alongX ? [along, high, across] : [across, high, along]),
     N = (along, across, high) => (alongX ? [along, high, across] : [across, high, along]),
@@ -157,14 +158,28 @@ export function roofFaces(roofs, part, up, wall, storey, wallAt = () => false) {
   for (const [eaves, way] of [[lo, -1], [hi, 1]]) {
     faces.push({ p: [P(s0, eaves, y), P(s1, eaves, y), P(s1, mid, h), P(s0, mid, h)], n: N(0, way * tilt[1], tilt[0]), k: 2, side: alongX ? (way < 0 ? "N" : "S") : null });
     const inside = eaves - way * I;
-    if (high(inside) - foot > 0.01) faces.push({ p: [P(s0 + I, inside, foot), P(s1 - I, inside, foot), P(s1 - I, inside, high(inside)), P(s0 + I, inside, high(inside))], n: N(0, way, 0), k: 0 });
+    for (const [u,v] of roofRuns(roofs,s0 + I,s1 - I,alongX)) {
+      const base = wallAt(alongX,inside,(u+v)/2) ? Math.max(foot,wall) : foot;
+      if (high(inside) - base > .01) faces.push({p:[P(u,inside,base),P(v,inside,base),P(v,inside,high(inside)),P(u,inside,high(inside))],n:N(0,way,0),k:0});
+    }
     edge(P(s0, eaves, y), P(s1, eaves, y));
     for (const end of [s0, s1]) edge(P(end, eaves, y), P(end, mid, h), 0.95, 2.6);
   }
   for (const [end, way] of [[s0 + I, -1], [s1 - I, 1]]) {
     const [u, v] = [lo + I, hi - I];
-    if (high(u) - foot > 0.01) faces.push({ p: [P(end, u, foot), P(end, v, foot), P(end, v, high(v)), P(end, u, high(u))], n: N(way, 0, 0), k: 0 });
-    faces.push({ p: [P(end, u, high(u)), P(end, v, high(v)), P(end, mid, h - 0.12)], n: N(way, 0, 0), k: 0 });
+    const spans = roofRuns(roofs,u,v,!alongX), held = (a,b)=>wallAt(!alongX,end,(a+b)/2);
+    if (!spans.some(([a,b])=>held(a,b))) {
+      if (high(u) - foot > 0.01) faces.push({p:[P(end,u,foot),P(end,v,foot),P(end,v,high(v)),P(end,u,high(u))],n:N(way,0,0),k:0});
+      faces.push({p:[P(end,u,high(u)),P(end,v,high(v)),P(end,mid,h-.12)],n:N(way,0,0),k:0});
+    } else {
+      // The existing wall has its own doors/windows and is already clipped under the slope.
+      // Do not place a second opaque wall in front of those openings.
+      for (const [a,b] of spans) {
+        const base = held(a,b) ? Math.max(foot,wall) : foot;
+        const topA = Math.max(base,high(a)-.03),topB = Math.max(base,high(b)-.03);
+        if (topA-base>.01||topB-base>.01) faces.push({p:[P(end,a,base),P(end,b,base),P(end,b,topB),P(end,a,topA)],n:N(way,0,0),k:0});
+      }
+    }
   }
   edge(P(s0, mid, h), P(s1, mid, h), 1, 2.8);
   return { faces, edges };
@@ -207,4 +222,22 @@ export function plateShape([a, b, c, d], rooms, edge) {
   trace(zs, xs, (j, i) => full(i, j) - full(i - 1, j), (z, x) => [x, z]);
   for (const [p, q] of edges) for (const at of [p, q]) if (!corners.some((one) => one[0] === at[0] && one[1] === at[1])) corners.push(at);
   return { empty, edges, corners };
+}
+
+/* Only roofs that can actually cut this floor's ceiling need tessellation.
+   Limit the grid even for a maximal layout so a very large room cannot create
+   hundreds of thousands of quads on every tablet. Normal rooms keep the
+   original 0.4 m precision. */
+export function roofCeilingTiles(roofs, [a, b, c, d], floor, up, wall) {
+  const cuts = roofs.parts.some((p) => p.f >= floor && p.eave < up + wall && p.a < c && p.c > a && p.b < d && p.d > b);
+  if (!cuts) return [[a, b, c, d]];
+  const split = (from, to, n = Math.min(64, Math.max(1, Math.ceil((to - from) / 0.4)))) =>
+    Array.from({length: n + 1}, (_, i) => from + (to - from) * i / n);
+  const xs = split(a, c), zs = split(b, d), tiles = [];
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+    const x = xs[i], z = zs[j], x1 = xs[i + 1], z1 = zs[j + 1];
+    const highs = [[x,z],[x1,z],[x1,z1],[x,z1]].map(([u,v]) => roofs.top(u,v,null,floor) - up).filter(Number.isFinite);
+    if (!highs.length || Math.min(...highs) - .03 >= wall - .04) tiles.push([x,z,x1,z1]);
+  }
+  return tiles;
 }

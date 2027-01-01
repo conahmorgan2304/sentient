@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D σπίτι: μπορούν να αποθηκευτούν προσαρμοσμένες επικλινείς και επίπεδες στέγες στη διάταξη.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Σπίτι 3D: ένας λοξός τοίχος μπορεί να έχει οποιαδήποτε γωνία. Χωρίστε ένα δωμάτιο διαγώνια και έπειτα σύρετε ένα άκρο του τοίχου.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Οι τοπικές δοκιμές στο παρασκήνιο μπορούν να χρησιμοποιούν συνοπτικές προβλέψεις και καταγεγραμμένη δραστηριότητα χωρίς να αλλάζουν όσα λέει ή μαθαίνει το Sentient.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Η τοπική AI στο παρασκήνιο μπορεί να δοκιμάζει μικρότερα αιτήματα βάσει στοιχείων ακόμη και όταν η αρχική προτροπή είναι μεγάλη.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Οι δοκιμές AI στο παρασκήνιο μπορούν να περιμένουν μέχρι να αδρανήσει ο φωνητικός βοηθός και πλέον ελέγχουν τις ημερήσιες προβλέψεις και την ανασκόπηση μνήμης.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Φράχτης γύρω από αυτόν τον κήπο",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Τρισδιάστατο σπίτι: ο αυτόματος φράχτης ενός κήπου απενεργοποιείται από την επεξεργασία της κάτοψης.",
  "Ask what was on a shared calendar yesterday or earlier.": "Ρωτήστε τι υπήρχε σε ένα κοινόχρηστο ημερολόγιο χθες ή νωρίτερα.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Η Δραστηριότητα του Home Assistant μπορεί να λέει τι άλλαξε το Sentient και γιατί. Ενεργοποιήστε το στις Ρυθμίσεις."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Η Δραστηριότητα του Home Assistant μπορεί να λέει τι άλλαξε το Sentient και γιατί. Ενεργοποιήστε το στις Ρυθμίσεις.",
+ "Reading a recipe from a photo or file works again.": "Η ανάγνωση συνταγής από φωτογραφία ή αρχείο λειτουργεί ξανά.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Η ειδοποίηση «Το Sentient δεν μπορεί να συνδεθεί με την ΤΝ του» λέει πλέον τι απέτυχε. Μια εικόνα κάμερας που δεν μπόρεσε να ληφθεί δεν μετράει πια."
 }

@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-talo: omat harja- ja tasakatot voi tallentaa talon pohjapiirrokseen.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-talo: vino seinä voi kulkea missä kulmassa tahansa. Jaa huone vinosti ja vedä sitten seinän jompaakumpaa päätä.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Paikalliset taustatestit voivat käyttää tiiviitä ennusteita ja tallennettua toimintaa muuttamatta sitä, mitä Sentient sanoo tai oppii.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Paikallinen taustatekoäly voi testata pienempiä tietoon perustuvia pyyntöjä, vaikka alkuperäinen tekoälykehote olisi pitkä.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Taustalla tehtävät tekoälytestit voivat odottaa, kunnes puheavustaja on vapaa, ja tarkistavat nyt päivittäiset ennusteet ja muistin arvioinnin.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Aita tämän puutarhan ympärillä",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-talo: puutarhan automaattisen aidan voi poistaa talon pohjapiirroksen muokkauksessa.",
  "Ask what was on a shared calendar yesterday or earlier.": "Kysy, mitä jaetussa kalenterissa oli eilen tai aiemmin.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistantin tapahtumat voivat kertoa, mitä Sentient muutti ja miksi. Ota käyttöön asetuksista."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistantin tapahtumat voivat kertoa, mitä Sentient muutti ja miksi. Ota käyttöön asetuksista.",
+ "Reading a recipe from a photo or file works again.": "Reseptin lukeminen kuvasta tai tiedostosta toimii taas.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Korjausilmoitus ”Sentient ei tavoita tekoälyään” kertoo nyt, mikä epäonnistui. Kamerakuva, jota ei saatu haettua, ei enää lasketa."
 }

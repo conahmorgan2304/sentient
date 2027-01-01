@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-huis: eigen zadeldaken en platte daken kunnen in de huisindeling worden opgeslagen.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-huis: een schuine muur kan onder elke hoek staan. Deel een kamer diagonaal en sleep daarna een uiteinde van de muur.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Lokale achtergrondtests kunnen compacte voorspellingen en geregistreerde activiteit gebruiken zonder te veranderen wat Sentient zegt of leert.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Lokale AI op de achtergrond kan kleinere verzoeken op basis van bewijs testen, zelfs als de oorspronkelijke AI-prompt lang is.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "AI-tests op de achtergrond kunnen wachten tot de spraakassistent vrij is en controleren nu dagelijkse voorspellingen en geheugenevaluatie.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Hek rond deze tuin",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-huis: het automatische hek van een tuin kun je uitzetten bij Plattegrond bewerken.",
  "Ask what was on a shared calendar yesterday or earlier.": "Vraag wat er gisteren of eerder in een gedeelde agenda stond.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activiteit in Home Assistant kan noemen wat Sentient heeft geschakeld en waarom. Zet het aan bij Instellingen."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activiteit in Home Assistant kan noemen wat Sentient heeft geschakeld en waarom. Zet het aan bij Instellingen.",
+ "Reading a recipe from a photo or file works again.": "Een recept uit een foto of bestand lezen werkt weer.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "De reparatie ‘Sentient kan zijn AI niet bereiken’ zegt nu wat er misging. Een camerabeeld dat niet kon worden opgehaald, telt niet meer mee."
 }

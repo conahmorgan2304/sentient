@@ -14,7 +14,7 @@ import { MAX_CORNERS, validOutline, cornersOf, flightsOf, gardenSection, gardenI
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 import { CATEGORIES, itemsFor } from "./sentient-dashboard-house-catalogue.js";
 import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
-import { diagonalShapes, diagonalPairs, polygonWallPanels, ANGLE_FURNITURE, ANGLE_KINDS, angleItemTouches, angledFurnitureFits, angledFurnitureRoom } from "./sentient-dashboard-house-polygons.js";
+import { diagonalShapes, diagonalPairs, polygonWallPanels, polygonArea, ANGLE_FURNITURE, ANGLE_KINDS, angleItemTouches, angledFurnitureFits, angledFurnitureRoom, splitShapes, wallEnds, outlinePoint, middleOfOutline } from "./sentient-dashboard-house-polygons.js";
 import { gardenPieces } from "./sentient-dashboard-house-garden.js";
 import { aids } from "./sentient-dashboard-house-aids.js";
 import { t } from "./sentient-i18n.js";
@@ -655,7 +655,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   };
   const anglePlan=(room,which,id)=>{
     if(!room||!ANGLE_KINDS.has(room.kind)||usual(room).length||P.items.some(o=>angleItemTouches(room,o))||room.out||room.of||room.area||room.hub||room.turn||room.shape||room.angle_pair||
-      angledFloor()||P.rooms.length>=60||P.rooms.some(r=>r.of===room.id)||
+      P.rooms.length>=60||P.rooms.some(r=>r.of===room.id)||
       P.lamps.flatMap(dotsOf).concat(P.things,P.cameras).some(d=>d.room===room.id))return null;
     const shapes=diagonalShapes(which);
     if(!shapes||room.r[2]-room.r[0]<1.2||room.r[3]-room.r[1]<1.2)return null;
@@ -677,6 +677,27 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if(!primary)return;
     act(()=>{P.rooms=P.rooms.filter(r=>r.angle_pair!==room.angle_pair||r===primary);delete primary.angle_pair;delete primary.shape;sel={t:"room",id:primary.id};});
   }
+  /* the two ends of the wall of the angled room in hand, to drag round its outline */
+  function angleWall(){
+    const room=mode==="rooms"&&sel?.t==="room"&&find(sel);
+    if(!room?.angle_pair)return null;
+    const [first,second]=[true,false].map(primary=>P.rooms.find(r=>r.angle_pair===room.angle_pair&&(r.id===room.angle_pair)===primary)),
+      ends=first&&second&&wallEnds(first.shape,second.shape);
+    if(!ends)return null;
+    const [a,b,c,d]=first.r;
+    return {first,second,ends,spots:ends.map(([u,v])=>[a+(c-a)*u,b+(d-b)*v])};
+  }
+  // A place that would cross furniture, spoil a neighbour's door or leave a sliver is passed over: the wall stays where it was.
+  function moveWall(end,x,z){
+    const wall=angleWall();if(!wall)return;
+    const ends=wall.ends.map(p=>[...p]);ends[end]=outlinePoint(wall.first.r,x,z);
+    const shapes=splitShapes(...ends),[a,b,c,d]=wall.first.r;
+    if(!shapes||shapes.some(shape=>Math.abs(polygonArea(shape))*(c-a)*(d-b)<.5))return;
+    const plan=planOf(P);
+    [wall.first,wall.second].forEach((room,i)=>{plan.rooms.find(r=>r.id===room.id).shape=shapes[i];});
+    if(!angleValid(plan,wall.first.f))return;
+    wall.first.shape=shapes[0];wall.second.shape=shapes[1];
+  }
   const angleRoom=()=>P.rooms.find(r=>r.id===angleTarget&&r.f===f&&r.angle_pair);
   const anglePieces=()=>P.items.filter(o=>angledFurnitureRoom(P,o)?.f===f);
   function angleFurnish(room){
@@ -692,7 +713,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   const angleFailure=()=>{state="The item needs a clear space within the selected room or level.";tell();draw();};
   function addAngled(kind){
     const room=angleRoom();if(!room||!ANGLE_FURNITURE.has(kind)||P.items.length>=400)return;
-    const [a,b,c,d]=room.r,[,w,h]=FURNITURE[kind],points=cornersOf(room),mid=points.reduce((p,q)=>[p[0]+q[0]/3,p[1]+q[1]/3],[0,0]),
+    const [a,b,c,d]=room.r,[,w,h]=FURNITURE[kind],points=cornersOf(room),mid=middleOfOutline(points),
       grid=Math.max(.2,(c-a)/50,(d-b)/50),candidate={id:"x"+uid(),kind,f,undevice:1},obstacles=angleObstacles();
     let best=null,nearest=Infinity;
     for(let x=a+.05+w/2;x<=c-.05-w/2;x+=grid)for(let z=b+.05+h/2;z<=d-.05-h/2;z+=grid){
@@ -730,7 +751,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const owner=angledFurnitureRoom(P,piece),room=owner||angleRoom();
     if(room)angleTarget=room.id;
     const rooms=here().filter(r=>r.angle_pair),choose='<div class="row">'+rooms.map(r=>`<button data-angle-room="${esc(r.id)}" aria-pressed="${r===room}">${own(r.name)}</button>`).join("")+'</div>';
-    let h='<p>Place unlinked furniture precisely inside the selected triangle.</p>'+choose;
+    let h='<p>Place unlinked furniture precisely inside the selected room.</p>'+choose;
     if(!room)return h;
     if(!piece||!owner)return h+catalogue();
     const [x,z]=middle(piece.r),fmt=v=>+v.toFixed(3),input=(key,label,v)=>`<label>${label}<input data-angle-item="${key}" inputmode="decimal" value="${fmt(v)}"></label>`;
@@ -1303,7 +1324,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       for (const r of rs) {
         if (r.of && size(r.r) * s * s < 2600) continue;
         const [a, b, c, d] = inSight(r),
-          centre=r.angle_pair?cornersOf(r).reduce((p,q)=>[p[0]+q[0]/3,p[1]+q[1]/3],[0,0]):[(a+c)/2,(b+d)/2],
+          centre=r.angle_pair?middleOfOutline(cornersOf(r)):[(a+c)/2,(b+d)/2],
           dims = !r.angle_pair && mode === "rooms" && (d - b) * s > 58 && (c - a) * s > 62,
           [t, n] = words(r.out && r.of ? (yardUp(r) ? signed(yardUp(r)) : label(r)) : label(r), (c - a) * s, 15),
           x = X(centre[0]),
@@ -1342,6 +1363,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       const p = cornersOf(cur)[chosenCorner.index];
       if (p) g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" class="grip soft"/>`;
     }
+    for (const [x, z] of angleWall()?.spots ?? []) g += `<circle cx="${X(x)}" cy="${Y(z)}" r="10" class="grip" data-wall-end=""/>`;
     for (const [ax, v] of guide) g += ax ? `<path d="M0 ${Y(v)}H${W}" class="guide"/>` : `<path d="M${X(v)} 0V${V}" class="guide"/>`;
     if (cur && sel.t === "camera" && marks(cur)) for (const [i, row] of marks(cur).rows.entries()) g += `<g transform="translate(${X(row.p[0]).toFixed(1)} ${Y(row.p[1]).toFixed(1)})" class="stood"><circle r="11"/><text y="4.5" data-no-i18n>${i + 1}</text></g>`;
     if (Number.isFinite(P.north) && mode === "rooms" && wants("sun")) g += compass(W - 46, V - 58);
@@ -1803,7 +1825,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     let h = "";
     if(angledFloor()){
       h=`<p>${ANGLE_NOTE}</p>`;
-      if(mode==="rooms"&&sel?.t==="room"&&o?.angle_pair)h+=named(o.name,"Name")+covers(o)+'<p>Removing it keeps the original room.</p><div class="row"><button data-e="angle-furnish">Furnish this room</button><button data-e="angle-remove">Remove angled partition</button></div>';
+      if(mode==="rooms"&&sel?.t==="room"&&o?.angle_pair)h+=named(o.name,"Name")+covers(o)+'<p>Drag either end of the wall to change its angle.</p><p>Removing it keeps the original room.</p><div class="row"><button data-e="angle-furnish">Furnish this room</button><button data-e="angle-remove">Remove angled partition</button></div>';
+      else if(mode==="rooms"&&sel?.t==="room"&&o&&angleControls(o))h+=named(o.name,"Name")+'<p>Split an empty, unmapped room into two triangular rooms.</p><div class="row">'+angleControls(o)+'</div>';
       if(mode==="furniture")h+=angleFurniturePanel(sel?.t==="item"?o:null);
     }
     else if (swap && o) h = `<p>Tap the room to swap it with.</p><div class="row"><button data-e="noswap">Cancel</button></div>`;
@@ -2237,6 +2260,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     const held = aid?.claim([(p[0] - ox) / s, (p[1] - oy) / s]);
     if (held) { drag = { kind: "pan", p, ox, oy, hit: null, held, moved: 1 }; draw(); return; }
     if (aid?.locked() && !angledFloor()) { drag = { kind: "pan", p, ox, oy, hit: pick(p) }; return; }   // locked: a tap still picks, nothing is dragged
+    if(angledFloor()){
+      const end=angleWall()?.spots.findIndex(([x,z])=>Math.hypot(X(x)-p[0],Y(z)-p[1])<24)??-1;
+      if(end>=0){drag={kind:"wallend",i:end,p,from:angleWall().spots[end]};return;}
+    }
     if(angledFloor()){const hit=mode==="rooms"||mode==="furniture"?pick(p):null;drag={kind:"pan",p,ox,oy,hit:mode==="furniture"&&!anglePieces().some(o=>o.id===hit?.id)?null:hit};return;}
     const o = find(sel);
     let kind = "pan",
@@ -2362,7 +2389,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       return draw();
     }
     const o = find(sel);
-    if (d.kind === "edge" && isCamera(o)) {
+    if (d.kind === "wallend") {
+      moveWall(d.i, d.from[0] + dx / s, d.from[1] + dy / s);
+    } else if (d.kind === "edge" && isCamera(o)) {
       const [x, z] = spot(o),
         to = [(p[0] - ox) / s - x, (p[1] - oy) / s - z],
         aim = (Math.atan2(to[0], -to[1]) * 180) / Math.PI;
@@ -2712,9 +2741,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           const gone = new Set(P.rooms.filter((r) => r.f === f).map((r) => r.id));
           P.rooms = P.rooms.filter((r) => !gone.has(r.id));
           for (const k of ["stairs", "items"]) P[k] = P[k].filter((q) => q.f !== f);
+          if (P.roofs) P.roofs = P.roofs.filter((q) => q.f !== f);
           P.openings = P.openings.filter((q) => host(q.room));
           P.floors.splice(f, 1);
-          for (const q of [...P.rooms, ...P.stairs, ...P.items]) if (q.f > f) q.f--;
+          for (const q of [...P.rooms, ...P.stairs, ...P.items, ...(P.roofs || [])]) if (q.f > f) q.f--;
           for (const d of [...P.lamps, ...P.things, ...P.cameras])
             if (d.also) settleLight(d, dotsOf(d).filter((q) => !gone.has(q.room)));
             else if (gone.has(d.room)) delete d.set;

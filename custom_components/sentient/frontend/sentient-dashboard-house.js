@@ -13,6 +13,7 @@ import {T} from "./vendor/three-r170.js";
 import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
 import {cornersOf, finely, footpaths, holds, walkPast, surfaceHeight, surfaceRayHit} from "./sentient-dashboard-house-ground.js";
 import {roofEaves, rooflight, roofsOf} from "./sentient-dashboard-house-roofs.js";
+import {middleOfOutline} from "./sentient-dashboard-house-polygons.js";
 import {buildFloor, CELLS, CUT, CUTS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, SPEAKERS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
@@ -1066,7 +1067,7 @@ export function createHouse(app) {
       F.fig = figures(20, uni, F.u.uDim);
       F.shell = shellOf(home, F.f, uni, F);
       // a window the slope cuts through lies in it while the house is shut
-      for (const o of F.openings) o.pane = roofs && !o.door && !o.inner && !o.low ? rooflight(roofs, Boolean(o.ns), o.k, (o.a + o.b) / 2, o.b - o.a, F.f * STOREY, 2.05) : null;
+      for (const o of F.openings) o.pane = roofs && !o.door && !o.inner && !o.low ? rooflight(roofs, Boolean(o.ns), o.k, (o.a + o.b) / 2, o.b - o.a, F.f * STOREY, 2.05, 1.1, F.f) : null;
       F.sight = sights(home, F.f, uni, F.u.uDim);
       F.screen = screens(12, uni, F.u.uDim);
       F.pictures = pictures(home, F, uni);
@@ -1084,7 +1085,7 @@ export function createHouse(app) {
       F.pts = [...box([[house[0], house[1] + Math.min(0, ...names.map((n) => n[1])), house[2], house[3] + Math.max(0, ...names.map((n) => n[0]))]], -.2, 0, .22), ...box(inside, 0, Math.max(1.1, cutNow), .1)];
       const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
         (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
-      outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.flatMap((yard) => [yard.up,yard.slope?.end??yard.up])), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(roofs ? roofs.parts.filter((part) => part.f === F.f).flatMap((part) => [[part.a, part.top - up, part.b], [part.c, part.top - up, part.d]]) : F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
+      outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.flatMap((yard) => [yard.up,yard.slope?.end??yard.up])), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(roofs ? roofs.parts.filter((part) => part.f === F.f).flatMap((part) => [part.a, part.c].flatMap(x=>[part.b, part.d].map(z=>[x, part.top - up, z]))) : F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
     }
     TOP = (roofs ? Math.max(top * STOREY + WALL_HEIGHT, roofs.highest) : top * STOREY + WALL_HEIGHT + RIDGE) + .3;
     roofLines = roofs ? roofEaves(roofs) : null;
@@ -1470,7 +1471,7 @@ export function createHouse(app) {
         const on = roomStatusLamps(room).filter(lit), top = on.length ? Math.max(...on.map((lamp) => lampNow(lamp).v)) : 0;
         info = top && top < .995 ? `<i data-no-i18n>${Math.round(top * 100)}%</i>` : "";
       } else if (lens === "watch" && age != null && age < 60) info = age < 1.5 ? "<i>Moving</i>" : `<i>${span(age)} ago</i>`;
-      const centre=room.angle_pair?cornersOf(room).reduce((p,q)=>[p[0]+q[0]/3,p[1]+q[1]/3],[0,0]):[(a+c)/2,(b+d)/2];
+      const centre=room.angle_pair?middleOfOutline(cornersOf(room)):[(a+c)/2,(b+d)/2];
       const wide = (c - a) * px, deep = (d - b) * px * .78, flat = info && deep < 52 ? " flat" : "";
       if (flat && wide < 150) info = "";   // a shallow, narrow room has room for its name only
       const node = tag("r-" + room.id, `${narrow && info ? "" : `<b data-no-i18n>${esc(room.name)}</b>`}${info}`, "room" + flat, room.f, [centre[0], 0, centre[1]],

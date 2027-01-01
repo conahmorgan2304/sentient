@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Arraste qualquer ponta da parede para mudar o ângulo.",
+ "Place unlinked furniture precisely inside the selected room.": "Posicione móveis não vinculados com precisão dentro do cômodo selecionado.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: hoje {b}/{c} comparações de resultados registrados coincidiram ({d} enviadas; somente aprendizado).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Respostas comuns de IA em 7 dias: {a} de texto nas categorias de tarefas de teste, {b} mídia, {c} outras; {d} respostas nas categorias de tarefas de teste sem um perfil de teste ativo.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Quando isso acontecer, faça isso '- por ex. quando a porta dos fundos se abrir depois de escurecer, coloque a luz da cozinha no escuro. Feito aqui ou por voz ('quando a porta dos fundos abrir depois de escurecer, acenda a luz da cozinha'), leia primeiro e só faça depois de um sim.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Remover divisória inclinada",
  "Split an empty, unmapped room into two triangular rooms.": "Divida um cômodo vazio e sem associação em dois cômodos triangulares.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Os cômodos com paredes inclinadas continuam sem associação. Remova a divisória antes de editar paredes ou instalações fixas.",
- "Place unlinked furniture precisely inside the selected triangle.": "Posicione móveis não vinculados com precisão dentro do triângulo selecionado.",
  "Furnish this room": "Mobiliar este cômodo",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Corrigida a exibição intermitente de contornos internos em ciano através das paredes da casa 3D fechada, especialmente em telas menores, sem alterar a cobertura das câmeras, os contornos externos ou os materiais.",
  "Look": "Aparência",

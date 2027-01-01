@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Açısını değiştirmek için duvarın uçlarından birini sürükleyin.",
+ "Place unlinked furniture precisely inside the selected room.": "Bağlantısız mobilyaları seçilen odanın içine hassas biçimde yerleştirin.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: bugün kayıtlı sonuç karşılaştırmalarının {b}/{c} tanesi eşleşti ({d} gönderildi; yalnızca öğrenme).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "7 günde normal yapay zekâ yanıtları: deneme görevi kategorilerinde {a} metin, {b} medya, {c} diğer; etkin deneme profili olmadan deneme görevi kategorilerinde {d} yanıt.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Bu olduğunda şunu yapın' — e.g. Karanlık çöktükten sonra arka kapı açıldığında mutfağın ışığını loş konuma getirin. Burada veya sesli olarak yapılır ('hava karardıktan sonra arka kapı açıldığında, mutfağın ışığını aç'), ilk önce tekrar okunur ve ancak evet cevabından sonra yapılır.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Eğik bölmeyi kaldır",
  "Split an empty, unmapped room into two triangular rooms.": "Boş ve eşleştirilmemiş bir odayı iki üçgen odaya bölün.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Eğik duvarlı odalar eşleştirilmemiş kalır. Duvarları veya sabit donanımları düzenlemeden önce bölmeyi kaldırın.",
- "Place unlinked furniture precisely inside the selected triangle.": "Bağlantısız mobilyaları seçilen üçgenin içine hassas biçimde yerleştirin.",
  "Furnish this room": "Bu odayı döşe",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Özellikle küçük ekranlarda kapalı 3B evin duvarlarından zaman zaman görünen camgöbeği iç hatlar düzeltildi. Kamera kapsama alanı, dış hatlar ve malzemeler değiştirilmedi.",
  "Look": "Görünüm",

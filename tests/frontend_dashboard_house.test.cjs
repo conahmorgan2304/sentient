@@ -6349,3 +6349,54 @@ test("a layout's own roofs take the place of the one pitched roof, and the edito
   await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
   assert.deepEqual(await page.evaluate(() => document.querySelector(".house-editor").editor.peek().plan.roofs), roofs, "the editor has no controls for them, and saves them as they were");
 }));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`dragging an end of an angled wall changes its angle on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
+    const plan={floors:[{id:"f",name:"Ground"}],rooms:[{id:"a",name:"Blank hall",f:0,r:[0,0,4,4],kind:"none",own:1},{id:"b",name:"Blank den",f:0,r:[4,0,8,4],kind:"none",own:1}],
+      openings:[],stairs:[],items:[],places:{}};
+    await openLayout(plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek()),click=loc=>touch?loc.tap():loc.click();
+    const choose=async room=>{await ed.locator("[data-e=find-layout]").click();   // a click: Chromium drops the first scripted tap after a scripted drag
+      await ed.locator("[data-find-query]").fill(room);await ed.locator("[data-find-row]").first().click();};
+    await choose("Blank hall");await click(ed.locator("[data-e=angle-0]"));
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.rooms.length===3);
+    const split=(await peek()).plan;
+    const ends=()=>ed.locator("[data-wall-end]").evaluateAll(all=>all.map(e=>{const b=e.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2];}));
+    const [start,end]=(await ends()).sort((a,b)=>a[1]-b[1]),metre=Math.abs(start[0]-end[0])/4;   // top right and bottom left of a 4 m room
+    assert(metre>10,"two handles, at the ends of the wall");
+    const drag=async(from,to)=>{
+      if(!touch){await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(...to,{steps:6});return page.mouse.up();}
+      const cdp=await page.context().newCDPSession(page),at=(type,p)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:p?[{x:p[0],y:p[1]}]:[]});
+      await at("touchStart",from);for(let i=1;i<=6;i++)await at("touchMove",[0,1].map(k=>from[k]+(to[k]-from[k])*i/6));await at("touchEnd");await cdp.detach();
+    };
+    await drag(start,[start[0]-metre,start[1]]);
+    const moved=(await peek()).plan,shapes=plan=>plan.rooms.filter(r=>r.angle_pair).map(r=>r.shape);
+    const [a,b]=shapes(moved),top=a.find(p=>p[1]===0&&p[0]>0&&p[0]<1);
+    assert(top&&Math.abs(top[0]-.75)<.03,JSON.stringify(shapes(moved)));
+    assert.equal(a.length,3);assert.equal(b.length,4);assert.deepEqual(moved.rooms.find(r=>r.id==="b"),split.rooms.find(r=>r.id==="b"));
+    // along its own side there'd be no room left on one side of it: the wall stays
+    const [moving,still]=(await ends()).sort((a,b)=>a[1]-b[1]);
+    await drag(moving,[still[0],still[1]]);
+    assert.equal(shapes((await peek()).plan).length,2);
+    assert.deepEqual(await page.evaluate(async plan=>{const {diagonalPairs}=await import("/sentient_frontend/sentient-dashboard-house-polygons.js");return diagonalPairs(plan,0).ok;},(await peek()).plan),true);
+    // the other room on this floor can have an angled wall of its own
+    await choose("Blank den");await ed.locator("[data-e=angle-1]").click();
+    await page.waitForFunction(()=>document.querySelector(".house-editor").editor.peek().plan.rooms.length===4);
+    await ed.locator("[data-e=save]").click();await page.waitForFunction(()=>window.saved);
+    const kept=await page.evaluate(()=>window.saved.plan);
+    await openLayout(kept);assert.deepEqual((await peek()).plan,kept);
+  },touch));
+
+test("removing a floor removes its roofs and reindexes the roofs above it", async()=>withPage({width:1280,height:900},async({page,openLayout})=>{
+  await openLayout({floors:[{id:"f0",name:"Ground"},{id:"f1",name:"Middle"},{id:"f2",name:"Top"}],
+    rooms:[0,1,2].map(f=>({id:"r"+f,name:"Room "+f,f,r:[0,0,4,4],kind:"none"})),
+    roofs:[0,1,2].map(f=>({id:"roof"+f,kind:"flat",f,r:[0,0,4,4]})),
+    openings:[],stairs:[],items:[],places:{}});
+  const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek().plan);
+  await ed.locator('[data-f="1"]').click();
+  await ed.locator('[data-e="down"]').click();
+  assert.deepEqual((await peek()).roofs.map(r=>[r.id,r.f]),[["roof0",0],["roof2",1]]);
+  await ed.locator('[data-e="save"]').click();
+  await page.waitForFunction(()=>window.saved);
+  assert.deepEqual(await page.evaluate(()=>window.saved.plan.roofs.map(r=>[r.id,r.f])),[["roof0",0],["roof2",1]]);
+}));

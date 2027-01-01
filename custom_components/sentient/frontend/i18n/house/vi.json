@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "Nhà 3D: có thể lưu mái dốc và mái bằng tuỳ chỉnh trong sơ đồ nhà.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Nhà 3D: tường xiên có thể đặt ở mọi góc. Chia phòng theo đường chéo rồi kéo một đầu tường.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Các bài kiểm tra chạy nền cục bộ có thể dùng dự báo ngắn gọn và hoạt động đã ghi nhận mà không thay đổi những gì Sentient nói hoặc học.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "AI cục bộ chạy nền có thể kiểm tra các yêu cầu nhỏ hơn dựa trên bằng chứng ngay cả khi chỉ dẫn AI ban đầu dài.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Các bài kiểm tra AI chạy nền có thể đợi đến khi trợ lý giọng nói rảnh và nay kiểm tra dự báo hằng ngày cùng việc xem lại bộ nhớ.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Hàng rào quanh khu vườn này",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Nhà 3D: có thể tắt hàng rào tự động của vườn trong Sửa sơ đồ nhà.",
  "Ask what was on a shared calendar yesterday or earlier.": "Hỏi xem lịch được chia sẻ có gì vào hôm qua hoặc trước đó.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Hoạt động của Home Assistant có thể cho biết Sentient đã đổi gì và vì sao. Bật trong Cài đặt."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Hoạt động của Home Assistant có thể cho biết Sentient đã đổi gì và vì sao. Bật trong Cài đặt.",
+ "Reading a recipe from a photo or file works again.": "Đọc công thức nấu ăn từ ảnh hoặc tệp đã hoạt động trở lại.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Mục sửa lỗi “Sentient không kết nối được với AI” nay cho biết điều gì đã thất bại. Ảnh camera không lấy được không còn bị tính."
 }

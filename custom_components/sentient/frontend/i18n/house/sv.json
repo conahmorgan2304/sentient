@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-hus: egna sadeltak och platta tak kan sparas i husets planritning.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-hus: en sned vägg kan gå i vilken vinkel som helst. Dela ett rum diagonalt och dra sedan i en av väggens ändar.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Lokala bakgrundstester kan använda kompakta prognoser och registrerad aktivitet utan att ändra vad Sentient säger eller lär sig.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Lokal AI i bakgrunden kan testa mindre evidensbaserade frågor även när den ursprungliga AI-instruktionen är lång.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "AI-tester i bakgrunden kan vänta tills röstassistenten är ledig och kontrollerar nu dagliga prognoser och genomgång av minnet.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Staket runt den här trädgården",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-huset: en trädgårds automatiska staket kan stängas av under Redigera planlösningen.",
  "Ask what was on a shared calendar yesterday or earlier.": "Fråga vad som stod i en delad kalender i går eller tidigare.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistants Aktivitet kan ange vad Sentient har växlat och varför. Slå på det under Inställningar."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistants Aktivitet kan ange vad Sentient har växlat och varför. Slå på det under Inställningar.",
+ "Reading a recipe from a photo or file works again.": "Det går igen att läsa ett recept från ett foto eller en fil.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Reparationen ”Sentient når inte sin AI” säger nu vad som misslyckades. En kamerabild som inte gick att hämta räknas inte längre."
 }

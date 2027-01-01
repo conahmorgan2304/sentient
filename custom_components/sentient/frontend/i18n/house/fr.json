@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "Maison 3D : des toits à deux pans et des toits plats personnalisés peuvent être enregistrés dans le plan de la maison.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Maison 3D : un mur en biais peut suivre n’importe quel angle. Divisez une pièce en diagonale, puis faites glisser une extrémité du mur.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Les tests locaux en arrière-plan peuvent utiliser des prévisions compactes et l’activité enregistrée sans modifier ce que Sentient dit ou apprend.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "L’IA locale en arrière-plan peut tester des requêtes plus petites fondées sur les éléments disponibles, même lorsque la consigne initiale est longue.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Les tests IA en arrière-plan peuvent attendre que l’assistant vocal soit disponible et vérifient désormais les prévisions quotidiennes et la révision de la mémoire.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Clôture autour de ce jardin",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Maison 3D : la clôture automatique d’un jardin peut être retirée dans la modification du plan.",
  "Ask what was on a shared calendar yesterday or earlier.": "Demandez ce qu’il y avait hier ou avant dans un agenda partagé.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "L’activité de Home Assistant peut indiquer ce que Sentient a changé, et pourquoi. À activer dans les réglages."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "L’activité de Home Assistant peut indiquer ce que Sentient a changé, et pourquoi. À activer dans les réglages.",
+ "Reading a recipe from a photo or file works again.": "La lecture d’une recette depuis une photo ou un fichier fonctionne de nouveau.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "La réparation « Sentient ne parvient pas à joindre son IA » indique désormais ce qui a échoué. Une image de caméra impossible à récupérer ne compte plus."
 }

@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "Casa 3D: nel progetto della casa si possono salvare tetti a falde e piani personalizzati.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Casa 3D: una parete obliqua può avere qualsiasi angolo. Dividi una stanza in diagonale, poi trascina un’estremità della parete.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "I test locali in background possono usare previsioni compatte e attività registrate senza cambiare ciò che Sentient dice o impara.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "L’IA locale in background può verificare richieste più piccole basate sulle evidenze anche quando l’istruzione originale è lunga.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "I test IA in background possono attendere che l’assistente vocale sia libero e ora verificano le previsioni giornaliere e il riesame della memoria.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Recinzione intorno a questo giardino",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Casa 3D: la recinzione automatica di un giardino si può togliere in Modifica la pianta di casa.",
  "Ask what was on a shared calendar yesterday or earlier.": "Chiedi cosa c’era ieri o prima in un calendario condiviso.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "L’Attività di Home Assistant può dire cosa ha cambiato Sentient e perché. Attivalo nelle Impostazioni."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "L’Attività di Home Assistant può dire cosa ha cambiato Sentient e perché. Attivalo nelle Impostazioni.",
+ "Reading a recipe from a photo or file works again.": "La lettura di una ricetta da una foto o da un file funziona di nuovo.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "L’avviso «Sentient non riesce a raggiungere la sua IA» ora dice cosa non è riuscito. Un’immagine di telecamera che non si è potuta ottenere non conta più."
 }

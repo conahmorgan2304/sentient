@@ -104,3 +104,32 @@ test("a window the slope cuts through lies in the slope; one in a dormer or unde
   assert.equal(rooflight(R,true,3,17,.6,STOREY,2.05),null,"where the roof is high enough");
   assert.equal(rooflight(R,false,.3,1,.6,STOREY,2.05),null,"in a gable end");
 });
+
+test("a narrow roof keeps its wall inset inside the rectangle",async()=>{
+  const {roofsOf,roofFaces}=await load(),R=roofsOf({roofs:[{id:"tiny",kind:"gable",f:0,r:[0,0,.3,.3],eave:.2,rise:.7}]},STOREY,WALL,RIDGE);
+  const part=R.parts[0];
+  assert(part.inset>0&&part.inset<.15);
+  const faces=roofFaces(R,part,0,WALL,STOREY).faces;
+  assert(faces.every(face=>face.p.every(([x,y,z])=>Number.isFinite(y)&&x>=0&&x<=.3&&z>=0&&z<=.3)));
+  const triangles=faces.filter(f=>f.p.length===3);
+  assert.equal(triangles.length,2);
+  assert(triangles.every(f=>f.p[0][2]<f.p[1][2]));
+});
+
+test("roofs on lower storeys do not cut upper ceilings or turn their windows into rooflights",async()=>{
+  const {roofsOf,rooflight,roofCeilingTiles}=await load(),R=roofsOf({roofs:[{id:"lower",kind:"gable",f:0,r:[0,0,4,4],eave:.1,rise:1}]},STOREY,WALL,RIDGE);
+  assert.equal(R.top(2,1,null,1),-Infinity);
+  assert.equal(rooflight(R,true,1,2,.6,STOREY,2.05,1.1,1),null);
+  assert.deepEqual(roofCeilingTiles(R,[0,0,4,4],1,STOREY,WALL),[[0,0,4,4]]);
+  const giant=roofsOf({roofs:[{id:"large",kind:"gable",f:0,r:[0,0,200,200],eave:1,rise:4}]},STOREY,WALL,RIDGE);
+  assert(roofCeilingTiles(giant,[0,0,200,200],0,0,WALL).length<=4096);
+});
+
+test("a gable infill does not put an opaque face in front of existing doors or windows",async()=>{
+  const {roofsOf,roofFaces}=await load(),R=roofsOf({roofs:[{id:"main",kind:"gable",f:1,r:[-.4,-.4,10.4,8.4],eave:.1,rise:4.2}]},STOREY,WALL,RIDGE);
+  const part=R.parts[0],west=-.4+part.inset;
+  const faces=roofFaces(R,part,STOREY,WALL,STOREY,(alongX,where)=>!alongX&&Math.abs(where-west)<.01).faces;
+  const end=faces.filter(face => face.k===0&&face.n[0]===-1);
+  assert(end.length,"gable wall still closes above the original room");
+  assert(end.every(face=>face.p.every(p=>p[1]>=WALL-1e-6)),"infill never seals lower openings");
+});

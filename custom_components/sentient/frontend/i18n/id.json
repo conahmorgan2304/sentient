@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Seret salah satu ujung dinding untuk mengubah sudutnya.",
+ "Place unlinked furniture precisely inside the selected room.": "Tempatkan furnitur yang tidak terhubung secara tepat di dalam ruangan yang dipilih.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: {b}/{c} perbandingan hasil tercatat cocok hari ini ({d} dikirim; hanya pembelajaran).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Respons AI biasa dalam 7 hari: {a} respons teks dalam kategori tugas uji coba, {b} media, {c} lainnya; {d} respons dalam kategori tugas uji coba tanpa profil uji coba aktif.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Jika ini terjadi, lakukan itu' — mis. bila pintu belakang terbuka setelah gelap, matikan lampu dapur. Dibuat di sini atau dengan suara ('saat pintu belakang terbuka setelah gelap, nyalakan lampu dapur'), ​​baca kembali terlebih dahulu dan baru dibuat setelah jawaban ya.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Hapus sekat miring",
  "Split an empty, unmapped room into two triangular rooms.": "Bagi ruangan kosong tanpa pemetaan menjadi dua ruangan berbentuk segitiga.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Ruangan berdinding miring tetap tanpa pemetaan. Hapus sekat sebelum mengedit dinding atau perlengkapan tetap.",
- "Place unlinked furniture precisely inside the selected triangle.": "Tempatkan furnitur yang tidak terhubung secara tepat di dalam segitiga yang dipilih.",
  "Furnish this room": "Lengkapi ruangan ini",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Memperbaiki garis luar interior berwarna sian yang sesekali terlihat menembus dinding rumah 3D tertutup, terutama pada layar kecil, tanpa mengubah cakupan kamera, garis luar eksterior, atau material.",
  "Look": "Tampilan",

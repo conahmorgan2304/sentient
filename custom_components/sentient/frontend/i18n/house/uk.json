@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-будинок: у плані будинку можна зберігати власні двосхилі та пласкі дахи.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-будинок: похила стіна може йти під будь-яким кутом. Розділіть кімнату по діагоналі, а потім перетягніть кінець стіни.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Локальні фонові тести можуть використовувати стислі прогнози та записану активність, не змінюючи того, що Sentient говорить або вивчає.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Локальний фоновий ШІ може тестувати менші запити на основі доказів, навіть якщо початкова інструкція довга.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Фонові тести ШІ можуть зачекати, доки голосовий помічник звільниться, і тепер перевіряють щоденні прогнози та перегляд пам’яті.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Паркан навколо цього саду",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-будинок: автоматичний паркан саду можна вимкнути в редакторі плану будинку.",
  "Ask what was on a shared calendar yesterday or earlier.": "Запитайте, що було вчора чи раніше в спільному календарі.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Активність Home Assistant може показувати, що перемкнув Sentient і чому. Увімкніть у налаштуваннях."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Активність Home Assistant може показувати, що перемкнув Sentient і чому. Увімкніть у налаштуваннях.",
+ "Reading a recipe from a photo or file works again.": "Читання рецепта з фото або файлу знову працює.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Сповіщення «Sentient не може зв’язатися зі своїм ШІ» тепер каже, що саме не вдалося. Знімок камери, який не вдалося отримати, більше не рахується."
 }

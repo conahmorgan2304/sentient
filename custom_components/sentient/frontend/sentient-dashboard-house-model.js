@@ -2,7 +2,7 @@
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
 import { interiorFloorGeometry, polygonWallPanels, polygonWallOcclusion, polygonArea, diagonalPairs, polygonCardinalOuter, polygonRoomAt } from "./sentient-dashboard-house-polygons.js";
-import { onGable, plateShape, rooflight, roofFaces, roofRuns, roofsOf } from "./sentient-dashboard-house-roofs.js";
+import { onGable, plateShape, rooflight, roofCeilingTiles, roofFaces, roofRuns, roofsOf } from "./sentient-dashboard-house-roofs.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish, surfaceHeight, surfaceNormal } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
@@ -1185,7 +1185,7 @@ export function shellOf(home, f, uni, F) {
     // the layout's own roofs, if it has any: walls and ceilings stop under them, and they take the place of the one pitched roof
     R = home.roofs?.length ? roofsOf(home, STOREY, H, RIDGE) : null,
     up = f * STOREY,
-    under = (x, z) => (R ? R.top(x, z) - up : -Infinity),
+    under = (x, z) => (R ? R.top(x, z, null, f) - up : -Infinity),
     lid = (...spots) => {
       const highs = spots.map(([x, z]) => under(x, z)).filter(Number.isFinite);
       return highs.length ? Math.min(...highs) - 0.03 : Infinity;
@@ -1246,7 +1246,7 @@ export function shellOf(home, f, uni, F) {
       mine = holes.filter((h) => h.ns === x && Math.abs(h.k - s.c) < 0.03 && h.m > s.a && h.m < s.b).sort((a, b) => a.m - b.m);
     // a window in a wall that the slope cuts through is a roof window: it lies in the slope, and the wall behind it is whole
     if (R) for (const h of mine.filter((one) => !one.o.door)) {
-      const pane = rooflight(R, x, s.c, h.m, h.o.w, up, 2.05);
+      const pane = rooflight(R, x, s.c, h.m, h.o.w, up, 2.05, 1.1, f);
       if (!pane) continue;
       mine.splice(mine.indexOf(h), 1);
       quad(pane.p, pane.n, 1, slot); // its frame is drawn with the other windows', as it may be open
@@ -1318,12 +1318,7 @@ export function shellOf(home, f, uni, F) {
       flat(a - t, b - t, c + t, d + t);
       continue;
     }
-    // under a sloping roof a ceiling only reaches as far as the roof is higher than it
-    const cut = (from, to, n = Math.max(1, Math.ceil((to - from) / 0.4))) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
-    const xs = cut(a - t, c + t), zs = cut(b - t, d + t);
-    for (let i = 0; i < xs.length - 1; i++)
-      for (let j = 0; j < zs.length - 1; j++)
-        if (lid([xs[i], zs[j]], [xs[i + 1], zs[j]], [xs[i + 1], zs[j + 1]], [xs[i], zs[j + 1]]) >= H - 0.04) flat(xs[i], zs[j], xs[i + 1], zs[j + 1]);
+    for (const tile of roofCeilingTiles(R, [a - t, b - t, c + t, d + t], f, up, H)) flat(...tile);
   }
   if (R) {
     const sides = { N: null, S: null }, wallOn = (alongX, where, u) => outer.some((s) => (s.o === "x") === alongX && Math.abs(s.c - where) < 0.3 && u > s.a - t - 0.01 && u < s.b + t + 0.01);

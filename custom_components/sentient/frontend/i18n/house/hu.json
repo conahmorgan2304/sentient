@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D ház: egyedi nyeregtetők és lapostetők menthetők a ház alaprajzába.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D ház: a ferde fal bármilyen szögben futhat. Ossz fel egy helyiséget átlósan, majd húzd a fal valamelyik végét.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "A helyi háttértesztek tömör előrejelzéseket és rögzített aktivitást használhatnak anélkül, hogy megváltoztatnák, mit mond vagy tanul a Sentient.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "A helyi háttér-AI kisebb, bizonyítékokon alapuló kéréseket tesztelhet akkor is, ha az eredeti AI-utasítás hosszú.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "A háttérben futó AI-tesztek megvárhatják, amíg a hangasszisztens szabaddá válik, és most a napi előrejelzéseket és a memória áttekintését is ellenőrzik.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "Kerítés a kert körül",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D ház: a kert automatikus kerítése kikapcsolható az alaprajz szerkesztésében.",
  "Ask what was on a shared calendar yesterday or earlier.": "Kérdezze meg, mi szerepelt tegnap vagy korábban egy megosztott naptárban.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "A Home Assistant Tevékenység naplója megnevezheti, mit kapcsolt a Sentient és miért. A Beállításokban kapcsolható be."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "A Home Assistant Tevékenység naplója megnevezheti, mit kapcsolt a Sentient és miért. A Beállításokban kapcsolható be.",
+ "Reading a recipe from a photo or file works again.": "Újra működik a recept beolvasása fényképről vagy fájlból.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "A „Sentient nem éri el a saját MI-jét” javítás most megmondja, mi nem sikerült. A le nem kérhető kameraképet már nem számolja."
 }

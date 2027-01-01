@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Trageți de oricare capăt al peretelui pentru a-i schimba unghiul.",
+ "Place unlinked furniture precisely inside the selected room.": "Așezați mobilierul neconectat cu precizie în interiorul camerei selectate.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: astăzi {b}/{c} comparații cu rezultate înregistrate au coincis ({d} trimise; doar învățare).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Răspunsuri AI obișnuite în 7 zile: {a} text din categoriile de sarcini de încercare, {b} media, {c} altele; {d} răspunsuri din categoriile de sarcini de încercare fără un profil de încercare activ.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Când se întâmplă acest lucru, fă ​​asta” — e.g. când ușa din spate se deschide după lăsarea întunericului, aprindeți lumina din bucătărie. Realizat aici sau prin voce („când ușa din spate se deschide după lăsarea întunericului, aprindeți lumina din bucătărie”), citește mai întâi și făcut numai după un da.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Îndepărtați peretele despărțitor oblic",
  "Split an empty, unmapped room into two triangular rooms.": "Împărțiți o cameră goală și neasociată în două camere triunghiulare.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Camerele cu pereți oblici rămân fără asociere. Îndepărtați peretele despărțitor înainte de a edita pereții sau elementele fixe.",
- "Place unlinked furniture precisely inside the selected triangle.": "Așezați mobilierul neconectat cu precizie în interiorul triunghiului selectat.",
  "Furnish this room": "Mobilați această cameră",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "S-a remediat apariția intermitentă a contururilor interioare cyan prin pereții casei 3D închise, în special pe ecrane mai mici, fără modificarea acoperirii camerelor, a contururilor exterioare sau a materialelor.",
  "Look": "Aspect",

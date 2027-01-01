@@ -1,4 +1,6 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D 집: 맞춤형 경사 지붕과 평지붕을 집의 배치에 저장할 수 있습니다.",
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D 집: 비스듬한 벽을 원하는 각도로 만들 수 있습니다. 방을 대각선으로 나눈 다음 벽의 한쪽 끝을 끌어 보세요.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "로컬 백그라운드 테스트는 Sentient가 말하거나 학습하는 내용을 바꾸지 않고 간결한 예측과 기록된 활동을 사용할 수 있습니다.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "로컬 백그라운드 AI는 원래 AI 프롬프트가 길어도 근거에 기반한 더 작은 요청을 테스트할 수 있습니다.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "백그라운드 AI 테스트는 음성 도우미가 유휴 상태가 될 때까지 기다릴 수 있으며, 이제 일일 예측과 메모리 검토도 확인합니다.",
@@ -2859,5 +2861,7 @@
  "Fence round this garden": "이 정원을 두른 울타리",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D 하우스: 집 배치 편집에서 정원의 자동 울타리를 끌 수 있습니다.",
  "Ask what was on a shared calendar yesterday or earlier.": "공유 캘린더에 어제나 그 전에 무엇이 있었는지 물어보세요.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 활동에 Sentient가 무엇을 왜 바꿨는지 표시할 수 있습니다. 설정에서 켜세요."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 활동에 Sentient가 무엇을 왜 바꿨는지 표시할 수 있습니다. 설정에서 켜세요.",
+ "Reading a recipe from a photo or file works again.": "사진이나 파일에서 레시피를 읽는 기능이 다시 작동합니다.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient가 AI에 연결할 수 없음” 복구 항목이 이제 무엇이 실패했는지 알려 줍니다. 가져오지 못한 카메라 사진은 더 이상 세지 않습니다."
 }

@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "اسحب أيًّا من طرفي الجدار لتغيير زاويته.",
+ "Place unlinked furniture precisely inside the selected room.": "ضع الأثاث غير المرتبط بدقة داخل الغرفة المحددة.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: تطابقت اليوم {b}/{c} من مقارنات النتائج المسجلة ({d} أُرسلت؛ للتعلم فقط).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "استجابات الذكاء الاصطناعي العادية خلال 7 أيام: {a} نص ضمن فئات مهام التجربة، {b} وسائط، {c} أخرى؛ {d} استجابات ضمن فئات مهام التجربة دون ملف تجربة نشط.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'عندما يحدث هذا، افعل ذلك' — على سبيل المثال. عندما يفتح الباب الخلفي بعد حلول الظلام، أطفئ ضوء المطبخ. يتم إجراء ذلك هنا أو عن طريق الصوت (\"عندما يفتح الباب الخلفي بعد حلول الظلام، قم بتشغيل ضوء المطبخ\")، قم بقراءة الرد أولاً ولا يتم ذلك إلا بعد الموافقة على ذلك.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "إزالة الحاجز المائل",
  "Split an empty, unmapped room into two triangular rooms.": "قسّم غرفة فارغة وغير مرتبطة إلى غرفتين مثلثتي الشكل.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "تظل الغرف ذات الجدران المائلة غير مرتبطة. أزل الحاجز قبل تعديل الجدران أو التجهيزات.",
- "Place unlinked furniture precisely inside the selected triangle.": "ضع الأثاث غير المرتبط بدقة داخل المثلث المحدد.",
  "Furnish this room": "تأثيث هذه الغرفة",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "تم إصلاح ظهور الخطوط الداخلية السماوية بشكل متقطع عبر جدران المنزل ثلاثي الأبعاد المغلق، خصوصًا على الشاشات الأصغر، دون تغيير تغطية الكاميرات أو الخطوط الخارجية أو المواد.",
  "Look": "المظهر",
