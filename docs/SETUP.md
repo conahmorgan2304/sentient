@@ -108,6 +108,8 @@ Fourteen more, also on by default, each stop their own work when switched off:
 - **Talk to a room**: types a message for a speaker in the room to say. Not while guests are here.
 - **Guest view**: while Guest mode is on, only lamps and heating, or whatever you tick with **Guests can use it while Guest mode is on**, can be used.
 
+**Custom roofs (advanced layout data):** a saved layout may contain a `roofs` list of up to 24 rectangular parts. Each has a unique `id`, `kind` (`gable` or `flat`), floor index `f`, and outline `r` as [x0, z0, x1, z1] in metres. Optional `eave` is height above its floor; a gable also accepts `rise` and `ridge` (`x` or `z`). Layouts without roofs keep the standard roof. Edit house layout preserves the custom roof data but does not yet expose roof controls. Solar panels on custom roofs are not currently drawn; keep a copy of the layout before reverting to an older version.
+
 **Floor and walls**, in the layout editor under **Rooms**, gives a room a pattern, a colour or a photo. A photo is uploaded to Home Assistant's own image store and stays there until you delete it.
 
 For a wall display that should open straight onto the dashboard, use a kiosk app such as Kiosk Satellite, or the kiosk-mode add-on from HACS, on the display device. Sentient does not serve a separate page outside Home Assistant, because that page would need its own sign-in.

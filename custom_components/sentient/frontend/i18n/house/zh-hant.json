@@ -1,4 +1,5 @@
 {
+ "3D house: custom pitched and flat roofs can be saved in a layout.": "3D 房屋：可在房屋配置中儲存自訂的雙坡屋頂和平屋頂。",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D 房屋：斜牆現在可以是任何角度。先沿對角線分割房間，再拖曳牆的任一端。",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "本機背景測試可使用精簡預測和已記錄活動，而不改變 Sentient 的發言或學習內容。",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "即使原始 AI 提示很長，本機背景 AI 也能測試以證據為基礎的較小請求。",

@@ -881,7 +881,7 @@ export function squeeze(home) {
   }
   for (const room of outside) room.r = room.r.map((v, i) => at(v, i % 2));
   const middle = [0, 1].map((i) => (low[i] + high[i]) / 2);
-  for (const row of [...home.rooms, ...home.stairs, ...home.items]) row.r = row.r.map((v, i) => v - middle[i % 2]);
+  for (const row of [...home.rooms, ...home.stairs, ...home.items, ...(home.roofs || [])]) row.r = row.r.map((v, i) => v - middle[i % 2]);
   /* what stands in a garden stands on its ground: `lift` is how high that is there */
   forgetGround(home);
   for (const item of home.items) {

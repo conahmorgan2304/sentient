@@ -138,6 +138,7 @@ const planOf = (P) => ({
   ...(P.hidden.length && { hidden: P.hidden }),
   ...(Number.isFinite(P.north) && { north: P.north }),
   ...(P.outside && Object.keys(P.outside).length && { outside: P.outside }),
+  ...(P.roofs?.length && { roofs: P.roofs }), // the layout's own roofs have no controls here yet: they are kept as they were saved
   ...(P.steady?.length && { steady: P.steady }),
   ...(P.guests && { guests: P.guests }),
   ...(P.room_status_excluded?.length && { room_status_excluded: P.room_status_excluded }),
@@ -156,8 +157,8 @@ const planOf = (P) => ({
 export function editor({ el, root, hass, stock, saved, wants = () => true, save, done, history }) {
   let aid = null;
   const load = (plan) => {
-      const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, places, steady, guests, outside, room_status_excluded } = houseOf(hass, stock, plan);
-      return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, steady, guests, outside, room_status_excluded, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
+      const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, places, steady, guests, outside, roofs, room_status_excluded } = houseOf(hass, stock, plan);
+      return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, north, steady, guests, outside, roofs, room_status_excluded, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
     },
     first = JSON.stringify(planOf(load(null)));
   const sensed = (id) => !!P.openings.find((o) => o.id === id)?.sensor,
@@ -2740,9 +2741,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           const gone = new Set(P.rooms.filter((r) => r.f === f).map((r) => r.id));
           P.rooms = P.rooms.filter((r) => !gone.has(r.id));
           for (const k of ["stairs", "items"]) P[k] = P[k].filter((q) => q.f !== f);
+          if (P.roofs) P.roofs = P.roofs.filter((q) => q.f !== f);
           P.openings = P.openings.filter((q) => host(q.room));
           P.floors.splice(f, 1);
-          for (const q of [...P.rooms, ...P.stairs, ...P.items]) if (q.f > f) q.f--;
+          for (const q of [...P.rooms, ...P.stairs, ...P.items, ...(P.roofs || [])]) if (q.f > f) q.f--;
           for (const d of [...P.lamps, ...P.things, ...P.cameras])
             if (d.also) settleLight(d, dotsOf(d).filter((q) => !gone.has(q.room)));
             else if (gone.has(d.room)) delete d.set;

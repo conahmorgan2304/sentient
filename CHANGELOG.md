@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.55.0
+
+- **3D house, custom roofs:** layouts can save pitched or flat rectangular roof parts at different heights and directions, including wings and dormers. Existing layouts keep the original roof; the editor preserves saved custom roofs but does not yet edit them. Thanks to fdebrus (#660).
+
 ## 2.54.1
 
 - **Recipes from a photo or file:** Home Assistant refused Sentient's request before it reached the AI, so these could not be read at all. They can now.

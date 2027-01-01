@@ -12,6 +12,7 @@
 import {T} from "./vendor/three-r170.js";
 import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
 import {cornersOf, finely, footpaths, holds, walkPast, surfaceHeight, surfaceRayHit} from "./sentient-dashboard-house-ground.js";
+import {roofEaves, rooflight, roofsOf} from "./sentient-dashboard-house-roofs.js";
 import {middleOfOutline} from "./sentient-dashboard-house-polygons.js";
 import {buildFloor, CELLS, CUT, CUTS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, SPEAKERS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
@@ -1044,7 +1045,7 @@ export function createHouse(app) {
     }
   }
   let hung = 0;
-  let outline = [], roofTop = 0, TOP = 0, cut = null, baked = false;
+  let outline = [], roofTop = 0, roofLines = null, TOP = 0, cut = null, baked = false;
   const free = (floor) => { floor.pictures?.forEach((one) => one.dispose()); scene.remove(floor.group); floor.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); };
 
   function build() {
@@ -1059,10 +1060,14 @@ export function createHouse(app) {
       return [at(0, Math.min) - edge, at(2, Math.max) + edge].flatMap((x) => [at(1, Math.min) - edge, at(3, Math.max) + edge].flatMap((z) => [[x, y0, z], [x, y1, z]]));
     };
     outline = [];
+    // the layout's own roofs, which may stand higher or lower than the one pitched roof drawn without them
+    const roofs = home.roofs?.length ? roofsOf(home, STOREY, WALL_HEIGHT, RIDGE) : null;
     for (const F of FL) {
       F.glow = glows(24, uni);
       F.fig = figures(20, uni, F.u.uDim);
       F.shell = shellOf(home, F.f, uni, F);
+      // a window the slope cuts through lies in it while the house is shut
+      for (const o of F.openings) o.pane = roofs && !o.door && !o.inner && !o.low ? rooflight(roofs, Boolean(o.ns), o.k, (o.a + o.b) / 2, o.b - o.a, F.f * STOREY, 2.05, 1.1, F.f) : null;
       F.sight = sights(home, F.f, uni, F.u.uDim);
       F.screen = screens(12, uni, F.u.uDim);
       F.pictures = pictures(home, F, uni);
@@ -1080,9 +1085,10 @@ export function createHouse(app) {
       F.pts = [...box([[house[0], house[1] + Math.min(0, ...names.map((n) => n[1])), house[2], house[3] + Math.max(0, ...names.map((n) => n[0]))]], -.2, 0, .22), ...box(inside, 0, Math.max(1.1, cutNow), .1)];
       const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
         (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
-      outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.flatMap((yard) => [yard.up,yard.slope?.end??yard.up])), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
+      outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.flatMap((yard) => [yard.up,yard.slope?.end??yard.up])), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(roofs ? roofs.parts.filter((part) => part.f === F.f).flatMap((part) => [part.a, part.c].flatMap(x=>[part.b, part.d].map(z=>[x, part.top - up, z]))) : F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
     }
-    TOP = top * STOREY + WALL_HEIGHT + RIDGE + .3;
+    TOP = (roofs ? Math.max(top * STOREY + WALL_HEIGHT, roofs.highest) : top * STOREY + WALL_HEIGHT + RIDGE) + .3;
+    roofLines = roofs ? roofEaves(roofs) : null;
     const lowest = FL[0].rooms.map((room) => room.r);
     plot = [0, 1, 2, 3].map((k) => (k < 2 ? Math.min : Math.max)(...lowest.map((r) => r[k]), FL[0].house[k] + (k < 2 ? -1.6 : 1.6)));
     FL[0].group.add(air.mesh);
@@ -1714,7 +1720,7 @@ export function createHouse(app) {
       drawMoving(F, open, quick);
     }
     air.start();
-    if (outside() && (shut || gardens() || cut > .4)) outdoors(air, {box:FL[0].house, yard:gardens() ? plot : FL[0].house.map((v, i) => v + (i < 2 ? -1.6 : 1.6)), high:(FL.length - 1) * STOREY + WALL_HEIGHT, top:(FL.length - 1) * STOREY + WALL_HEIGHT + RIDGE, sky, season, open:cut < TOP - .5, k:FL[0].c.d}, calm.matches ? 1.3 : clock);
+    if (outside() && (shut || gardens() || cut > .4)) outdoors(air, {box:FL[0].house, yard:gardens() ? plot : FL[0].house.map((v, i) => v + (i < 2 ? -1.6 : 1.6)), high:(FL.length - 1) * STOREY + WALL_HEIGHT, top:TOP - .3, edges:roofLines, sky, season, open:cut < TOP - .5, k:FL[0].c.d}, calm.matches ? 1.3 : clock);
     air.end();
     drawSights();
     if (drawPictures(quick)) move = true;
@@ -1791,7 +1797,10 @@ export function createHouse(app) {
       const to = o.sensor && open.some((contact) => contact.id === o.sensor) ? 1 : 0, garage = isGarage(o);   // it swings: it isn't open one moment and shut the next
       o.swing = o.swing == null || Math.abs(o.swing - to) < .01 ? to : (wake(), mix(o.swing, to, quick * .45));
       const ajar = o.swing > 0;
-      const q = (m, y, e = 0) => o.ns ? [m, y + o.lift, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y + o.lift, m];
+      const q = walls && o.pane ? (m, y, e = 0) => {   // along the slope as it would be up the wall
+        const u = (m - o.a) / (o.b - o.a), v = (y - .9) / 1.15, [p0, p1, , p3] = o.pane.p;
+        return [0, 1, 2].map((i) => p0[i] + (p1[i] - p0[i]) * u + (p3[i] - p0[i]) * v + o.pane.n[i] * (e + .02));
+      } : (m, y, e = 0) => o.ns ? [m, y + o.lift, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y + o.lift, m];
       let y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.low ? 1 : o.door ? 1.05 : 1.2;
       const tall = cutNow > 1.5, part = Math.min(1, cutNow / CUT);   // in the open house a window and a door are as high as its walls
       if (!walls && !o.low && tall) { y0 = o.door ? .01 : .9; y1 = 2; }
