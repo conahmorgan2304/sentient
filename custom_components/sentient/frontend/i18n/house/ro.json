@@ -2860,5 +2860,7 @@
  "Fence round this garden": "Gard în jurul acestei grădini",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Casa 3D: gardul automat al unei grădini poate fi oprit din Editarea planului casei.",
  "Ask what was on a shared calendar yesterday or earlier.": "Întreabă ce era ieri sau mai demult într-un calendar partajat.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activitatea din Home Assistant poate arăta ce a schimbat Sentient și de ce. Se pornește din Setări."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activitatea din Home Assistant poate arăta ce a schimbat Sentient și de ce. Se pornește din Setări.",
+ "Reading a recipe from a photo or file works again.": "Citirea unei rețete dintr-o fotografie sau un fișier funcționează din nou.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Notificarea „Sentient nu poate ajunge la AI-ul său” spune acum ce a eșuat. O imagine de cameră care nu a putut fi preluată nu mai este numărată."
 }

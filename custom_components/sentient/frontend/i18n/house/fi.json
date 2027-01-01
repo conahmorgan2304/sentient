@@ -2860,5 +2860,7 @@
  "Fence round this garden": "Aita tämän puutarhan ympärillä",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-talo: puutarhan automaattisen aidan voi poistaa talon pohjapiirroksen muokkauksessa.",
  "Ask what was on a shared calendar yesterday or earlier.": "Kysy, mitä jaetussa kalenterissa oli eilen tai aiemmin.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistantin tapahtumat voivat kertoa, mitä Sentient muutti ja miksi. Ota käyttöön asetuksista."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistantin tapahtumat voivat kertoa, mitä Sentient muutti ja miksi. Ota käyttöön asetuksista.",
+ "Reading a recipe from a photo or file works again.": "Reseptin lukeminen kuvasta tai tiedostosta toimii taas.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Korjausilmoitus ”Sentient ei tavoita tekoälyään” kertoo nyt, mikä epäonnistui. Kamerakuva, jota ei saatu haettua, ei enää lasketa."
 }

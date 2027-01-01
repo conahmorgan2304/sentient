@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient når ikke AI-en sin",
-      "description": "De siste forespørslene til AI-en Sentient bruker, har mislyktes. Sentient svarer fortsatt på det den kan fra huset, og oppmerksomheten er stille til AI-en svarer igjen. Sjekk AI-oppgaveenheten og samtaleagenten valgt i Sentients innstillinger, og leverandørens egen integrasjon. Varselet forsvinner av seg selv ved neste vellykkede forespørsel."
+      "description": "De siste forespørslene til AI-en Sentient bruker, har mislyktes. Sentient svarer fortsatt på det den kan fra huset, og oppmerksomheten er stille til AI-en svarer igjen. Sjekk AI-oppgaveenheten og samtaleagenten valgt i Sentients innstillinger, og leverandørens egen integrasjon. Varselet forsvinner av seg selv ved neste vellykkede forespørsel.\n\nSiste feil: {job}, spurte {task}. Feilen står i Home Assistant-loggen."
     }
   }
 }

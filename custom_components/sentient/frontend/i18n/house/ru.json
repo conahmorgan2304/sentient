@@ -2860,5 +2860,7 @@
  "Fence round this garden": "Забор вокруг этого сада",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-дом: автоматический забор сада можно отключить в редакторе плана дома.",
  "Ask what was on a shared calendar yesterday or earlier.": "Спросите, что было вчера или раньше в общем календаре.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Активность Home Assistant может показывать, что переключил Sentient и почему. Включите в настройках."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Активность Home Assistant может показывать, что переключил Sentient и почему. Включите в настройках.",
+ "Reading a recipe from a photo or file works again.": "Чтение рецепта с фото или из файла снова работает.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Уведомление «Sentient не может связаться со своим ИИ» теперь сообщает, что именно не удалось. Снимок камеры, который не удалось получить, больше не считается."
 }

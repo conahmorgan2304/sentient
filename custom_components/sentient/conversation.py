@@ -2733,7 +2733,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                             return self._reply(user_input, session, spoken_text(reply.response))
                         session.request_evidence = None
                         session.pending = None
-                        rt.ai.failed(err)
+                        rt.ai.failed(err, "voice request", self.main_agent)
                         return self._reply(user_input, session, "The AI did not finish. I haven't retried any actions; please check the devices.")
                     local_reply = bool(guarded_reply and guarded_reply.text and guarded_reply.text == spoken_text(result.response))
                 else:
