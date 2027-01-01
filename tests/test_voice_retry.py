@@ -238,6 +238,7 @@ async def test_a_command_is_also_asked_again_after_mending_an_empty_reply(hass):
 @pytest.mark.parametrize('why', [
     '429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details.',
     '429: Daily quota exhausted. Try again later.',
+    '429 RESOURCE_EXHAUSTED: Your project has exceeded its monthly spending cap. Please go to AI Studio.',
     '429 RESOURCE_EXHAUSTED. Please retry in 32.408s.',
     '429 RESOURCE_EXHAUSTED: {"retryDelay": "30s"}',
     '503 Service Unavailable. Retry-After: 15',

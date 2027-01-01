@@ -1,4 +1,5 @@
 {
+ "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient は支出上限に達した場合やプロバイダーが長い待機を求めた場合、不要な AI の再試行を避けます。",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "デバイス、アカウント、ゲストモードが変わると、3Dハウスの履歴と個人情報が更新されます。",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind と音声の診断がより効率的に更新され、古い応答を無視し、実行履歴を時系列に保ちます。",
  "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "ローカル回答は指定された期間に限定され、ゲストモードでは非公開または古い応答が取り消されます。",

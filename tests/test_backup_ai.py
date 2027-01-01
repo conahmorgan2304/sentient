@@ -203,3 +203,18 @@ async def test_case_source_provenance_survives_restart_and_legacy_records_are_no
     gate.cases.cases[legacy_key]["source"] = LOCAL
     assert await gate.async_call(dict(legacy)) == {"data": f"from {USUAL}"}
     assert calls == [USUAL, USUAL]
+
+async def test_exhausted_spending_cap_goes_directly_to_backup(hass):
+    entry = await _setup(hass, ai_task_entity=USUAL, backup_ai_task=LOCAL)
+    calls = []
+    async def generate(call):
+        calls.append(call.data['entity_id'])
+        if call.data['entity_id'] == USUAL:
+            raise HomeAssistantError('429 RESOURCE_EXHAUSTED: Your project has exceeded its monthly spending cap.')
+        return {'data': 'from backup'}
+    hass.services.async_register('ai_task', 'generate_data', generate, supports_response=SupportsResponse.ONLY)
+    for entity_id in (USUAL, LOCAL):
+        hass.states.async_set(entity_id, 'idle')
+    gate = entry.runtime_data.ai
+    assert (await gate.async_call(dict(JOB)))['data'] == 'from backup'
+    assert calls == [USUAL, LOCAL] and gate.retry_attempts == 0 and gate.backup_today == 1

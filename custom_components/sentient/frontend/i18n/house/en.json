@@ -1401,6 +1401,7 @@
  "Sentient Voice Recognition didn't answer.",
  "Sentient asks about the same device at most once a fortnight.",
  "Sentient auto-off",
+ "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.",
  "Sentient backed itself up",
  "Sentient can describe saved camera events and report the battery types recorded for devices.",
  "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.",
