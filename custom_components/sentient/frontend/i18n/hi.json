@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "कोण बदलने के लिए दीवार का कोई भी सिरा खींचें।",
+ "Place unlinked furniture precisely inside the selected room.": "चुने हुए कमरे के अंदर बिना लिंक वाले फ़र्नीचर को सटीक रूप से रखें।",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: आज दर्ज परिणामों की {b}/{c} तुलनाएँ मेल खाईं ({d} भेजी गईं; केवल सीखने के लिए)।",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "7 दिनों में सामान्य AI प्रतिक्रियाएँ: परीक्षण-कार्य श्रेणियों में {a} टेक्स्ट, {b} मीडिया, {c} अन्य; सक्रिय परीक्षण प्रोफ़ाइल के बिना परीक्षण-कार्य श्रेणियों में {d} प्रतिक्रियाएँ।",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'जब ऐसा होता है, तो ऐसा करें' — उदा. अँधेरा होने पर जब पिछला दरवाज़ा खुले तो रसोई की रोशनी धीमी कर दें। यहां या आवाज से बनाया गया ('जब अंधेरा होने पर पिछला दरवाजा खुले तो रसोई की लाइट जला दें'), पहले पढ़ें और हां के बाद ही बनाएं.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "तिरछा विभाजन हटाएँ",
  "Split an empty, unmapped room into two triangular rooms.": "एक खाली और बिना मैपिंग वाले कमरे को दो त्रिकोणाकार कमरों में बाँटें।",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "तिरछी दीवारों वाले कमरे बिना मैपिंग के रहते हैं। दीवारों या स्थायी उपकरणों को संपादित करने से पहले विभाजन हटाएँ।",
- "Place unlinked furniture precisely inside the selected triangle.": "चुने हुए त्रिकोण के अंदर बिना लिंक वाले फ़र्नीचर को सटीक रूप से रखें।",
  "Furnish this room": "इस कमरे को सजाएँ",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "बंद 3D घर की दीवारों के आर-पार कभी-कभी दिखाई देने वाली सियान आंतरिक रूपरेखाएँ ठीक की गईं, खासकर छोटी स्क्रीन पर। कैमरा कवरेज, बाहरी रूपरेखाएँ और सामग्री अपरिवर्तित हैं।",
  "Look": "रूप",

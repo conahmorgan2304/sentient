@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-talo: vino seinä voi kulkea missä kulmassa tahansa. Jaa huone vinosti ja vedä sitten seinän jompaakumpaa päätä.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Paikalliset taustatestit voivat käyttää tiiviitä ennusteita ja tallennettua toimintaa muuttamatta sitä, mitä Sentient sanoo tai oppii.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Paikallinen taustatekoäly voi testata pienempiä tietoon perustuvia pyyntöjä, vaikka alkuperäinen tekoälykehote olisi pitkä.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Taustalla tehtävät tekoälytestit voivat odottaa, kunnes puheavustaja on vapaa, ja tarkistavat nyt päivittäiset ennusteet ja muistin arvioinnin.",

@@ -20,7 +20,8 @@ export function interiorOutline(room) {
   const [a,b,c,d]=room.r;if(c-a<.05||d-b<.05)return null;
   const shape=room.shape??SQUARE;
   if(!Array.isArray(shape)||!shape.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1))||!validOutline(shape))return null;
-  if(bounds(shape).some((n,i)=>Math.abs(n-[0,0,1,1][i])>EPS))return null;
+  // The two halves of an angled room share the original rectangle, so neither need reach all its sides.
+  if(!room.angle_pair&&bounds(shape).some((n,i)=>Math.abs(n-[0,0,1,1][i])>EPS))return null;
   const points=shape.map(([x,z])=>[a+(c-a)*x,b+(d-b)*z]);
   return Math.abs(polygonArea(points))>EPS?points:null;
 }
@@ -239,10 +240,50 @@ const ANGLES=[
   [[[0,0],[1,0],[0,1]],[[1,0],[1,1],[0,1]]],
   [[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]]
 ];
-/* First persisted capability is deliberately limited to two complementary
-   corner-to-corner triangles filling their original rectangular room. The
-   enclosing building therefore remains orthogonal. */
+/* An angled room is two convex rooms filling their original rectangle, with one
+   straight wall between them from any point on its outline to any other. The
+   enclosing building therefore remains orthogonal. Corner to corner is where
+   the wall starts out. */
 export const diagonalShapes=which=>ANGLES[which]?.map(s=>s.map(p=>[...p]))??null;
+// Which of the rectangle's sides (top, right, bottom, left) a point of its outline is on, as fractions.
+const sidesOf=([x,y])=>x<-EPS||x>1+EPS||y<-EPS||y>1+EPS?[]:
+  [Math.abs(y),Math.abs(x-1),Math.abs(y-1),Math.abs(x)].flatMap((gap,side)=>gap<=EPS?[side]:[]);
+// How far round the outline a point is: a corner at each whole number.
+const roundTo=([x,y])=>Math.abs(y)<=EPS?x:Math.abs(x-1)<=EPS?1+y:Math.abs(y-1)<=EPS?3-x:4-y;
+const samePoint=(a,b)=>Math.abs(a[0]-b[0])<=EPS&&Math.abs(a[1]-b[1])<=EPS;
+const sameShape=(a,b)=>a.length===b.length&&a.some((_,k)=>a.every((p,i)=>samePoint(p,b[(i+k)%b.length])));
+
+/* The two shapes either side of a wall from `from` to `to`, or null where it would leave one of them empty. */
+export function splitShapes(from,to){
+  const a=sidesOf(from),b=sidesOf(to);
+  if(!a.length||!b.length||a.some(side=>b.includes(side)))return null;
+  const between=(p,q)=>{
+    const start=roundTo(p),span=(roundTo(q)-start+4)%4;
+    return SQUARE.map((corner,i)=>[(i-start+4)%4,corner]).filter(([d])=>d>EPS&&d<span-EPS).sort((x,y)=>x[0]-y[0]).map(([,corner])=>[...corner]);
+  };
+  return [[[...from],...between(from,to),[...to]],[[...to],...between(to,from),[...from]]];
+}
+
+/* Where the wall of a saved pair starts and ends, or null when the two aren't a pair. */
+export function wallEnds(first,second){
+  if(!Array.isArray(first)||!Array.isArray(second))return null;
+  const shared=first.map(p=>second.some(q=>samePoint(p,q)));
+  if(shared.filter(Boolean).length!==2)return null;
+  const i=first.findIndex((_,k)=>shared[k]&&shared[(k+1)%first.length]);
+  if(i<0)return null;
+  const ends=[first[(i+1)%first.length],first[i]],halves=splitShapes(...ends);
+  return halves&&sameShape(first,halves[0])&&sameShape(second,halves[1])?ends.map(p=>[...p]):null;
+}
+
+/* The point of a room's outline nearest to a spot, as fractions: a corner when it is within `snap` metres of one. */
+export function outlinePoint([a,b,c,d],x,z,snap=.15){
+  const within=(v,size)=>{const m=Math.max(0,Math.min(size,v));return m<=snap?0:m>=size-snap?1:+(m/size).toFixed(4);},
+    u=within(x-a,c-a),v=within(z-b,d-b);
+  return [[Math.abs(z-b),[u,0]],[Math.abs(x-c),[1,v]],[Math.abs(z-d),[u,1]],[Math.abs(x-a),[0,v]]].sort((p,q)=>p[0]-q[0])[0][1];
+}
+
+export const middleOfOutline=points=>[0,1].map(i=>points.reduce((sum,p)=>sum+p[i],0)/points.length);
+
 // Only unlinked free-standing pieces; exact rotated footprint must clear each wall.
 export const ANGLE_FURNITURE=new Set(["sofa","corner","armchair","footstool","officechair","low","bookcase","cabinet","table","chair","bed","bunk","bedside","wardrobe","drawers","desk","cot","plant","shoerack","coatstand","laundrybasket","cattree","littertray","dressingtable","sidetable","standingmirror","uprightpiano","workbench","toolchest"]);
 export const ANGLE_KINDS=new Set(["none","plain","living","dining","bedroom","kids","study","bath","kitchen"]);
@@ -253,9 +294,9 @@ const furnitureCorners=piece=>{
 export function angledFurnitureFits(room,piece){
   if(!room?.angle_pair||!piece||room.f!==piece.f||!ANGLE_FURNITURE.has(piece.kind)||piece.device||piece.start||piece.power_sensor||(["bed","desk"].includes(piece.kind)&&!piece.undevice))return false;
   const outline=interiorOutline(room);
-  if(!outline||outline.length!==3)return false;
+  if(!outline)return false;
   const sign=Math.sign(polygonArea(outline));
-  // For a convex triangle, every footprint corner inside all three inward
+  // An angled room is convex, so every footprint corner inside all its inward
   // half-planes proves the whole piece clears the physical 0.09m walls.
   return furnitureCorners(piece).every(p=>outline.every((a,i)=>{
     const b=outline[(i+1)%outline.length],edge=sub(b,a);
@@ -273,7 +314,7 @@ export function diagonalPairs(home,floor){
   }
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   for(const pair of groups.values()){
-    if(pair.length!==2||!pair.some(q=>q.id===q.angle_pair)||!same(pair[0].r,pair[1].r)||!ANGLES.some(a=>a.every(s=>pair.some(q=>same(q.shape,s)))))
+    if(pair.length!==2||!pair.some(q=>q.id===q.angle_pair)||!same(pair[0].r,pair[1].r)||!wallEnds(pair[0].shape,pair[1].shape))
       return {ok:false,reason:"unsupported_angled_pair"};
   }
   if(!shaped.length)return {ok:true,groups};

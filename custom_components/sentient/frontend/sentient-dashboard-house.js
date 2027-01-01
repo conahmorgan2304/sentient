@@ -12,6 +12,7 @@
 import {T} from "./vendor/three-r170.js";
 import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
 import {cornersOf, finely, footpaths, holds, walkPast, surfaceHeight, surfaceRayHit} from "./sentient-dashboard-house-ground.js";
+import {middleOfOutline} from "./sentient-dashboard-house-polygons.js";
 import {buildFloor, CELLS, CUT, CUTS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, SPEAKERS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
@@ -1464,7 +1465,7 @@ export function createHouse(app) {
         const on = roomStatusLamps(room).filter(lit), top = on.length ? Math.max(...on.map((lamp) => lampNow(lamp).v)) : 0;
         info = top && top < .995 ? `<i data-no-i18n>${Math.round(top * 100)}%</i>` : "";
       } else if (lens === "watch" && age != null && age < 60) info = age < 1.5 ? "<i>Moving</i>" : `<i>${span(age)} ago</i>`;
-      const centre=room.angle_pair?cornersOf(room).reduce((p,q)=>[p[0]+q[0]/3,p[1]+q[1]/3],[0,0]):[(a+c)/2,(b+d)/2];
+      const centre=room.angle_pair?middleOfOutline(cornersOf(room)):[(a+c)/2,(b+d)/2];
       const wide = (c - a) * px, deep = (d - b) * px * .78, flat = info && deep < 52 ? " flat" : "";
       if (flat && wide < 150) info = "";   // a shallow, narrow room has room for its name only
       const node = tag("r-" + room.id, `${narrow && info ? "" : `<b data-no-i18n>${esc(room.name)}</b>`}${info}`, "room" + flat, room.f, [centre[0], 0, centre[1]],

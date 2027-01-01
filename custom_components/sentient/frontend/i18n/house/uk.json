@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-будинок: похила стіна може йти під будь-яким кутом. Розділіть кімнату по діагоналі, а потім перетягніть кінець стіни.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Локальні фонові тести можуть використовувати стислі прогнози та записану активність, не змінюючи того, що Sentient говорить або вивчає.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Локальний фоновий ШІ може тестувати менші запити на основі доказів, навіть якщо початкова інструкція довга.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Фонові тести ШІ можуть зачекати, доки голосовий помічник звільниться, і тепер перевіряють щоденні прогнози та перегляд пам’яті.",

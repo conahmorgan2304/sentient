@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "בית תלת־ממדי: קיר אלכסוני יכול לעבור בכל זווית. פצלו חדר באלכסון ואז גררו אחד מקצות הקיר.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "בדיקות מקומיות ברקע יכולות להשתמש בתחזיות תמציתיות ובפעילות מתועדת בלי לשנות את מה ש-Sentient אומר או לומד.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "בינה מלאכותית מקומית ברקע יכולה לבדוק בקשות קטנות יותר המבוססות על ראיות גם כשההנחיה המקורית ארוכה.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "בדיקות הבינה המלאכותית ברקע יכולות להמתין עד שהעוזר הקולי פנוי, וכעת בודקות תחזיות יומיות וסקירת זיכרון.",

@@ -19,6 +19,9 @@ NOTES: dict[str, list[str]] = {
         "Reading a recipe from a photo or file works again.",
         "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.",
     ],
+    "2.54.0": [
+        "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.",
+    ],
     "2.53.0": [
         "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.",
     ],

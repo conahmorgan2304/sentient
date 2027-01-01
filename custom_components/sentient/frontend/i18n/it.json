@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Trascina una delle estremità della parete per cambiarne l’angolo.",
+ "Place unlinked furniture precisely inside the selected room.": "Posiziona con precisione i mobili non collegati all’interno della stanza selezionata.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: oggi {b}/{c} confronti con i risultati registrati sono risultati coincidenti ({d} avviati; solo apprendimento).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Risposte IA ordinarie in 7 giorni: {a} testuali nelle categorie di attività di prova, {b} multimediali, {c} altre; {d} risposte nelle categorie di attività di prova senza un profilo di prova attivo.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "'Quando succede questo, fai quello' — es. quando la porta sul retro si apre dopo il tramonto, accendi la luce della cucina soffusa. Creata qui o a voce ('quando la porta sul retro si apre dopo il tramonto, accendi la luce della cucina'), prima riletta e creata solo dopo un sì.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Rimuovi il divisorio obliquo",
  "Split an empty, unmapped room into two triangular rooms.": "Dividi una stanza vuota e non associata in due stanze triangolari.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Le stanze con pareti oblique restano senza associazione. Rimuovi il divisorio prima di modificare pareti o elementi fissi.",
- "Place unlinked furniture precisely inside the selected triangle.": "Posiziona con precisione i mobili non collegati all’interno del triangolo selezionato.",
  "Furnish this room": "Arreda questa stanza",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Corretta la comparsa intermittente dei contorni interni ciano attraverso le pareti della casa 3D chiusa, soprattutto sugli schermi più piccoli, senza modificare la copertura delle telecamere, i contorni esterni o i materiali.",
  "Look": "Aspetto",
