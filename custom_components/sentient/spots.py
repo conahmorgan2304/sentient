@@ -225,11 +225,22 @@ class Spots:
         says it couldn't check, never sending the whole frame instead.
         """
         from .camwake import async_wake
-        from .stills import NoStillPicture, async_attachment, async_real_picture
+        from .stills import async_attachment
 
         if spot_key is None:  # no outline asked for: the whole picture is what was wanted
             await async_wake(self.hass, self.options, camera)
             return await async_attachment(self.hass, camera)
+        attachment, _ = await self.async_cropped_observation(camera, spot_key)
+        assert attachment is not None  # without a previous fingerprint, always prepare the image
+        return attachment
+
+    async def async_cropped_observation(self, camera: str, spot_key: str, *,
+                                        previous: list[int] | None = None, threshold: float = 0
+                                        ) -> tuple[dict[str, str] | None, list[int]]:
+        """Compare and prepare one exact masked frame. An unchanged frame needs no saved image."""
+        from .camwake import async_wake
+        from .stills import NoStillPicture, async_real_picture
+
         # an outline was asked for: take it as it is now, before the camera wakes. If it has gone, or is on another
         # camera, nothing is sent at all (never the whole frame instead).
         spot = self.spots.get(spot_key) if spot_key else None
@@ -254,9 +265,11 @@ class Spots:
 
                 image = await async_get_image(self.hass, camera)
                 content = await async_real_picture(self.hass, camera, image.content)
-                await self.hass.async_add_executor_job(
-                    self._crop_to, content, box, media / "sentient" / filename, points
+                fingerprint, changed = await self.hass.async_add_executor_job(
+                    self._crop_observation, content, box, media / "sentient" / filename, points, previous, threshold
                 )
+                if not changed:
+                    return None, fingerprint
             except NoStillPicture:
                 raise  # the live video was already tried
             except Exception as err:  # noqa: BLE001 - tried twice, then reported as couldn't check
@@ -266,7 +279,7 @@ class Spots:
             return {
                 "media_content_id": f"media-source://media_source/local/sentient/{filename}",
                 "media_content_type": "image/jpeg",
-            }
+            }, fingerprint
         _LOGGER.warning("Couldn't check %s on %s: no picture limited to the spot could be made (%s)", name, camera, last)
         raise SpotUnavailable(couldnt) from last
 
@@ -297,11 +310,21 @@ class Spots:
         return img.crop((int(left * w), int(top * h), int(right * w), int(bottom * h)))
 
     @classmethod
-    def _crop_to(cls, content: bytes, box: list[float], path: Path, points: list[list[float]] | None = None) -> None:
+    def _crop_observation(cls, content: bytes, box: list[float], path: Path,
+                          points: list[list[float]] | None, previous: list[int] | None,
+                          threshold: float) -> tuple[list[int], bool]:
         crop = cls._crop(content, box, points)
+        fingerprint = list(crop.convert("L").resize(FINGERPRINT_SIZE).getdata())
+        if previous and changed_share(fingerprint, previous) < threshold:
+            return fingerprint, False
         path.parent.mkdir(parents=True, exist_ok=True)
         crop.save(path, "JPEG", quality=90)
         cls._tidy(path)
+        return fingerprint, True
+
+    @classmethod
+    def _crop_to(cls, content: bytes, box: list[float], path: Path, points: list[list[float]] | None = None) -> None:
+        cls._crop_observation(content, box, path, points, None, 0)
 
     @staticmethod
     def _tidy(path: Path) -> None:

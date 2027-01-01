@@ -491,6 +491,7 @@
  "Drawn camera spots use a more reliable answer format.",
  "Dressing table",
  "Driveway check",
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.",
  "Due",
  "Due after this much use (0 = not by use)",
  "Due: {a}",

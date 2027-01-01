@@ -734,18 +734,18 @@ async def test_drive_only_asks_the_ai_when_the_picture_changes(hass: HomeAssista
     hass.states.async_set("camera.gate", "idle")
     entry = await _setup(hass)
     rt = entry.runtime_data
-    rt.spots.set("camera.gate", "Drive", [0.1, 0.4, 0.6, 0.9])
-    prints = iter([empty_day, empty_dusk, with_car])
+    rt.spots.set("camera.gate", "Drive", box)
+    from homeassistant.components.camera import Image as CameraImage
 
-    async def fake(_camera, _key):
-        return next(prints)
-
-    rt.spots.async_fingerprint = fake
+    frames = [CameraImage("image/jpeg", frame) for frame in
+              (picture(False, 180), picture(False, 110), picture(True, 180))]
     answers = iter([{"cars": 0}, {"cars": 1, "description": "red hatchback"}])
     ai = _ai(hass, lambda _c: next(answers))
-    for _ in range(3):
-        await rt.drive.async_check()
-        freezer.tick(timedelta(minutes=10))
+    with patch("homeassistant.components.camera.async_get_image", side_effect=frames) as fetch:
+        for _ in range(3):
+            await rt.drive.async_check()
+            freezer.tick(timedelta(minutes=10))
+        assert fetch.await_count == 3
     assert len(ai) == 2 and rt.drive.skipped == 1
     assert rt.drive.describe()["cars"] == 1
 

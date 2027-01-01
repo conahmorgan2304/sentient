@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Οι έλεγχοι του χώρου στάθμευσης συγκρίνουν και αναλύουν την ίδια εικόνα, αποφεύγοντας επιπλέον αιτήματα στην κάμερα.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Η παρατήρηση ελέγχει ξανά πόρτες και παράθυρα πριν μιλήσει, και ο έλεγχος μνήμης παρακάμπτει την ΤΝ όταν δεν υπάρχει κάτι νέο προς εξέταση.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Οι ερωτήσεις για το δωμάτιο ενός συγκεκριμένου τηλεφώνου απαντώνται τοπικά και οι τρέχουσες ενδείξεις του σπιτιού σέβονται τα ιδιωτικά δωμάτια και την πρόσβαση στις οντότητες.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Το Sentient αποφεύγει τις περιττές επαναλήψεις κλήσεων AI όταν εξαντλείται το όριο δαπανών ή ο πάροχος ζητά μεγαλύτερη αναμονή.",

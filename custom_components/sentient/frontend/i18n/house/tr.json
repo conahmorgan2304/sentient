@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Araç yolu kontrolleri aynı görüntüyü karşılaştırıp analiz ederek kameraya ek istek gönderilmesini önler.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Gözlemler konuşmadan önce kapı ve pencereleri yeniden kontrol eder; incelenecek yeni bir şey yoksa bellek denetimi yapay zekâyı atlar.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Adı belirtilen telefonun hangi odada olduğu yerel olarak yanıtlanır; güncel ev verileri özel odalara ve varlık erişim izinlerine uyar.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient, harcama sınırı dolduğunda veya sağlayıcı daha uzun beklemeyi istediğinde gereksiz yapay zekâ tekrarlarını önler.",

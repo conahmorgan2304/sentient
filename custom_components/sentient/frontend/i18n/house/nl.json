@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Controles van de oprit vergelijken en analyseren hetzelfde beeld, zodat extra cameraverzoeken niet nodig zijn.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Opmerkingen controleren deuren en ramen opnieuw vóór het spreken, en geheugencontroles slaan AI over als er niets nieuws te beoordelen is.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Vragen over de kamer waarin een benoemde telefoon ligt, worden lokaal beantwoord, en actuele huisgegevens respecteren privékamers en toegang tot entiteiten.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient vermijdt onnodige nieuwe AI-pogingen wanneer de uitgavenlimiet is bereikt of de aanbieder vraagt langer te wachten.",

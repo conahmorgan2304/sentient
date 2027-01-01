@@ -1,4 +1,5 @@
 {
+ "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Kontroller av uppfarten jämför och analyserar samma bild, så att extra kameraförfrågningar undviks.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Observationer kontrollerar dörrar och fönster igen innan något sägs, och minneskontroller hoppar över AI när inget nytt behöver granskas.",
  "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Frågor om vilket rum en namngiven telefon finns i besvaras lokalt, och aktuella husdata respekterar privata rum och åtkomst till entiteter.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient undviker onödiga AI-omförsök när utgiftsgränsen är nådd eller leverantören ber om längre väntetid.",
