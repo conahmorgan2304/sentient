@@ -8,7 +8,7 @@ import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS, sketch, work } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, WALL_ACCENTS, EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual, validPaint, itemPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
-  CUT = 1.05,
+  CUT = 1.05, CUTS = {low:.35, half:1.05, full:2.2},
   SILL = 0.72,
   WALL = 0.09;
 const OUT = 1, // drawn only while the gardens are shown (uOut), or only while they are not
@@ -132,7 +132,8 @@ const COVERS = `
 export const NO_PICTURE = new T.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1);
 NO_PICTURE.needsUpdate = true;
 
-export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
+export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=null}={}) {
+  // keep: with furniture switched off on a screen, the ids of the pieces that stand for a device and so stay
   const rooms = home.rooms.filter((q) => q.f === f),
     inside = rooms.filter((q) => !q.out),
     lamps = sourcesOf(home, rooms);
@@ -187,7 +188,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
   const flights = flightsOf(home.stairs),
     stairs = flights.filter((s) => s.f === f && s.leg !== 2),
     wells = inside.filter((q) => q.kind === "well"),
-    items = home.items.filter((s) => s.f === f),
+    items = home.items.filter((s) => s.f === f && (!keep || !isFurniture(s) || keep.has(s.id))),
     at = ([a, b, c, d]) =>
       (polygon&&polygonRoomAt(polygon,(a+c)/2,(b+d)/2))||[...inside, ...rooms].find((q) => (a + c) / 2 > q.r[0] && (a + c) / 2 < q.r[2] && (b + d) / 2 > q.r[1] && (b + d) / 2 < q.r[3]) || rooms[0],
     STEPS = 9;
@@ -204,7 +205,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
           : [c - (c - a) * v, b, c - (c - a) * u, d];
   };
   const boxes = [
-    ...rooms.flatMap((q) => usual(q).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q })))),
+    ...(keep ? [] : rooms).flatMap((q) => usual(q).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q })))),
     ...items.filter(isFurniture).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q: at(piece.r), bright: OUTDOORS.includes(piece.kind), paint:itemBlockPaint(piece,b) }))),
   ];
   const stairCover = s => coverOf(stairFinish(s), {carpet:FLOORS.carpet,wood:FLOORS.boards}, {});
@@ -493,7 +494,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
     const axis=[(wall.to[0]-wall.from[0])/wall.length,0,(wall.to[1]-wall.from[1])/wall.length],
       normal=[axis[2],0,-axis[0]],point=(u,y,offset)=>[wall.from[0]+axis[0]*u+normal[0]*offset,y,wall.from[1]+axis[2]*u+normal[2]*offset];
     for(const panel of panels){
-      const y1=Math.min(CUT,panel.y1),y0=panel.y0;if(y1<=y0)continue;
+      const y1=Math.min(cut,panel.y1),y0=panel.y0;if(y1<=y0)continue;
       for(const side of [-1,1]){
         const source=wall.sources.find(s=>(s.out[0]*normal[0]+s.out[1]*normal[2])*side<0),room=source?.room||wall.rooms[0],
           cardinal=source&&(Math.abs(source.out[0])<.001?(source.out[1]<0?"N":"S"):Math.abs(source.out[1])<.001?(source.out[0]<0?"W":"E"):null),
@@ -512,12 +513,13 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
     }
   }
   for (const s of walls) {
-    const cuts = [[s.a, s.b, 0, CUT]];
+    const cuts = [[s.a, s.b, 0, cut]];
     for (const h of s.holes) {
       const last = cuts.pop();
-      cuts.push([last[0], h.a, 0, CUT]);
-      if (h.y0 > 0) cuts.push([h.a, h.b, 0, h.y0]);
-      cuts.push([h.b, last[1], 0, CUT]);
+      cuts.push([last[0], h.a, 0, cut]);
+      if (h.y0 > 0) cuts.push([h.a, h.b, 0, Math.min(h.y0, cut)]);
+      if (cut > h.y1) cuts.push([h.a, h.b, h.y1, cut]);   // full walls carry on over a window or a door
+      cuts.push([h.b, last[1], 0, cut]);
     }
     for (const [a, b, y0, y1] of cuts) {
       if (b - a < 0.03) continue;
@@ -551,11 +553,11 @@ export function buildFloor(home, f, uni, {polygonPreview=false}={}) {
       }
       face([bx[0], y1, bx[2]], [1, 0, 0], [0, 0, 1], bx[3] - bx[0], bx[5] - bx[2], 9, [0, 1, 0], 1, 5, q);
       const p = (k, y, o) => (x ? [k, y, s.c + o] : [s.c + o, y, k]),
-        full = y1 === CUT;
+        full = y1 === cut;
       for (const o of [-t, t]) L(p(a, y1, o), p(b, y1, o), CY, full ? (s.outer ? 1 : 0.72) : 0.55, full ? 2.6 : 1.8);
       L(p(a, y1, -t), p(a, y1, t), CY, full ? 0.8 : 0.4);
       L(p(b, y1, -t), p(b, y1, t), CY, full ? 0.8 : 0.4);
-      if (full) for (const k of [a, b]) for (const o of [-t, t]) L(p(k, 0, o), p(k, y1, o), CY, 0.22, 1.6);
+      if (full && !y0) for (const k of [a, b]) for (const o of [-t, t]) L(p(k, 0, o), p(k, y1, o), CY, 0.22, 1.6);
     }
   }
   /* the front edge of every step that isn't straight, and the rails beside any of them */

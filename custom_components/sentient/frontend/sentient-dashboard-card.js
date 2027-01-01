@@ -465,7 +465,7 @@
         ? Math.min(1600, Math.max(480, this._config.house_height)) : null;
       if (height) this.style.setProperty("--sentient-house-card-height", height + "px");
       else this.style.removeProperty("--sentient-house-card-height");
-      if (this._house && (previous?.house_view !== this._config.house_view || previous?.house_floor !== this._config.house_floor || previous?.view !== this._config.view)) this._dropHouse();
+      if (this._house && (previous?.house_view !== this._config.house_view || previous?.house_floor !== this._config.house_floor || previous?.house_room !== this._config.house_room || previous?.view !== this._config.view)) this._dropHouse();
       if (this.isConnected && this._hass) this._loadSettings();
     }
     set panel(panel) {
@@ -862,6 +862,7 @@
             speechTargets:() => this._settings?.settings?.house?.speech_targets || [],
             houseView:() => this._houseOnly ? this._config.house_view : undefined,
             houseFloor:() => this._houseOnly ? this._config.house_floor : undefined,
+            houseRoom:() => this._houseOnly ? this._config.house_room : undefined,
             occupancy:() => this._settings?.settings?.house?.occupancy === true
               && this._sensor("guest_mode")?.state !== "on" && !this._sensor("mind")?.attributes?.guest_mode,
             occupancyText:(text) => this._i18n?.t(this._hass, text) ?? text,

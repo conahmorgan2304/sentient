@@ -12,7 +12,7 @@
 import {T} from "./vendor/three-r170.js";
 import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
 import {cornersOf, finely, footpaths, holds, walkPast, surfaceHeight, surfaceRayHit} from "./sentient-dashboard-house-ground.js";
-import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
+import {buildFloor, CELLS, CUT, CUTS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {costOf, LAMPS as LAMP_KINDS, SPEAKERS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyBand, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
@@ -24,8 +24,12 @@ import {createHouseDensity} from "./sentient-dashboard-house-density.js";
 
 const NOW = 1440, AHEAD = 600, SPAN = NOW + AHEAD, MINUTE = 60000;   // the strip, in minutes: a day back, ten hours on
 const LOOKS = [["neon", "Neon solid"], ["warm", "Warm home"], ["blueprint", "Blueprint"]], LOOK_KEY = "sentient-house-look";   // the new look's styles, and where this screen keeps its choice
-const LENSES = [["light", "Light"], ["warmth", "Warmth"], ["watch", "Watch"], ["power", "Power"], ["mind", "Mind"], ["more", "More"]];
-const FIRES = {light:"lights", warmth:"climate", watch:"security", power:"devices", mind:"ai", more:"devices"};
+const WALLS_HIGH = [["low", "Low"], ["half", "Half"], ["full", "Full"]], LABELS = [["names", "Names"], ["temperature", "Temperature"], ["off", "Off"]];
+const TOOL_ICONS = {find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', look:'<path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.5-2.5S14 16 16 16h2a3 3 0 0 0 3-3c0-5-4-10-9-10z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01"/>',
+  safe:'<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/>', dash:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', home:'<path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'};
+const tool_icon = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true">${TOOL_ICONS[key]}</svg>`;
+const LENSES = [["light", "Light"], ["warmth", "Warmth"], ["humidity", "Humidity"], ["watch", "Watch"], ["power", "Power"], ["mind", "Mind"], ["more", "More"]];
+const FIRES = {light:"lights", warmth:"climate", humidity:"climate", watch:"security", power:"devices", mind:"ai", more:"devices"};
 const HANDS_OFF = 15000, ALERT = 25000, SURE = 5000;   // how long since a finger before the house turns by itself, how long it stays there, and how long a second tap has
 const WET = ["rainy", "pouring", "lightning-rainy", "snowy-rainy", "hail"];
 const DOWN = ["unavailable", "unknown", undefined, null, ""];
@@ -64,8 +68,8 @@ export function createHouse(app) {
     <button id="clock" type="button" aria-label="Open"><b id="time" data-no-i18n></b><span id="date" data-no-i18n></span></button>
     <p id="voice" aria-live="polite"></p>
     <div id="sky"><b id="out" data-no-i18n></b><span id="next"></span><span id="wind" hidden></span><span id="power-now" hidden></span><span id="energy-today" hidden></span></div>
-    <p id="state"></p><nav id="floors" aria-label="Floors" hidden></nav><button id="looks" type="button" class="pill" aria-expanded="false" hidden>Look</button><div id="look-menu" role="dialog" aria-label="Look" hidden></div><section id="shelf"></section><section id="open" hidden><div class="chips" id="room-nav"><button type="button" class="pill back" data-back>Back to the house</button><button type="button" class="pill back" data-step hidden>Step inside</button></div><div id="room-content"></div></section>
-    <footer><nav id="lens" aria-label="House">${LENSES.map(([key, name]) => `<button type="button" data-lens-to="${key}" aria-label="${name}">${picture(key)}<span>${name}</span></button>`).join("")}</nav>
+    <p id="state"></p><nav id="floors" aria-label="Floors" hidden></nav><nav id="tools" aria-label="House menu" hidden><button type="button" id="finds" aria-expanded="false">${tool_icon("find")}<span>Find</span></button><button type="button" id="looks" aria-expanded="false">${tool_icon("look")}<span>Look</span></button><button type="button" id="safety">${tool_icon("safe")}<span>Safety</span></button><button type="button" data-leave>${tool_icon("dash")}<span>Dashboard</span></button><button type="button" id="foldt" data-fold>${tool_icon("home")}<span>Open</span></button></nav><div id="look-menu" role="dialog" aria-label="Look" hidden></div><div id="find-menu" role="dialog" aria-label="Find" hidden><input id="find-box" type="search" autocomplete="off" placeholder="Where is…?" aria-label="Find a room or a device"><div id="found"></div></div><section id="shelf"></section><section id="open" hidden><div class="chips" id="room-nav"><button type="button" class="pill back" data-back>Back to the house</button><button type="button" class="pill back" data-step hidden>Step inside</button></div><div id="room-content"></div></section>
+    <footer><nav id="lens" aria-label="House">${LENSES.map(([key, name]) => `<button type="button" data-lens-to="${key}" aria-label="${name}">${picture(key === "humidity" ? "drop" : key)}<span>${name}</span></button>`).join("")}</nav>
       <form id="ask" autocomplete="off"><input id="q" type="text" enterkeyhint="send" maxlength="500" aria-label="Ask or tell Sentient something" placeholder="Ask or tell Sentient something"><button id="send" aria-label="Send">${picture("send")}</button></form>
       <div id="modes"><button type="button" data-quick="hush" hidden>${picture("hush")}<span>Hush</span></button><button type="button" data-quick="guest_mode" hidden>${picture("guest")}<span>Guest</span></button><button type="button" data-quick="security" hidden>${picture("alarm")}<span>Security</span></button><button type="button" id="flip" data-leave>${picture("grid")}<span>Dashboard</span></button><button type="button" id="foldw" data-fold>${picture("house")}<span>Open</span></button></div></footer>
     <div id="day" hidden><svg id="trace" preserveAspectRatio="none" aria-hidden="true"></svg><div id="hours" aria-hidden="true"></div><input id="when" type="range" min="0" max="${SPAN}" step="1" value="${NOW}" aria-label="Go back through the day"></div>
@@ -199,6 +203,11 @@ export function createHouse(app) {
     }).filter(Number.isFinite);
     return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
   }
+  function dampness(room) {
+    const values = list(room.damps).map((id) => parseFloat(stateOf(id))).filter(Number.isFinite);
+    return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  }
+  const damper = () => wants("humidity") && mains.some((room) => list(room.damps).length);
   /* a room with no sensor of its own that is open to one that has (a wide way through with no door in it): it is the same air */
   const openTo = (room) => {
     for (const way of home.openings) {
@@ -655,6 +664,58 @@ export function createHouse(app) {
     extrasAt = Date.now();
     try { extras = await hass().callWS({type:"sentient/house/extras"}) || {}; if (!gone) paint(); } catch { extras = {}; }
   }
+  /* Safety opens what Sentient already has: the way out of each room, else the devices that need seeing to. It switches nothing. */
+  const safetyTool = () => tools().some(([key]) => key === "exit") ? "exit" : tools().some(([key]) => key === "trouble") ? "trouble" : "";
+  /* Find: a room or a device by its name, and the house goes there. No AI is asked. */
+  let found = [];
+  function findable() {
+    const rows = mains.map((room) => ({name:room.name, room}));
+    const add = (name, id, roomId) => { const room = whole(roomId) || roomOf(roomId); if (name && room) rows.push({name, id, room, where:room.name}); };
+    for (const work of works) add(work.name, work.id, work.room);
+    for (const room of mains) for (const row of [...lampsIn(room), ...thingsIn(room)]) add(row.name, row.id, room.id);
+    const seenAs = new Set();
+    return rows.filter((row) => { const key = `${row.name}|${row.room.id}`.toLowerCase(); return !seenAs.has(key) && seenAs.add(key); });
+  }
+  const plainly = (words) => words.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g, "").trim();
+  function matching(words) {
+    const want = plainly(words), rows = findable();
+    if (!want) return rows.filter((row) => !row.id);
+    return rows.filter((row) => plainly(row.name).includes(want) || plainly(`${row.where || ""} ${row.name}`).includes(want))
+      .sort((a, b) => Number(!plainly(a.name).startsWith(want)) - Number(!plainly(b.name).startsWith(want)));
+  }
+  function listFound() {
+    found = matching($("find-box").value).slice(0, 12);
+    $("found").innerHTML = found.length ? found.map((row, i) => `<button type="button" data-found="${i}"><b data-no-i18n>${esc(row.name)}</b>${row.where ? `<small data-no-i18n>${esc(row.where)}</small>` : ""}</button>`).join("") : line("Nothing in the house is called that.");
+  }
+  function findMenu(open) {
+    $("find-menu").hidden = !open;
+    $("finds").setAttribute("aria-expanded", String(open));
+    if (!open) { $("find-box").value = ""; return; }
+    listFound(); $("find-box").focus();
+  }
+  function flyTo(row) {
+    if (!row) return;
+    findMenu(false);
+    if (lens === "more" || lens === "mind") setLens("light");
+    look(row.room);
+    hot = row.room; setTimeout(() => { if (hot === row.room) { hot = null; wake(); } }, 1600); wake();
+  }
+  /* "Where is the vacuum?" in the box along the bottom is answered by the house itself, when it is one thing it can point at */
+  function whereIs(words) {
+    const asked = /^\s*where(?:[’']s| is| are)\s+(?:the |my |our )?(.+?)[\s?.!]*$/i.exec(words);
+    if (!asked || !solid()) return false;
+    const rows = matching(asked[1]), exact = rows.filter((row) => plainly(row.name) === plainly(asked[1])), row = (exact.length ? exact : rows).length === 1 ? (exact.length ? exact : rows)[0] : null;
+    if (!row) return false;
+    flyTo(row);
+    say(row.where ? `${own(row.name)}: ${own(row.where)}` : own(row.name));
+    return true;
+  }
+  root.addEventListener("input", (event) => { if (event.target.id === "find-box") listFound(); });
+  root.addEventListener("keydown", (event) => {
+    if (event.target.id !== "find-box") return;
+    if (event.key === "Enter") { event.preventDefault(); flyTo(found[0]); }
+    else if (event.key === "Escape") findMenu(false);
+  });
   const troubles = () => troublesOf(hass(), home, app.sensor("health")?.attributes?.issues);
   const STILL = ["off", "pause", "dock", "park"];
   const leftBehind = (night) => leftOn(home, {
@@ -988,7 +1049,9 @@ export function createHouse(app) {
   function build() {
     air.mesh.removeFromParent();   // it goes from one model to the next
     FL.splice(0).forEach(free);
-    FL.push(...home.floors.map((_, f) => buildFloor(home, f, uni)));
+    const {cut:high, furniture} = wanted();
+    cutNow = high; builtAs = JSON.stringify(wanted()); picturesDue = true; floorPics = [];
+    FL.push(...home.floors.map((_, f) => buildFloor(home, f, uni, {cut:high, keep:furniture ? null : new Set(links.map((link) => link.piece))})));
     const top = FL.length - 1;
     const box = (rooms, y0, y1, edge) => {
       const at = (k, fn) => fn(...rooms.map((r) => r[k]));
@@ -1013,7 +1076,7 @@ export function createHouse(app) {
       // the corners used to fit it to the screen: without its gardens, but with room for their names
       const names = F.rooms.filter((q) => q.out && !q.of).map((q) => inFront(home, q) ? [0, -AHEAD] : [NAME, 0]), edge = (k) => inside.map((r) => r[k]), house = [Math.min(...edge(0)), Math.min(...edge(1)), Math.max(...edge(2)), Math.max(...edge(3))];
       F.house = house;
-      F.pts = [...box([[house[0], house[1] + Math.min(0, ...names.map((n) => n[1])), house[2], house[3] + Math.max(0, ...names.map((n) => n[0]))]], -.2, 0, .22), ...box(inside, 0, 1.1, .1)];
+      F.pts = [...box([[house[0], house[1] + Math.min(0, ...names.map((n) => n[1])), house[2], house[3] + Math.max(0, ...names.map((n) => n[0]))]], -.2, 0, .22), ...box(inside, 0, Math.max(1.1, cutNow), .1)];
       const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
         (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
       outline.push(...[...(F.f ? [] : box(all, F.ground.base, .55 + Math.max(0, ...F.ground.yards.flatMap((yard) => [yard.up,yard.slope?.end??yard.up])), .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
@@ -1041,28 +1104,83 @@ export function createHouse(app) {
 
   /* ---------- The new look, switched on in Settings: solid walls, a small orb out of the way, floors and styles to pick ---------- */
   const solid = () => app.solid?.() === true;
-  let chosen = {style:"neon", names:true, buttons:true}, floorShown = null, looked = false;
-  try { chosen = {...chosen, ...JSON.parse(localStorage.getItem(LOOK_KEY) || "{}")}; } catch { /* storage switched off: the choice lasts while the page does */ }
+  let chosen = {style:"neon", walls:"half", sunset:false, furniture:true, labels:"names", buttons:true}, floorShown = null, looked = false;
+  try {
+    const kept = JSON.parse(localStorage.getItem(LOOK_KEY) || "{}");
+    if (kept.names === false) kept.labels = "off";   // the switch this screen had before
+    delete kept.names;
+    chosen = {...chosen, ...kept};
+  } catch { /* storage switched off: the choice lasts while the page does */ }
+  let cutNow = CUT, builtAs = "", swatchesDue = false, picturesDue = true, floorPics = [];
+  const wanted = () => solid() ? {cut:CUTS[chosen.walls] || CUT, furniture:chosen.furniture !== false} : {cut:CUT, furniture:true};
+  const styleNow = () => chosen.sunset && states()["sun.sun"]?.state === "below_horizon" ? "warm" : chosen.style;
   function dress() {
-    const on = solid(), style = LOOKS.findIndex(([key]) => key === chosen.style), number = on ? Math.max(0, style) + 1 : 0;
+    const on = solid(), style = LOOKS.findIndex(([key]) => key === styleNow()), number = on ? Math.max(0, style) + 1 : 0;
+    if (uni.uLook.value !== number) picturesDue = true;
     uni.uLook.value = number;
     for (const F of FL) F.u.uFade.value = number === 1 || number === 2 ? .45 : 1;
     stage.classList.toggle("solid", on);
     stage.dataset.look = on ? LOOKS[number - 1][0] : "";
-    stage.classList.toggle("no-names", on && !chosen.names);
+    stage.classList.toggle("no-names", on && chosen.labels === "off");
     stage.classList.toggle("no-buttons", on && !chosen.buttons);
-    if (on !== looked) { looked = on; if (!on) { floorShown = null; lookMenu(false); } layout(); }
+    const shape = JSON.stringify(wanted());
+    if (FL.length && shape !== builtAs) { build(); dress(); layout(); for (const F of FL) Object.assign(F.c, F.g); }
+    if (on !== looked) { looked = on; if (!on) { floorShown = null; lookMenu(false); findMenu(false); } layout(); }
   }
   function lookMenu(open) {
     const menu = $("look-menu"), picked = (yes) => `aria-pressed="${Boolean(yes)}"`;
     menu.hidden = !open;
     $("looks").setAttribute("aria-expanded", String(open));
-    menu.innerHTML = open ? `${LOOKS.map(([key, name]) => `<button type="button" data-style-to="${key}" ${picked(chosen.style === key)}><i data-swatch="${key}"></i><span>${name}</span></button>`).join("")}<hr><button type="button" data-show="names" ${picked(chosen.names)}><span>Room names</span></button><button type="button" data-show="buttons" ${picked(chosen.buttons)}><span>Device buttons</span></button>` : "";
+    if (!open) { menu.innerHTML = ""; return; }
+    const segment = (name, key, list) => `<div class="opt"><span>${name}</span><span class="seg" role="group" aria-label="${name}">${list.map(([value, words]) => `<button type="button" data-set="${key}" data-value="${value}" ${picked(chosen[key] === value)}>${words}</button>`).join("")}</span></div>`;
+    const toggle = (name, key) => `<button type="button" class="opt" data-show="${key}" ${picked(chosen[key])}><span>${name}</span><u></u></button>`;
+    menu.innerHTML = `<h3>Look</h3><div class="styles">${LOOKS.map(([key, name]) => `<button type="button" data-style-to="${key}" ${picked(chosen.style === key)}><canvas data-swatch="${key}" width="184" height="128"></canvas><span>${name}</span></button>`).join("")}</div>`
+      + segment("Walls", "walls", WALLS_HIGH) + toggle("Change to Warm home after sunset", "sunset") + toggle("Furniture", "furniture") + toggle("Device buttons on the house", "buttons") + segment("Labels", "labels", LABELS);
+    swatchesDue = true; wake();
   }
   function choose(change) {
     chosen = {...chosen, ...change};
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(chosen)); } catch { /* it lasts while the page does */ }
-    dress(); lookMenu(true); wake();
+    picturesDue = true;
+    dress(); paint(); lookMenu(true); wake();
+  }
+  /* part of the picture just drawn, copied out: the style pictures in Look and the floor pictures down the side */
+  function cropOf(floors) {
+    const ratio = gl.getPixelRatio(), points = [];
+    for (const F of floors) {
+      F.group.updateMatrixWorld();
+      for (const p of F.pts) { v3.set(...p).applyMatrix4(F.group.matrixWorld).project(cam); points.push([(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * V]); }
+    }
+    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), x = Math.max(0, Math.min(...xs)), y = Math.max(0, Math.min(...ys));
+    return [x * ratio, y * ratio, Math.max(1, Math.min(W, Math.max(...xs)) - x) * ratio, Math.max(1, Math.min(V, Math.max(...ys)) - y) * ratio];
+  }
+  function copyTo(target, [x, y, w, h]) {
+    const ctx = target.getContext("2d"), k = Math.min(target.width / w, target.height / h);
+    ctx.clearRect(0, 0, target.width, target.height);
+    ctx.drawImage(canvas, x, y, w, h, (target.width - w * k) / 2, (target.height - h * k) / 2, w * k, h * k);
+  }
+  function takePictures() {   // straight after a draw, while the picture is still there to copy
+    const shown = FL.filter((F) => F.c.d > .5);
+    if (!shown.length) return;
+    if (swatchesDue) {
+      swatchesDue = false;
+      const now = uni.uLook.value, faded = FL.map((F) => F.u.uFade.value), crop = cropOf(shown.slice(0, 1));
+      for (const target of $("look-menu").querySelectorAll("canvas[data-swatch]")) {
+        const number = LOOKS.findIndex(([key]) => key === target.dataset.swatch) + 1;
+        uni.uLook.value = number;
+        for (const F of FL) F.u.uFade.value = number === 3 ? 1 : .45;
+        gl.render(scene, cam); copyTo(target, crop);
+      }
+      uni.uLook.value = now; FL.forEach((F, i) => F.u.uFade.value = faded[i]);
+      gl.render(scene, cam);
+    }
+    if (picturesDue && !$("floors").hidden && shown.length === FL.length && !shut && !focus && floorShown == null) {
+      picturesDue = false;
+      const target = document.createElement("canvas");
+      target.width = 240; target.height = 120;
+      floorPics = [null, ...FL].map((F) => { copyTo(target, cropOf(F ? [F] : FL)); return target.toDataURL(); });
+      floorRail();
+    }
   }
   /* which floor the open house shows: the one picked on screen, else the card's own. Anything being shown to somebody brings back them all */
   function onlyFloor() {
@@ -1074,8 +1192,9 @@ export function createHouse(app) {
     const on = solid() && !narrow && !shut && !focus && !replay && !idling && FL.length > 1 && app.houseFloor?.() == null, rail = $("floors");
     rail.hidden = !on;
     if (!on) return;
-    const button = (to, words) => `<button type="button" data-floor-to="${to}" aria-pressed="${String(floorShown ?? "all") === String(to)}">${words}</button>`;
-    const made = button("all", "<span>All floors</span>") + FL.slice().reverse().map((F) => button(F.f, own(home.floors[F.f]?.name || F.f + 1))).join("");
+    const button = (to, words, pic) => `<button type="button" data-floor-to="${to}" aria-pressed="${String(floorShown ?? "all") === String(to)}">${pic ? `<img alt="" src="${pic}">` : ""}${words}</button>`;
+    const made = button("all", `<span>${FL.length === 2 ? "Both floors" : "All floors"}</span>`, floorPics[0]) + FL.map((F) => button(F.f, own(home.floors[F.f]?.name || F.f + 1), floorPics[F.f + 1])).join("")
+      + (mains.some((room) => room.out) ? `<button type="button" class="gardens" data-gardens>${tool_icon("home")}<span>Gardens</span></button>` : "");
     if (rail._s !== made) { rail._s = made; rail.innerHTML = made; }
   }
 
@@ -1107,14 +1226,27 @@ export function createHouse(app) {
   const NAME = 1.15, AHEAD = 2;   // metres left clear beside the open house for a garden's name
   const gardens = () => shut || Boolean(focus?.out);   // the open house is only its rooms: a garden shows once it is tapped, or on the shut house
   const place = (id, style) => { const node = $(id); if (node._at !== style) node.style.cssText = node._at = style; };
+  /* a dashboard card for one room (house_room: its area or its name) stays in that room, for a tablet in a bedroom */
+  const onlyRoom = () => {
+    const want = String(app.houseRoom?.() || "").toLowerCase();
+    return want ? mains.find((room) => !room.out && (String(room.area || "").toLowerCase() === want || room.name.toLowerCase() === want)) : null;
+  };
   function layout() {
     if (!W || !FL.length) return;
+    const one = replay ? null : onlyRoom();
+    if (one) { if (focus !== one) { focus = one; near = false; } shut = false; }
+    stage.classList.toggle("one-room", Boolean(one));
     const bare = lens === "light" || idling, day = $("day").hidden ? 0 : 1;
     const foot = idling ? 90 : (narrow ? bare ? 178 : 268 : squat && (bare || watching()) ? 150 : 274) - (day ? 0 : 50), top = squat ? 92 : W > 1500 ? 140 : 118;
     stage.classList.toggle("no-day", !day);
     // the new look keeps the orb small, in the bottom corner, and gives the house the room
     const dock = solid() && !narrow, corner = () => { const r = clamp(Math.min(W, V) * .085, 40, 72); return {x:W - r * 1.13 - 22, y:V - (day ? 138 : 88) - r * 1.13, r}; };
     stage.classList.toggle("tale", Boolean(replay?.tale));
+    const rail = dock && !focus && !replay && !idling, beside = rail ? 190 : 0;
+    stage.classList.toggle("with-tools", rail); $("tools").hidden = !rail;
+    $("safety").hidden = !safetyTool();
+    const foldWords = `<span>${shut ? "Open" : "Close"}</span>`;
+    if ($("foldt")._w !== foldWords) { $("foldt")._w = foldWords; $("foldt").innerHTML = tool_icon("home") + foldWords; }
     if (replay?.tale) layTale();
     else if (focus && near) {   // stood inside it: the room fills the screen, and a finger turns it
       const box = [narrow ? 14 : 30, narrow ? 130 : top - 10, W - (narrow ? 14 : 30), V - (narrow ? 150 : squat ? 90 : 140)], tall = [0, 1.15];
@@ -1129,14 +1261,14 @@ export function createHouse(app) {
       const s = Math.min(wide / 3.4, wide / (c - a + .6), tall / ((d - b) * Math.sin(tilt) + 1.1)), px = narrow ? W / 2 : W * .31, py = narrow ? V * .33 : V * (squat ? .4 : .47);
       const cx = (a + c) / 2, cz = (b + d) / 2, X = cx * Math.cos(yaw) + cz * Math.sin(yaw), Z = -cx * Math.sin(yaw) + cz * Math.cos(yaw);
       for (const G of FL) Object.assign(G.g, G === F ? {x:px - W / 2 - X * s, y:V / 2 - py + Z * Math.sin(tilt) * s, s, a:tilt, b:yaw, d:1} : {d:0});
-      orb = narrow ? {x:W - 62, y:V * .52 + 46, r:44} : dock ? {x:W * .9, y:V * .235, r:Math.min(V * .065, 60)} : {x:W * .885, y:V * .25, r:Math.min(V * .1, 105)};
+      orb = narrow ? {x:W - 62, y:V * .52 + 46, r:44} : dock ? corner() : {x:W * .885, y:V * .25, r:Math.min(V * .1, 105)};
       uni.uM.value = s;
     } else if (shut) {
       const sheet = why && !narrow ? Math.min(V * .52, 460) + 6 : 0, low = Math.min(V - sheet, idling ? V - foot : V - (bare && !narrow ? 158 - (day ? 0 : 50) : foot) - 30), tilt = narrow ? .5 : .44;
       if (narrow) { const r = Math.min(V * .066, 62); orb = {x:W / 2, y:152 + r, r}; }
       else if (dock) orb = corner();
       else { const r = Math.min((low - top) * .4, W * .135); orb = {x:Math.max(W * .2, r * 1.15 + 18), y:(top + low) / 2, r}; }
-      shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : dock ? [26, top, orb.x - orb.r * 1.13 - 10, low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
+      shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : dock ? [26, top, Math.min(orb.x - orb.r * 1.13 - 10, W - beside), low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
       skyKept = Boolean(bodies); skyTop = narrow ? shutBox[1] : top - (squat ? 24 : 40);
       if (skyKept) shutBox[1] = skyTop + Math.min(narrow ? 60 : squat ? 56 : 96, Math.max(0, (low - skyTop) * .35));   // room for a cloud above the ridge
       const g = fit(outline, tilt, spin, shutBox);
@@ -1167,7 +1299,7 @@ export function createHouse(app) {
         };
         // beside the orb, or above it: whichever draws the floors bigger
         const size = (plan) => Math.min(...plan.flatMap(([some, area]) => stack(some, area)).map(([F, box]) => fit(F.pts, tilt, side(F), box).s));
-        const plans = [inBox([orb.x - orb.r * 1.13 - 10, V - foot]), inBox([W - 16, Math.min(V - foot, orb.y - orb.r * 1.13 - 8)])];
+        const plans = [inBox([Math.min(orb.x - orb.r * 1.13 - 10, W - beside - 16), V - foot]), inBox([W - beside - 16, Math.min(V - foot, orb.y - orb.r * 1.13 - 8)])];
         columns = size(plans[0]) >= size(plans[1]) ? plans[0] : plans[1];
       } else if (narrow) {
         const r = Math.min(V * .066, 62);
@@ -1200,12 +1332,13 @@ export function createHouse(app) {
     $("state").hidden = !!focus || Boolean(replay?.tale) || narrow || orb.y + orb.r + 58 > V - (shut ? 158 : 262);
     place("now", dock && !replay?.tale && !focus ? `left:50%;top:${V - (day ? 184 : 134)}px` : `left:${orb.x}px;top:${orb.y + orb.r + (narrow ? -20 : 14)}px`);
     floorRail();
-    $("looks").hidden = !solid() || narrow || Boolean(focus || replay || idling);
-    if ($("looks").hidden && !$("look-menu").hidden) lookMenu(false);
+    if (!rail && !$("look-menu").hidden) lookMenu(false);
+    if (!rail && !$("find-menu").hidden) findMenu(false);
     const drop = day ? 0 : 50;
     place("shelf", narrow ? `bottom:${176 - drop}px;height:84px` : `bottom:${152 - drop}px;height:116px${dock && !replay?.tale ? `;right:${Math.round(W - orb.x + orb.r * 1.13 + 6)}px` : ""}`);   // it stops short of the orb
 
     place("open", narrow ? `left:16px;right:16px;top:${V * .52}px;bottom:${180 - drop}px;overflow:auto`
+      : solid() ? `left:${W * .57}px;width:${Math.min(W * .36, 600)}px;top:124px;max-height:${Math.max(240, (orb.y - orb.r * 1.13) - 132)}px;overflow:hidden auto`   // the room's panel, down the right over the orb
       : `left:${W * .57}px;width:${Math.min(W * .36, 600)}px;top:${V * .36}px;max-height:${V * .64 - 146}px;overflow:hidden auto`);
     drawSky();
     wake();
@@ -1312,7 +1445,8 @@ export function createHouse(app) {
       if ((narrow || squat) && big < (squat ? 7 : 3)) continue;
       const v = degrees(room), age = moved(room);
       let info = "";
-      if (lens === "warmth") info = v == null ? "" : `<i data-no-i18n>${number(v)}°</i>`;
+      if (lens === "warmth" || lens === "light" && solid() && chosen.labels === "temperature") info = v == null ? "" : `<i data-no-i18n>${number(v)}°</i>`;
+      else if (lens === "humidity") { const wet = dampness(room); info = wet == null ? "" : `<i data-no-i18n>${number(wet, 0)}%</i>`; }
       else if (lens === "power") info = (usage?.rooms.get(room.id) ?? 0) >= .5 ? `<i data-no-i18n>${amount(usage.rooms.get(room.id))}</i>` : "";
       else if (narrow) info = "";
       else if (lens === "light" && live()) {
@@ -1516,7 +1650,7 @@ export function createHouse(app) {
     for (const q of ["x", "y", "r"]) { const n = mix(orbNow[q], orb[q], k); if (Math.abs(n - orb[q]) > .2) move = true; orbNow[q] = n; }
     placeOrb();
     uni.uRain.value = mix(uni.uRain.value, raining() ? 1 : 0, quick);
-    const open = openNow(), strength = lens === "light" || focus || pretend || dayAt !== null || lens === "more" && !tool ? 1 : lens === "warmth" ? .16 : .34;
+    const open = openNow(), strength = lens === "light" || focus || pretend || dayAt !== null || lens === "more" && !tool ? 1 : lens === "warmth" || lens === "humidity" ? .16 : .34;
     for (const F of FL) {
       F.glow.start();
       F.lamps.forEach((source, i) => {
@@ -1576,6 +1710,7 @@ export function createHouse(app) {
     placeTags();
     if (move) wake();
     gl.render(scene, cam);
+    if (swatchesDue || picturesDue && !move) takePictures();
   }
   /* an open window: its frame, and a sash standing well out from it. A wide one opens at both ends, as they do. */
   function drawSash(L, o, q, y0, y1, pulse) {
@@ -1621,7 +1756,7 @@ export function createHouse(app) {
     const light = [0, 0, 0], room = whole(o.room);
     F.lamps.forEach((source, i) => { if (whole(source.room) === room) { const v = F.u.uL.value[i]; light[0] = Math.min(1.4, light[0] + v.x); light[1] = Math.min(1.4, light[1] + v.y); light[2] = Math.min(1.4, light[2] + v.z); } });
     const open = garage && o.shut < .98;
-    drawBlind(o, {L:F.live, S:F.slats, q, a:o.a, b:o.b, y0, y1:walls ? y1 : o.door && !garage ? 1.25 : garage ? 1.05 : 1.27, shut:o.shut, tilt:o.tilt, light, outside:walls, glow:open ? HEED.map((c) => c * (.6 + .4 * pulse)) : CY});
+    drawBlind(o, {L:F.live, S:F.slats, q, a:o.a, b:o.b, y0, y1:walls || cutNow > 1.5 ? y1 : (o.door && !garage ? 1.25 : garage ? 1.05 : 1.27) * Math.min(1, cutNow / CUT), shut:o.shut, tilt:o.tilt, light, outside:walls, glow:open ? HEED.map((c) => c * (.6 + .4 * pulse)) : CY});
   }
   /* a gate: posts, two rails, bars and a brace, swung out when its sensor says it is open */
   function drawGate(L, o, q, ajar, pulse) {
@@ -1645,7 +1780,10 @@ export function createHouse(app) {
       o.swing = o.swing == null || Math.abs(o.swing - to) < .01 ? to : (wake(), mix(o.swing, to, quick * .45));
       const ajar = o.swing > 0;
       const q = (m, y, e = 0) => o.ns ? [m, y + o.lift, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y + o.lift, m];
-      const y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.low ? 1 : o.door ? 1.05 : 1.2;
+      let y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.low ? 1 : o.door ? 1.05 : 1.2;
+      const tall = cutNow > 1.5, part = Math.min(1, cutNow / CUT);   // in the open house a window and a door are as high as its walls
+      if (!walls && !o.low && tall) { y0 = o.door ? .01 : .9; y1 = 2; }
+      else if (!walls && !o.low) { y0 = o.door ? .01 : y0 * part; y1 *= part; }
       if (o.gate) { drawGate(L, o, q, ajar, pulse); continue; }
       if (o.blind || garage) hang(F, o, q, y0, y1, walls, pulse);
       if (garage) continue;
@@ -1849,6 +1987,10 @@ export function createHouse(app) {
       const elsewhere = usage.rooms.get("") || 0;
       return `${own(amount(usage.total))} ${line(live() ? "in use now, of what is measured." : "on average that hour, of what is measured.")} ${priced(usage.total)}${elsewhere >= 1 && !narrow ? ` · ${line("Not in a room")} ${own(amount(elsewhere))}` : ""}`;
     }
+    if (lens === "humidity") {
+      const wet = mains.filter((room) => dampness(room) != null).sort((a, b) => dampness(b) - dampness(a))[0];
+      return wet ? `${line("Dampest room")} ${own(`${wet.name} ${number(dampness(wet), 0)}%`)}` : line("unknown");
+    }
     if (lens === "warmth") return coldest.length ? `${leaks.length ? `${line("Heat is getting out.")} ${own(leaks.map((row) => row.name).join(", "))}. ` : ""}${line("Coolest room")} ${own(`${coldest[0].name} ${number(degrees(coldest[0]))}°`)}` : line(mains.some((room) => room.temps.length) ? "unknown" : "No room has a temperature sensor.");
     const wet = sky.rain > .02 && open.filter((contact) => contact.opening && !contact.opening.door && !contact.opening.inner);
     if (lens === "light" && wet?.length) rows.push(line("It’s raining in."));
@@ -1979,10 +2121,12 @@ export function createHouse(app) {
   function opened() {
     if (!focus) return "";
     const v = degrees(focus), age = moved(focus), lamps = lampsIn(focus), things = thingsIn(focus), mine = worksIn(focus), using = usage?.rooms.get(focus.id) || 0, seenHere = focusVisits(), notes = remembered().filter((item) => item.room === focus && !item.pinned);
-    return `<div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p>${using >= .5 ? `<p class="using" style="--c:${css(effort(load(using)), .25)}">${picture("power")}<b data-no-i18n>${amount(using)}</b> ${priced(using)}</p>` : ""}${sunlit().includes(focus) ? `<p class="using sun">${picture("sun")}<span>The sun is shining in</span></p>` : ""}<small id="room-occupancy" data-no-i18n hidden></small></div>
-      ${mine.length ? `<div class="things">${mine.map((work) => { const on = isOn(work), run = runOf(work), more = on && run?.done_about ? `<small>${line("done about")} ${own(run.done_about)}</small>` : on && work.kind === "tv" && live() && states()[work.id]?.attributes?.media_title ? `<small>${own(states()[work.id].attributes.media_title)}</small>` : ""; return `<button type="button" class="${on ? "on" : ""}" data-press="${esc(work.piece)}" aria-pressed="${on}">${kindPicture(work)}<span>${own(work.name)}${more}</span></button>`; }).join("")}</div>` : ""}
-      ${lamps.map((lamp) => dimmer(lamp, wants("moods"))).join("")}
-      ${withCover().filter((opening) => whole(opening.room) === focus).map((opening) => `<div class="blinds"><p>${blindPicture(opening)}${own(opening.name)}<small>${blindSays(opening.cover)}</small></p>${blindTools(opening)}</div>`).join("")}
+    const wet = wants("humidity") ? dampness(focus) : null;
+    const pieces_ = mine.length ? `<div class="things">${mine.map((work) => { const on = isOn(work), run = runOf(work), more = on && run?.done_about ? `<small>${line("done about")} ${own(run.done_about)}</small>` : on && work.kind === "tv" && live() && states()[work.id]?.attributes?.media_title ? `<small>${own(states()[work.id].attributes.media_title)}</small>` : ""; return `<button type="button" class="${on ? "on" : ""}" data-press="${esc(work.piece)}" aria-pressed="${on}">${kindPicture(work)}<span>${own(work.name)}${more}</span></button>`; }).join("")}</div>` : "";
+    const lights = lamps.map((lamp) => dimmer(lamp, wants("moods"))).join("");
+    const blinds = withCover().filter((opening) => whole(opening.room) === focus).map((opening) => `<div class="blinds"><p>${blindPicture(opening)}${own(opening.name)}<small>${blindSays(opening.cover)}</small></p>${blindTools(opening)}</div>`).join("");
+    return `${solid() ? `<button type="button" class="shut-card" data-back aria-label="Back to the house">×</button>` : ""}<div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${wet == null ? "" : `<b data-no-i18n>${number(wet, 0)}%</b> <span>humidity</span> `}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p>${using >= .5 ? `<p class="using" style="--c:${css(effort(load(using)), .25)}">${picture("power")}<b data-no-i18n>${amount(using)}</b> ${priced(using)}</p>` : ""}${sunlit().includes(focus) ? `<p class="using sun">${picture("sun")}<span>The sun is shining in</span></p>` : ""}<small id="room-occupancy" data-no-i18n hidden></small></div>
+      ${solid() ? lights + blinds + pieces_ : pieces_ + lights + blinds}
       ${things.length ? `<div class="things">${things.map((row) => { const on = stateOf(row.id) === "on"; return `<button type="button" class="${on ? "on" : ""}" data-flip="${esc(row.id)}" aria-pressed="${knownState(row) ? on : "mixed"}">${pictured(row)}${own(row.name)}${knownState(row) ? "" : line("unknown")}</button>`; }).join("")}</div>` : ""}
       ${focus.cameras.length ? `<div class="cams">${focus.cameras.map(cameraTile).join("")}</div>` : ""}
       ${seenHere.length ? `<div class="visits">${seenHere.map(visitButton).join("")}</div>` : ""}
@@ -1999,7 +2143,7 @@ export function createHouse(app) {
     if (!live() || focus.out && !lampsIn(focus).length) return "";
     const lamps = lampsIn(focus).filter((lamp) => !DOWN.includes(states()[lamp.id]?.state)), scenes = wants("moods") && !forGuests() ? scenesOf(hass(), focus) : [], row = speakerIn(focus), here = row && states()[row.id];
     const away = [...playing.values()].filter((one) => one.room !== focus.id && handover(hass(), one, players, focus.id)), to = row && playing.has(focus.id) ? goesTo(row) : [], notes = notesIn(focus), mediaAction = speakerTap(here?.state,here?.attributes);
-    return (wants("moods") && (lamps.some((lamp) => canDim(states()[lamp.id])) || scenes.length) ? `<div class="chips">${lamps.some((lamp) => canDim(states()[lamp.id])) ? MOODS.map(([key, name]) => `<button type="button" class="pill" data-mood="${key}">${name}</button>`).join("") : ""}${scenes.map((scene) => `<button type="button" class="pill" data-scene="${esc(scene.id)}">${own(scene.name)}</button>`).join("")}</div>` : "")
+    return (wants("moods") && (lamps.some((lamp) => canDim(states()[lamp.id])) || scenes.length) ? `<div class="chips">${lamps.some((lamp) => canDim(states()[lamp.id])) ? MOODS.map(([key, name]) => `<button type="button" class="pill" data-mood="${key}">${name}</button>`).join("") : ""}${scenes.map((scene) => `<button type="button" class="pill" data-scene="${esc(scene.id)}">${own(scene.name)}</button>`).join("")}${solid() && lamps.some(lit) ? `<button type="button" class="pill" data-room-off>Lights off</button>` : ""}</div>` : "")
       + (here ? `<div class="tune">${picture("music")}<p><b data-no-i18n>${esc(here.attributes?.media_title || row.name)}</b><small data-no-i18n>${esc(here.attributes?.media_artist || row.name)}</small></p><button type="button" class="round" data-sound="${esc(row.id)}" aria-label="${mediaAction === "pause" ? "Pause" : mediaAction === "play" ? "Play" : "More details"}">${picture(mediaAction === "info" ? "speaker" : mediaAction)}</button>${Number.isFinite(here.attributes?.volume_level) ? `<input type="range" min="0" max="100" value="${Math.round(here.attributes.volume_level * 100)}" data-volume="${esc(row.id)}" aria-label="Volume">` : ""}</div>` : "")
       + (to.length ? `<div class="chips"><span>Move it to</span>${to.map((room) => `<button type="button" class="pill" data-sound-to="${esc(room.id)}">${own(room.name)}</button>`).join("")}</div>` : "")
       + (away.length && !playing.has(focus.id) ? `<div class="chips">${away.map((one) => `<button type="button" class="pill" data-bring="${esc(one.room)}">${picture("music")}<span>Bring the music here from</span> ${own(roomOf(one.room).name)}</button>`).join("")}</div>` : "")
@@ -2086,7 +2230,7 @@ export function createHouse(app) {
     $("energy-today").hidden = !dailyKnown;
     const next = ahead().find((row) => row.alarm);
     put("next", live() && next ? `Alarm <span data-no-i18n>${clockAt(next.at)}</span>` : out ? "Outside" : "");
-    for (const button of $("lens").children) { button.setAttribute("aria-pressed", button.dataset.lensTo === lens); const to = button.dataset.lensTo; button.hidden = to === "power" ? !meters.length || forGuests() : to === "more" ? !tools().length : ["watch", "mind"].includes(to) && forGuests(); }
+    for (const button of $("lens").children) { button.setAttribute("aria-pressed", button.dataset.lensTo === lens); const to = button.dataset.lensTo; button.hidden = to === "humidity" ? !damper() : to === "power" ? !meters.length || forGuests() : to === "more" ? !tools().length : ["watch", "mind"].includes(to) && forGuests(); }
     for (const button of $("modes").querySelectorAll("[data-quick]")) {
       const key = button.dataset.quick, state = key === "security" ? states()[list(profile().alarm)[0]] : app.sensor(key);
       button.hidden = key === "security" ? list(profile().alarm).length !== 1 : !state?.entity_id?.startsWith("switch.");
@@ -2251,6 +2395,7 @@ export function createHouse(app) {
   root.addEventListener("pointerdown", (event) => {
     closing = app.closeDrawer();
     if (!$("look-menu").hidden && !event.target.closest?.("#look-menu, #looks")) { lookMenu(false); closing = true; }
+    if (!$("find-menu").hidden && !event.target.closest?.("#find-menu, #finds")) { findMenu(false); closing = true; }
     if (idling) { idling = false; closing = true; layout(); paint(); }   // nobody was here: the first touch only wakes it
     if (card && !event.target.closest?.("#card")) { card = null; closing = true; paint(); }
     if (why && !event.target.closest?.("#why")) { closing = true; whyOver(); }
@@ -2275,9 +2420,14 @@ export function createHouse(app) {
     else if (x.tellTo) story.go(+x.tellTo);
     else if ("tell" in x) tellKey(x.tell);
     else if (button.id === "talk") app.talk();
-    else if (button.id === "looks") lookMenu($("look-menu").hidden);
+    else if (button.id === "looks") { findMenu(false); lookMenu($("look-menu").hidden); }
+    else if (button.id === "finds") { lookMenu(false); findMenu($("find-menu").hidden); }
+    else if (button.id === "safety") openToolFor(safetyTool());
     else if (x.styleTo) choose({style:x.styleTo});
+    else if (x.set) choose({[x.set]:x.value});
     else if (x.show) choose({[x.show]:!chosen[x.show]});
+    else if ("gardens" in x) { const yards = mains.filter((room) => room.out); look(yards.find((room) => !inFront(home, room)) || yards[0]); }
+    else if (x.found) flyTo(found[+x.found]);
     else if (x.floorTo) { floorShown = x.floorTo === "all" ? null : +x.floorTo; layout(); paint(); }
     else if ("fold" in x) fold();
     else if (button.id === "clock") fold();
@@ -2296,6 +2446,7 @@ export function createHouse(app) {
     else if (x.forget) { if (mayEditViews()) { views.splice(+x.forget, 1); keepViews(); } }
     else if ("keep" in x) { if (mayEditViews() && views.length < 8) { const view = lastView || {...viewNow(), lens:"light"}; views.push({...view, name:nameView(view)}); keepViews(); } }
     else if (x.mood) setMood(focus, x.mood);
+    else if ("roomOff" in x) { for (const lamp of lampsIn(focus).filter(lit)) send(lamp.id, false); paint(); }
     else if (x.scene) { call("scene", "turn_on", {entity_id:x.scene}).catch(failed); fire("lights"); }
     else if (x.soundTo) { if (playing.has(focus?.id)) moveMusic(playing.get(focus.id), roomOf(x.soundTo)); }
     else if (x.bring) { if (playing.has(x.bring)) moveMusic(playing.get(x.bring), focus); }
@@ -2515,7 +2666,7 @@ export function createHouse(app) {
     const text = $("q").value.trim();
     if (!text) return $("q").focus();
     $("q").value = ""; $("q").blur();
-    ask(text);
+    if (!whereIs(text)) ask(text);
   });
 
   /* touching the model: tap a room for its lights, slide along it to dim them; shut, drag to turn it and tap to open it */
@@ -2698,7 +2849,7 @@ export function createHouse(app) {
   function note() {
     const p = profile(), cameras = list(p.cameras);
     minded = new Set([...watched(), ...home.looseLamps.map((row) => row.id), ...home.looseThings.map((row) => row.id), ...mains.flatMap((room) => room.temps),
-      ...list(p.climate), ...works.map((work) => work.id), ...cameras, ...cameras.map(personSensor), ...list(p.alarm), ...list(p.speakers), ...Object.values(p.sensors || {}).filter(Boolean), ...players.map((player) => player.id), ...bells]);
+      ...list(p.climate), ...works.map((work) => work.id), ...cameras, ...cameras.map(personSensor), ...list(p.alarm), ...list(p.speakers), ...Object.values(p.sensors || {}).filter(Boolean), ...players.map((player) => player.id), ...bells, "sun.sun"]);
     people = Object.keys(states()).filter((id) => id.startsWith("person."));
     alarms = Object.keys(states()).filter((id) => id.startsWith("binary_sensor.") && ["smoke", "gas", "carbon_monoxide", "moisture"].includes(states()[id].attributes?.device_class));
   }
@@ -2773,7 +2924,7 @@ export function createHouse(app) {
       tags.clear();
       settleWorks(); settlePlayers();
       routes = wants("safety") ? waysOut(home) : [];
-      if (lens === "power" && !meters.length || lens === "more" && !tools().length || asGuests && !["light", "warmth"].includes(lens)) lens = "light";
+      if (lens === "humidity" && !damper() || lens === "power" && !meters.length || lens === "more" && !tools().length || asGuests && !["light", "warmth", "humidity"].includes(lens)) lens = "light";
       note(); hangPhotos();
       build(); dress(); settleKnown(); refreshPast(); layout();
       strollers.again(); hearPeople();
