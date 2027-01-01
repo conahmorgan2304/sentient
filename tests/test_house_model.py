@@ -51,6 +51,37 @@ def test_a_room_is_learned_and_checked_on_days_it_never_saw() -> None:
     assert room.error < 0.3 < room.nothing and room.checks >= thermal.MIN_CHECKS
 
 
+def test_daily_room_pattern_recovers_a_previously_unqualified_fit():
+    rng = random.Random(19)
+    outside = {h: 7 + 2 * math.sin(h / 35) for h in range(336)}
+    on = {h: float(rng.random() < .35) for h in outside}
+    temps, temp = {}, 19.0
+    for h in outside:
+        temps[h] = temp + rng.uniform(-.03, .03)
+        temp += .025 * (outside[h] - temp) + .8 * (on[h] + on.get(h + 1, 0)) / 2 + math.sin(math.tau * h / 24)
+    assert thermal.learn(temps, outside, on)[0] is None
+    model, why = thermal.learn(temps, outside, on, daily_patterns=True)
+    assert why == "learned" and model.checks >= thermal.MIN_CHECKS
+    assert model.daily_sin == pytest.approx(1.0, abs=.05)
+    assert model.error < .25 and model.error < model.nothing * thermal.BETTER_THAN_NOTHING
+
+
+def test_room_pattern_uses_absolute_hour_and_preserves_old_models():
+    old = thermal.Room(.03, 1.2, 0, 0, 300, .2, .8, 50)
+    old_fields = old.dump()
+    for key in ("daily_sin", "daily_cos", "daily2_sin", "daily2_cos"):
+        old_fields.pop(key)
+    assert thermal.Room(**old_fields) == old
+    cycle = thermal.Room(**old_fields, daily_sin=.3)
+    morning = thermal.look_ahead(old, {"a": cycle}, {"a": 20}, 20, lambda _: 20, lambda _: None, 1,
+                                start_hour=6)
+    evening = thermal.look_ahead(old, {"a": cycle}, {"a": 20}, 20, lambda _: 20, lambda _: None, 1,
+                                start_hour=18)
+    assert morning["rooms"]["a"][-1] > 20 > evening["rooms"]["a"][-1]
+    assert morning["zone"] == evening["zone"]
+    assert morning["hours_on"] == evening["hours_on"] == 0
+
+
 def test_a_rooms_own_heater_is_told_apart_from_the_main_heating() -> None:
     temps, outside, on, extra = made_up(24 * 14, own=True)
     room, _ = thermal.learn(temps, outside, on, extra)
@@ -65,6 +96,8 @@ def test_nothing_is_claimed_without_evidence() -> None:
     rng = random.Random(1)
     room, why = thermal.learn({h: 18 + rng.uniform(-2, 2) for h in temps}, outside, on)
     assert room is None and why != "learned"  # a sensor that wanders by itself is never taken for a model
+    rng = random.Random(1)
+    assert thermal.learn({h: 18 + rng.uniform(-2, 2) for h in temps}, outside, on, daily_patterns=True)[0] is None
 
 
 def test_looking_ahead_holds_the_target_and_cools_when_off() -> None:
@@ -254,3 +287,29 @@ def test_an_hour_with_a_hole_in_it_is_left_out(hass: HomeAssistant) -> None:
         states.append(hass.states.get("sensor.x"))
     out = hourly(states, lambda s: float(s.state) if s.state != "unavailable" else None, dt_util.utc_from_timestamp(370800))
     assert out == {100: 15.0, 102: 30.0}
+
+
+
+async def test_updated_fit_relearns_once_without_waiting_for_tomorrow(hass, freezer, monkeypatch):
+    from unittest.mock import AsyncMock
+    from custom_components.sentient.house_model import FIT_VERSION, HouseModel
+
+    legacy = {"learned_at": dt_util.utcnow().isoformat(), "rooms": {"lounge": {"model": TRUE.dump()}}}
+    old = HouseModel(hass, "legacy", {"house_model": True}, lambda: None)
+    monkeypatch.setattr(old._store, "async_load", AsyncMock(return_value=legacy))
+    run = AsyncMock()
+    monkeypatch.setattr(old, "_async_nightly", run)
+    await old.async_start()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    run.assert_awaited_once()
+    assert old.room("lounge") is not None  # existing evidence stays available while it refits
+    old.async_stop()
+
+    fresh = HouseModel(hass, "new", {"house_model": True}, lambda: None)
+    monkeypatch.setattr(fresh._store, "async_load", AsyncMock(return_value={**legacy, "fit_version": FIT_VERSION}))
+    run = AsyncMock()
+    monkeypatch.setattr(fresh, "_async_nightly", run)
+    await fresh.async_start()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    run.assert_not_awaited()  # ordinary reloads still do not repeatedly refit
+    fresh.async_stop()

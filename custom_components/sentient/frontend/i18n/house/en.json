@@ -1340,6 +1340,7 @@
  "Roof colours",
  "Roof panel tilt above roof (°)",
  "Room announcements show their delivery status, and door, window and light answers use more reliable readings.",
+ "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.",
  "Room handoff needs an identified Home Assistant user and device.",
  "Room humidity questions use local readings; appliance forecasts show measured accuracy and missing evidence.",
  "Room navigation buttons stay responsive while the 3D house updates.",

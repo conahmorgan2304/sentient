@@ -1,4 +1,5 @@
 {
+ "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "ঘরের পূর্বাভাস এখন নির্ভুলতা বাড়লে দৈনিক উষ্ণ ও শীতল হওয়ার ধরন শেখে এবং আপডেটের পর বিদ্যমান ঘরগুলো পুনরায় পরীক্ষা করে।",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "বন্ধ করে দেওয়া ডিভাইস সম্পর্কে সংশোধন আর সচল বিকল্প ডিভাইসের কাজ বাতিল করে না, আর শর্তসাপেক্ষ নির্দেশনা পরামর্শ হিসেবেই থাকে।",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "ড্রাইভওয়ে পরীক্ষা একই ছবি তুলনা ও বিশ্লেষণ করে, ফলে ক্যামেরায় অতিরিক্ত অনুরোধের প্রয়োজন হয় না।",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "কিছু বলার আগে নজরদারি দরজা ও জানালা আবার পরীক্ষা করে, আর পর্যালোচনার নতুন কিছু না থাকলে স্মৃতি পরীক্ষা এআই ব্যবহার করে না।",

@@ -1,4 +1,5 @@
 {
+ "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "Rumprognoser lærer nu daglige opvarmnings- og afkølingsmønstre, når de forbedrer nøjagtigheden, og kontrollerer eksisterende rum igen efter opdatering.",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "Rettelser om udgåede enheder fortryder ikke længere handlinger på deres fungerende erstatninger, og betingede instruktioner forbliver vejledende.",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "Kontrol af indkørslen sammenligner og analyserer det samme billede, så ekstra kameraforespørgsler undgås.",
  "Noticing rechecks doors and windows before speaking, and memory check-ups skip AI when there is nothing new to review.": "Observationer dobbelttjekker døre og vinduer, før der tales, og hukommelsestjek springer AI over, når intet nyt skal gennemgås.",
