@@ -5,6 +5,10 @@
 - **3D house:** the side buttons no longer cover the weather and power lines, and "Dampest room" means a room, not the garden.
 - **Edit house layout, Furnish this garden:** choose a garden and one tap puts planters, shrubs, a tree, seating, a barbecue and a bin round it, clear of the house. Move or remove any of them afterwards. It has its own switch in Settings.
 
+## 2.49.1
+
+- **Security overview:** a new list, **Leave out of the Security overview** (Settings, Safety & security), for contact sensors such as a pantry door (#650). They drop out of the overview's open, unknown and total counts, the Sentient Dashboard's perimeter, the "is the house locked up?" answer and the briefing's security line. Reminders, the check when everyone goes out, alarms, direct questions and the 3D house still include them. Empty by default.
+
 ## 2.49.0
 
 - **3D house, the menus as drawn (new look):** the Look menu shows a picture of each style and has wall height (Low, Half, Full), Warm home after sunset, Furniture, Device buttons and labels (Names, Temperature, Off). Find, Look, Safety, Dashboard and Close sit down the right; floors on the left have pictures, with a Gardens button. A room's panel has its lights, blind, devices in a grid, scenes and Lights off.

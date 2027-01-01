@@ -63,6 +63,7 @@ _ENTITY_SETTINGS = {
     "clip_cameras": {"camera"},
     "ignore_cameras": {"camera"},
     "camera_security_entries": {"binary_sensor"},
+    "perimeter_ignore": {"binary_sensor"},
     "camera_security_sensors": {"binary_sensor"},
     "camera_security_inside": {"binary_sensor"},
     "heating_entities": {"climate"},

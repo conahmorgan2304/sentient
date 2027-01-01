@@ -41,6 +41,7 @@ CONF_UTILITY_METERS = "utility_meters"
 CONF_UTILITY_FLOWS = "utility_flow_sensors"
 CONF_LEFT_OPEN_MINUTES = "left_open_minutes"
 CONF_LEFT_OPEN_IGNORE = "left_open_ignore"
+CONF_PERIMETER_IGNORE = "perimeter_ignore"  # contact sensors the Security overview leaves out
 CONF_LEAVING_CHECK = "leaving_check"
 CONF_ENERGY_PRICE = "energy_price"
 CONF_REMARK_REPEAT_HOURS = "remark_repeat_hours"  # the same remark isn't said again for this long

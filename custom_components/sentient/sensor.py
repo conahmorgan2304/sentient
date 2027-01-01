@@ -473,6 +473,8 @@ class MindSensor(_Base):
             # the totals cards show; each flagged turn is on the Mind page (sentient/mind/details)
             "reliability": {k: v for k, v in reliability.items() if k != "recent"},
             "guest_mode": rt.speech.guest_mode,
+            # contact sensors the Security overview leaves out
+            "perimeter_ignore": [e for e in rt.options.get("perimeter_ignore") or [] if e.startswith("binary_sensor.")],
             "voice_timings": [] if guest else [
                 {"total_ms": row["total_ms"], "slowest_stage": max(row["stages_ms"], key=row["stages_ms"].get, default=None)}
                 for row in timings[:10]

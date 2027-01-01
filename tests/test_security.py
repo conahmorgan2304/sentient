@@ -68,3 +68,44 @@ async def test_voice_security_omits_entities_outside_request_access(hass, hass_a
     assert report["secure"] is None and not report["open"]
     assert "outside this request's access" in report["summary"]
     assert "Private door" not in str(report) and "binary_sensor.private" not in str(report)
+
+
+async def test_overview_leaves_chosen_contacts_out_without_hiding_them_elsewhere(hass: HomeAssistant) -> None:
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.sentient.security import check_for_voice
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={
+        "persona": "Nova", "speakers": [], "perimeter_ignore": ["binary_sensor.pantry", "lock.front"],
+        "sentient_dashboard": True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set("binary_sensor.pantry", "on", {"device_class": "door", "friendly_name": "Pantry door"})
+    hass.states.async_set("binary_sensor.back_door", "off", {"device_class": "door", "friendly_name": "Back door"})
+    hass.states.async_set("lock.front", "unlocked", {"friendly_name": "Front lock"})
+    for eid in ("binary_sensor.pantry", "binary_sensor.back_door", "lock.front"):
+        async_expose_entity(hass, "conversation", eid, True)
+
+    report = await check_for_voice(hass, None)
+    assert report["open"] == []
+    assert "Pantry" not in report["summary"]
+    assert "outside this request's access" not in report["summary"]
+    # only contact sensors can be left out: a lock listed by hand still counts
+    assert [u["entity_id"] for u in report["unlocked"]] == ["lock.front"]
+    # the plain check (the leaving check, routines) still sees everything
+    assert [o["entity_id"] for o in check(hass)["open"]] == ["binary_sensor.pantry"]
+
+    mind = next(s for s in hass.states.async_all("sensor") if "perimeter_ignore" in s.attributes)
+    assert mind.attributes["perimeter_ignore"] == ["binary_sensor.pantry"]
+
+
+def test_dashboard_is_told_which_contacts_to_leave_out() -> None:
+    from custom_components.sentient.dashboard import dashboard_settings
+
+    result = dashboard_settings(
+        {"sentient_dashboard": True, "perimeter_ignore": ["binary_sensor.pantry", "binary_sensor.hidden"]},
+        lambda eid: eid != "binary_sensor.hidden")
+    assert result["settings"]["perimeter_ignore"] == ["binary_sensor.pantry"]

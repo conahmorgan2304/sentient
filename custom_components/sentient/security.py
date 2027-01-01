@@ -12,7 +12,20 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_PERIMETER_IGNORE, DOMAIN
+
 OPEN_CLASSES = {"door", "window", "garage_door", "opening"}
+
+
+def overview_ignore(hass: HomeAssistant) -> set[str]:
+    """Contact sensors chosen to stay out of "is the house locked up?" answers.
+
+    Only binary sensors: locks, covers and alarms always count. The leaving check and reminders
+    don't use this, so leaving a door out of the overview never silences an alert.
+    """
+    return {eid for entry in hass.config_entries.async_loaded_entries(DOMAIN)
+            for eid in entry.runtime_data.options.get(CONF_PERIMETER_IGNORE) or []
+            if eid.startswith("binary_sensor.")}
 
 
 def check(hass: HomeAssistant, ignore: set[str] | None = None, *,
@@ -124,7 +137,7 @@ async def check_for_voice(hass, context):
         except KeyError:  # Assist exposure data is unavailable during startup
             return False
 
-    return check(hass, visible=visible)
+    return check(hass, overview_ignore(hass), visible=visible)
 
 
 def _join(names: list[str]) -> str:

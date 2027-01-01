@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "2.50.0": [
         "In Edit house layout, one tap on Furnish this garden fills a garden with planters, shrubs and seating.",
     ],
+    "2.49.1": [
+        "Security: choose doors and windows to leave out of the overview, such as a pantry door. It's in Settings, Safety & security.",
+    ],
     "2.49.0": [
         "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.",
         "New in the 3D house: a Humidity view, and a card that shows just one room.",

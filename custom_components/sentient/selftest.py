@@ -489,7 +489,9 @@ def _room_answer(answer: str, observed: set[str], labels: set[str], tracker: str
     if re.search(r"\bphone\b", name):
         subjects.update(("the phone", "your phone", "my phone", "phone"))
     subject = r"(?:it(?:'s| is)|(?:" + "|".join(re.escape(n) for n in sorted(subjects) if n) + r")(?:'s| is))"
-    prefix = rf"(?:(?:{subject} )?(?:(?:currently|now) )?(?:located )?in |it(?:'s| is) )?"
+    # room_trackers.py answers without the AI as "The room tracker reports <name> in the <room>."
+    reported = r"the room tracker reports (?:" + "|".join(re.escape(n) for n in sorted(subjects) if n) + r") in "
+    prefix = rf"(?:{reported}|(?:{subject} )?(?:(?:currently|now) )?(?:located )?in |it(?:'s| is) )?"
     suffix = r"(?: (?:now|right now|at the moment|currently))?[.!]?"
     matches = {
         label for label in labels | observed

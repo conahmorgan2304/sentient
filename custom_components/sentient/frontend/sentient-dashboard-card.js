@@ -174,7 +174,8 @@
     }
     const lights = unique(drawerGroups.lights.flatMap((group) => group.entities));
     const devices = unique(drawerGroups.devices.flatMap((group) => group.entities));
-    const contacts = pick("contacts", [], [...list(settings.camera_security_entries), ...contactSensors]);
+    const leftOut = new Set(list(settings.perimeter_ignore));  // a dashboard's own list of contacts still wins
+    const contacts = pick("contacts", [], [...list(settings.camera_security_entries), ...contactSensors].filter((id) => !leftOut.has(id)));
     const speakers = pick("speakers", [...list(settings.default_speaker), ...list(settings.speakers)], byDomain("assist_satellite"));
     const media = pick("media", [...list(settings.media_speakers), ...list(settings.speakers)], byDomain("media_player"));
     // Optional readings, found by what they are: left out when the house has none.

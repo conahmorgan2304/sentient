@@ -393,6 +393,7 @@ from .const import (
     CONF_UTILITY_FLOWS,
     CONF_LEFT_OPEN_MINUTES,
     CONF_LEFT_OPEN_IGNORE,
+    CONF_PERIMETER_IGNORE,
     CONF_LEAVING_CHECK,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_CURRENCY,
@@ -787,6 +788,9 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
             ),
             vol.Required(CONF_LEAVING_CHECK, **d(CONF_LEAVING_CHECK, True)): selector.BooleanSelector(),
+            vol.Optional(CONF_PERIMETER_IGNORE, **d(CONF_PERIMETER_IGNORE, [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", device_class=["door", "window", "garage_door", "opening"], multiple=True)
+            ),
             vol.Optional(CONF_HEATING_ENTITIES, **d(CONF_HEATING_ENTITIES, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="climate", multiple=True)
             ),
