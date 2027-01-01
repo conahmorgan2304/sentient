@@ -1,4 +1,5 @@
 {
+ "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient undviker onödiga AI-omförsök när utgiftsgränsen är nådd eller leverantören ber om längre väntetid.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-huset uppdaterar historik och personliga uppgifter när enheter, konton eller gästläge ändras.",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind- och röstdiagnostiken uppdateras effektivare, ignorerar gamla svar och håller körningar i tidsordning.",
  "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Lokala svar håller sig inom det begärda tidsintervallet, och gästläget avbryter privata eller inaktuella svar.",

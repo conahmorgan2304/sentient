@@ -30,6 +30,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .provider_errors import provider_cooling_down
 from .numeric import finite_float
 
 from .const import (
@@ -1118,7 +1119,7 @@ _BUSY = ("503", "429", "unavailable", "high demand", "overloaded", "resource_exh
 def busy(err: BaseException) -> bool:
     """The AI service said it's busy (not that the request was wrong): worth one more try."""
     text = f"{type(err).__name__} {err}".lower()
-    return any(b in text for b in _BUSY)
+    return any(b in text for b in _BUSY) and not provider_cooling_down(text, RETRY_AFTER)
 
 
 JSON_ONLY = ("Answer with only a JSON object that matches the requested structure. "

@@ -1,4 +1,5 @@
 {
+ "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "खर्च की सीमा पूरी होने पर या प्रदाता के अधिक प्रतीक्षा करने को कहने पर Sentient अनावश्यक AI पुनः प्रयासों से बचता है।",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "डिवाइस, खाते या अतिथि मोड बदलने पर 3D घर इतिहास और व्यक्तिगत जानकारी ताज़ा करता है।",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind और वॉइस डायग्नोस्टिक्स अधिक कुशलता से ताज़ा होते हैं, पुराने जवाबों को अनदेखा करते हैं और रन को समय के क्रम में रखते हैं।",
  "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "स्थानीय जवाब मांगी गई समयावधि का पालन करते हैं और अतिथि मोड निजी या पुराने जवाब रद्द करता है।",

@@ -1,4 +1,5 @@
 {
+ "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Το Sentient αποφεύγει τις περιττές επαναλήψεις κλήσεων AI όταν εξαντλείται το όριο δαπανών ή ο πάροχος ζητά μεγαλύτερη αναμονή.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "Το τρισδιάστατο σπίτι ανανεώνει το ιστορικό και τα προσωπικά στοιχεία όταν αλλάζουν συσκευές, λογαριασμοί ή η λειτουργία επισκέπτη.",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Τα διαγνωστικά του Mind και της φωνής ανανεώνονται πιο αποτελεσματικά, αγνοούν παλιές απαντήσεις και διατηρούν τις εκτελέσεις σε χρονική σειρά.",
  "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "Οι τοπικές απαντήσεις περιορίζονται στο ζητούμενο χρονικό διάστημα και η λειτουργία επισκέπτη ακυρώνει ιδιωτικές ή παλιές απαντήσεις.",

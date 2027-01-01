@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.15": [
+        "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.",
+    ],
     "2.47.14": [
         "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.",
         "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.",

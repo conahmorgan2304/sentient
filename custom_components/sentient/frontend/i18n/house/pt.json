@@ -1,4 +1,5 @@
 {
+ "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "O Sentient evita novas tentativas desnecessárias de IA quando o limite de despesas é atingido ou o fornecedor pede uma espera mais longa.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "A casa 3D atualiza o histórico e os dados pessoais quando os dispositivos, as contas ou o modo de convidados mudam.",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Os diagnósticos do Mind e de voz são atualizados de forma mais eficiente, ignoram respostas desatualizadas e mantêm as execuções por ordem cronológica.",
  "Local answers use the requested time window, and Guest mode cancels private or stale replies.": "As respostas locais respeitam o período pedido e o modo de convidados cancela respostas privadas ou desatualizadas.",

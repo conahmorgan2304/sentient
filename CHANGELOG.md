@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.15
+
+- **AI retry decisions:** voice and background jobs share the same interpretation of exhausted spending caps and explicit provider cooldowns. Ordinary transient overloads still receive their normal retry; exhausted caps and long cooldowns go straight to the existing fallback rather than repeating a request that cannot yet succeed.
+
 ## 2.47.14
 
 - **3D house:** history, saved views, personal notes and energy totals now refresh when their device or signed-in account scope changes. Guest mode and changes of user or role discard stale requests, and saved views cannot be edited until the current account's list has loaded.

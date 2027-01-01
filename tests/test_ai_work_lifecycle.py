@@ -511,3 +511,40 @@ async def test_meter_separates_practice_and_alternative_attempts(hass):
     described = gate.describe()
     assert described["practice_attempts_today"] == 3
     assert described["alternative_attempts_today"] == 3
+
+
+@pytest.mark.parametrize("why", [
+    "429 RESOURCE_EXHAUSTED: Your project has exceeded its monthly spending cap. Please go to AI Studio.",
+    "429 RESOURCE_EXHAUSTED: Please retry in 32.408s.",
+    "503 Service unavailable. Retry-After: 15",
+])
+async def test_background_provider_quota_or_cooldown_does_not_retry(hass, why):
+    gate = ai(hass)
+    calls = 0
+    async def generate(call):
+        nonlocal calls
+        calls += 1
+        raise HomeAssistantError(why)
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    with patch("custom_components.sentient.ai.asyncio.sleep", new=AsyncMock()) as sleep:
+        with pytest.raises(AIUnavailable):
+            await gate.async_call({"task_name": "synthetic diagnostic"})
+    assert calls == 1 and gate.retry_attempts == 0
+    sleep.assert_not_awaited()
+
+@pytest.mark.parametrize('why', ['503 high demand', '429 RESOURCE_EXHAUSTED: Please retry in 0.5s.',
+                                 '429 RESOURCE_EXHAUSTED: {"retryDelay": "3s"}'])
+async def test_background_short_cooldown_still_retries(hass, why):
+    gate = ai(hass)
+    calls = 0
+    async def generate(call):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise HomeAssistantError(why)
+        return {'data': 'ready'}
+    hass.services.async_register('ai_task', 'generate_data', generate, supports_response=SupportsResponse.ONLY)
+    with patch('custom_components.sentient.ai.asyncio.sleep', new=AsyncMock()) as sleep:
+        assert (await gate.async_call({'task_name': 'synthetic diagnostic'}))['data'] == 'ready'
+    assert calls == 2 and gate.retry_attempts == 1
+    sleep.assert_awaited_once()
