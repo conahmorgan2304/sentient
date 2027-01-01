@@ -1,4 +1,5 @@
 {
+ "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "A háttérben futó AI-tesztek megvárhatják, amíg a hangasszisztens szabaddá válik, és most a napi előrejelzéseket és a memória áttekintését is ellenőrzik.",
  "Room forecasts now learn daily warming and cooling patterns when they improve accuracy, and recheck existing rooms after updating.": "A szoba-előrejelzések most már megtanulják a napi felmelegedési és lehűlési mintákat, ha azok javítják a pontosságot, és frissítés után újra ellenőrzik a meglévő szobákat.",
  "Corrections about retired devices no longer undo their working replacements, and conditional instructions stay advisory.": "A kivont eszközökre vonatkozó korrekciók már nem vonják vissza a működő helyettesítőik műveleteit, a feltételes utasítások pedig tanácsok maradnak.",
  "Driveway checks compare and analyse the same image, avoiding extra camera requests.": "A kocsibehajtó ellenőrzése ugyanazt a képet hasonlítja össze és elemzi, így elkerüli a további kamerakéréseket.",

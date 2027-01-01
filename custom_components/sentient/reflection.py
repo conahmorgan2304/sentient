@@ -83,6 +83,7 @@ class Reflection:
         self._scheduled_day: date | None = None
         self._schedule_ready = False
         self._scheduled_task: asyncio.Task | None = None
+        self._trial_epoch = 0
         self.last: dict[str, Any] | None = None
         self.days: list[dict[str, str]] = []  # {"date": "2026-11-22", "story": "..."}, oldest first
         self.asked_old: list[str] = []  # memory ids already checked with someone
@@ -273,6 +274,7 @@ class Reflection:
         if self._stopped or not rt.options.get(CONF_REFLECTION, True) or rt.speech.guest_mode:
             return {"skipped": "reflection is off or unavailable in guest mode"}
         self._busy = True
+        self._trial_epoch += 1
         options = rt.options
         stamp = (getattr(rt.speech, '_privacy_generation', 0), getattr(rt.speech, '_guest_generation', 0))
         def current():
@@ -383,7 +385,19 @@ class Reflection:
             data["entity_id"] = ai_entity
         if not rt.watches.spend("overnight"):
             return {"skipped": "today's AI limit was used up: no reflection tonight"}
-        response = await async_generate(self.hass, data)
+        from .background_trial import evidence_check
+
+        epoch, day = self._trial_epoch, dt_util.now().date()
+
+        def trial_current():
+            return (current() and self._rt() is rt and self._trial_epoch == epoch
+                    and dt_util.now().date() == day)
+
+        # Retain a bounded comparison of this exact snapshot only until a
+        # later reflection or a privacy/settings change. No proof of factual
+        # accuracy or permission to learn is inferred from shape success.
+        with evidence_check("overnight reflection", None, current=trial_current):
+            response = await async_generate(self.hass, data)
         if not current():
             return {"skipped": "reflection changed while waiting; nothing was kept"}
         out = response.get("data") if isinstance(response, dict) else None

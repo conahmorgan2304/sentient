@@ -246,6 +246,7 @@
  "Background AI can practise queued noticing decisions without delaying speech, and the AI usage meter shows which ordinary responses are covered by the background trial.",
  "Background AI is learning only; its answers are not used.",
  "Background AI keeps the usual provider while a voice satellite is active, and only starts one alternative job at a time.",
+ "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.",
  "Background AI trials no longer compare a provider with itself or award it independent evidence.",
  "Background AI trials run when resources allow, with a watchdog to prevent stalls. 0 means no fixed daily limit.",
  "Background learning holds inaccurate local jobs back and counts actual substitutions; connection forecasts require majority evidence.",
