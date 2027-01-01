@@ -892,6 +892,15 @@ test("the new look's menus: style pictures, wall height, furniture, and Find goe
   assert.deepEqual(await page.evaluate(() => window.calls), []);   // and nothing was switched
 }));
 
+test("the side buttons start under the weather and power lines, however many there are", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(() => { settings.house.solid = true; for (const notify of subscribers) notify(); });
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && !inHouse("#tools").hidden);
+  await page.evaluate(() => { inHouse("#sky").style.paddingBottom = "120px"; for (const notify of subscribers) notify(); });
+  await page.waitForFunction(() => inHouse("#tools").getBoundingClientRect().top >= inHouse("#sky").getBoundingClientRect().bottom);
+}));
+
 test("a phone gets Find, Look and Safety beside its own Dashboard and Close", async () => withPage({width:390, height:844}, async ({page, open}) => {
   await open(true);
   await page.evaluate(() => { settings.house.solid = true; for (const notify of subscribers) notify(); });

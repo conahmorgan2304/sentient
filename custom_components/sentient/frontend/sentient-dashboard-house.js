@@ -1231,6 +1231,14 @@ export function createHouse(app) {
     const want = String(app.houseRoom?.() || "").toLowerCase();
     return want ? mains.find((room) => !room.out && (String(room.area || "").toLowerCase() === want || room.name.toLowerCase() === want)) : null;
   };
+  /* the weather and power lines top right can run to several: the side buttons start under them */
+  function clearSky() {
+    const tools = $("tools");
+    tools.style.top = "";
+    if (tools.hidden || !stage.classList.contains("with-tools")) return;
+    const under = $("sky").offsetTop + $("sky").offsetHeight + 10;
+    if (under > tools.offsetTop) tools.style.top = `${under}px`;
+  }
   function layout() {
     if (!W || !FL.length) return;
     const one = replay ? null : onlyRoom();
@@ -1246,6 +1254,7 @@ export function createHouse(app) {
     /* a phone has Dashboard and Close of its own: only Find, Look and Safety join them, in a slim column */
     const slim = solid() && narrow && !focus && !replay && !idling;
     stage.classList.toggle("with-tools", rail); stage.classList.toggle("slim-tools", slim); $("tools").hidden = !rail && !slim;
+    clearSky();
     $("safety").hidden = !safetyTool();
     const foldWords = `<span>${shut ? "Open" : "Close"}</span>`;
     if ($("foldt")._w !== foldWords) { $("foldt")._w = foldWords; $("foldt").innerHTML = tool_icon("home") + foldWords; }
@@ -1990,7 +1999,7 @@ export function createHouse(app) {
       return `${own(amount(usage.total))} ${line(live() ? "in use now, of what is measured." : "on average that hour, of what is measured.")} ${priced(usage.total)}${elsewhere >= 1 && !narrow ? ` · ${line("Not in a room")} ${own(amount(elsewhere))}` : ""}`;
     }
     if (lens === "humidity") {
-      const wet = mains.filter((room) => dampness(room) != null).sort((a, b) => dampness(b) - dampness(a))[0];
+      const wet = mains.filter((room) => !room.out && dampness(room) != null)   // outdoor air is always damp: it is no room.sort((a, b) => dampness(b) - dampness(a))[0];
       return wet ? `${line("Dampest room")} ${own(`${wet.name} ${number(dampness(wet), 0)}%`)}` : line("unknown");
     }
     if (lens === "warmth") return coldest.length ? `${leaks.length ? `${line("Heat is getting out.")} ${own(leaks.map((row) => row.name).join(", "))}. ` : ""}${line("Coolest room")} ${own(`${coldest[0].name} ${number(degrees(coldest[0]))}°`)}` : line(mains.some((room) => room.temps.length) ? "unknown" : "No room has a temperature sensor.");
@@ -2230,6 +2239,7 @@ export function createHouse(app) {
       && Number.isFinite(daily.device_total_kwh) && daily.device_total_kwh >= 0 && /^\d{2}:\d{2}$/.test(daily.up_to || "");
     put("energy-today", dailyKnown ? line("Tracked devices today") + " " + own(number(daily.device_total_kwh, 2) + " kWh") + " · " + own(daily.up_to) : "");
     $("energy-today").hidden = !dailyKnown;
+    clearSky();
     const next = ahead().find((row) => row.alarm);
     put("next", live() && next ? `Alarm <span data-no-i18n>${clockAt(next.at)}</span>` : out ? "Outside" : "");
     for (const button of $("lens").children) { button.setAttribute("aria-pressed", button.dataset.lensTo === lens); const to = button.dataset.lensTo; button.hidden = to === "humidity" ? !damper() : to === "power" ? !meters.length || forGuests() : to === "more" ? !tools().length : ["watch", "mind"].includes(to) && forGuests(); }
