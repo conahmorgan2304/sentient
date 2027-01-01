@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.49.0": [
+        "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.",
+        "New in the 3D house: a Humidity view, and a card that shows just one room.",
+        "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.",
+    ],
     "2.48.0": [
         "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.",
         "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.",

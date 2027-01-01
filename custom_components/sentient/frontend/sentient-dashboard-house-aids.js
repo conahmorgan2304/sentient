@@ -11,8 +11,8 @@ const LONGEST = 1600;   // a phone photo is far bigger than a plan needs
 /* `editor` is what the aids may ask of the editor: plan(), floor(), redraw(), open(plan) and middle() in metres. */
 export function aids({el, hass, stock, editor, history}) {
   const head = el.querySelector("header");
-  head.insertAdjacentHTML("beforeend", `<div class="aids" role="group" aria-label="Layout tools"><button type="button" class="ghost" data-aid="lock" aria-pressed="false">Lock layout</button><button type="button" class="ghost" data-aid="view" aria-pressed="false">3D view</button><button type="button" class="ghost" data-aid="trace" aria-expanded="false">Trace a picture</button>${history ? `<button type="button" class="ghost" data-aid="restore" aria-expanded="false">Restore points</button>` : ""}</div>`);
-  el.insertAdjacentHTML("beforeend", `<div id="e-aid" role="dialog" hidden></div><div id="e-3d" hidden><canvas aria-label="3D view of this floor"></canvas><p>Drag to turn</p></div>`);
+  head.insertAdjacentHTML("beforeend", `<div class="aids" role="group" aria-label="Edit house layout"><button type="button" class="ghost" data-aid="lock" aria-pressed="false">Lock layout</button><button type="button" class="ghost" data-aid="view" aria-pressed="false">3D view</button><button type="button" class="ghost" data-aid="trace" aria-expanded="false">Trace a picture</button>${history ? `<button type="button" class="ghost" data-aid="restore" aria-expanded="false">Restore points</button>` : ""}</div>`);
+  el.insertAdjacentHTML("beforeend", `<div id="e-aid" role="dialog" hidden></div><div id="e-3d" hidden><canvas aria-label="3D view"></canvas><p>Drag to turn</p></div>`);
   const box = el.querySelector("#e-aid"), side = el.querySelector("#e-3d"), canvas = side.querySelector("canvas");
   let locked = read(LOCK) === "1", view = null, open = "", picking = "", points = [], later = 0, gone = false;
   let trace = null;
@@ -89,6 +89,9 @@ export function aids({el, hass, stock, editor, history}) {
     open = open === name ? "" : name;
     picking = ""; points = [];
     box.hidden = !open;
+    /* under the buttons that open it, however many lines they take: it never covers them */
+    const under = Math.round(head.querySelector(".aids").getBoundingClientRect().bottom - el.getBoundingClientRect().top) + 8;
+    box.style.top = `${under}px`; box.style.maxHeight = `calc(100% - ${under + 12}px)`;
     for (const other of ["trace", "restore"]) head.querySelector(`[data-aid=${other}]`)?.setAttribute("aria-expanded", String(open === other));
     if (open === "trace") traceBox();
     else if (open === "restore") void restoreBox();

@@ -2849,5 +2849,8 @@
  "New 3D house look": "3D বাড়ির নতুন চেহারা",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "নিরেট দেয়াল ও আসবাব, কোণে একটি ছোট অর্ব, তলা বাছার বোতাম এবং তিনটি শৈলীসহ চেহারা মেনু। বন্ধ থাকলে বাড়ি আগের মতোই দেখায়। প্রতিটি স্ক্রিন তাতে বাছা শৈলী মনে রাখে।",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D বাড়িতে এখন দেয়ালে ঝোলানোর জন্য একটি ট্যাবলেট ও একটি স্পিকার আছে। বাড়ির লেআউট সম্পাদনা থেকে সেগুলো যোগ করুন।",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D বাড়িতে পরখ করার মতো নতুন চেহারা এসেছে: নিরেট ঘর, ছোট অর্ব, তলার বোতাম ও তিনটি শৈলী। সেটিংসে চালু করুন।"
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D বাড়িতে পরখ করার মতো নতুন চেহারা এসেছে: নিরেট ঘর, ছোট অর্ব, তলার বোতাম ও তিনটি শৈলী। সেটিংসে চালু করুন।",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "3D বাড়িতে এখন পূর্ণ রূপ মেনু, খোঁজা ও নিরাপত্তার পাশের মেনু এবং প্রতিটি তলার ছবি আছে।",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "3D বাড়িতে নতুন: আর্দ্রতা দৃশ্য এবং শুধু একটি ঘর দেখানো কার্ড।",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "বাড়ির নকশা সম্পাদনায় এখন সরাসরি 3D দৃশ্য, লক, পুনরুদ্ধার বিন্দু ও ছবি দেখে আঁকা আছে।"
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.49.0
+
+- **3D house, the menus as drawn (new look):** the Look menu shows a picture of each style and has wall height (Low, Half, Full), Warm home after sunset, Furniture, Device buttons and labels (Names, Temperature, Off). Find, Look, Safety, Dashboard and Close sit down the right; floors on the left have pictures, with a Gardens button. A room's panel has its lights, blind, devices in a grid, scenes and Lights off.
+- **3D house, Find:** type a room or a device and the house goes to it. "Where is the vacuum?" in the box along the bottom does the same, with no AI call.
+- **3D house, Humidity:** a view beside Warmth from your rooms' own sensors, with a switch in Settings.
+- **3D house card:** `house_room:` shows one room only, for a bedroom tablet.
+- **Edit house layout:** a live 3D view beside the plan, a layout lock, tracing over a picture or vacuum map scaled with a ruler, and restore points (the last ten saved layouts).
+
 ## 2.48.0
 
 - **3D house, new look (off until switched on):** solid walls and furniture with darker corners, a small orb in the bottom corner instead of the big one in the middle, buttons to show one floor, a Look menu (Neon solid, Warm home, Blueprint, room names, device buttons) remembered on each screen, and a room's controls on a card. Settings, This page, "New 3D house look". Switched off, the house is drawn as before.

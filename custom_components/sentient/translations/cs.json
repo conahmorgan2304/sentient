@@ -558,7 +558,8 @@
           "teach_by_showing": "Naučit se rutinu sledováním",
           "keep_corrections": "Držet se tvých oprav",
           "learn_levels": "Učit se, jak to máš rád",
-          "write_ups": "Sepsat, co neumí opravit"
+          "write_ups": "Sepsat, co neumí opravit",
+          "sentient_dashboard_house_humidity": "Zobrazení vlhkosti"
         },
         "data_description": {
           "motion_window": "Kolik minut historie pohybu zvážit při rozhodování, kde se lidé nacházejí.",
@@ -1082,7 +1083,8 @@
           "teach_by_showing": "Řekněte „sleduj tohle“, jednou to udělejte ručně a řekněte „hotovo“. Sentient řekne, co viděl, zeptá se na název a po vašem ano to uloží jako hlasovou rutinu. Zámky, alarmy, brány a garážová vrata v ní nikdy nejsou. Vypnuto: takto se nic nenaučí, uložené rutiny zůstanou. Ve výchozím stavu zapnuto.",
           "keep_corrections": "Když jsi řekl, které zařízení nepoužívat („topení je kotel, ne přímotop“), a AI ho přesto použije, hned se vrátí zpět a použije se to správné. Zařízení, které sám jmenuješ, se nikdy nevrací. Vypnuto: AI opravy dál dostává, ale nevynucují se.",
           "learn_levels": "Učí se jas a teplotu, které si lidé sami volí v různou denní dobu, a řídí se jimi, když neřekneš úroveň. Nic se nemění samo a s hosty v domě se nic neučí. Vypnutí smaže, co se naučil.",
-          "write_ups": "Při zapnutém přemýšlení na pozadí a záznamu spolehlivosti může hlasový asistent zopakovat jednoduchou otázku. Nejvýše jednou za noc dostane AI Task souhrn závady a kód Sentientu bez přepisů nebo domácích skriptů. Návrhy oprav jsou na stránce Mysl. Vypnutím se zprávy smažou."
+          "write_ups": "Při zapnutém přemýšlení na pozadí a záznamu spolehlivosti může hlasový asistent zopakovat jednoduchou otázku. Nejvýše jednou za noc dostane AI Task souhrn závady a kód Sentientu bez přepisů nebo domácích skriptů. Návrhy oprav jsou na stránce Mysl. Vypnutím se zprávy smažou.",
+          "sentient_dashboard_house_humidity": "Zobrazení vlhkosti vedle Tepla a vlhkost každé místnosti na její kartě. Čte senzory vašich oblastí a nic neukládá."
         }
       },
       "memories": {

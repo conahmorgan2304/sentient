@@ -2849,5 +2849,8 @@
  "New 3D house look": "3D घर का नया रूप",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "ठोस दीवारें और फ़र्नीचर, कोने में छोटा ऑर्ब, मंज़िल चुनने के बटन और तीन शैलियों वाला रूप मेनू। बंद होने पर घर पहले जैसा दिखता है। हर स्क्रीन पर चुनी गई शैली वहीं याद रहती है।",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D घर में अब दीवारों पर लगाने के लिए दीवार टैबलेट और दीवार स्पीकर हैं। उन्हें घर का नक्शा संपादित करें में जोड़ें।",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D घर में आज़माने के लिए नया रूप है: ठोस कमरे, छोटा ऑर्ब, मंज़िल के बटन और तीन शैलियाँ। इसे सेटिंग्स में चालू करें।"
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D घर में आज़माने के लिए नया रूप है: ठोस कमरे, छोटा ऑर्ब, मंज़िल के बटन और तीन शैलियाँ। इसे सेटिंग्स में चालू करें।",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "3D घर में अब पूरा रूप मेनू, खोज और सुरक्षा वाला साइड मेनू और हर मंज़िल की तस्वीर है।",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "3D घर में नया: नमी दृश्य और केवल एक कमरा दिखाने वाला कार्ड।",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "घर का नक्शा संपादित करने में अब लाइव 3D दृश्य, लॉक, पुनर्स्थापना बिंदु और तस्वीर उतारना है।"
 }

@@ -2849,5 +2849,8 @@
  "New 3D house look": "Nytt utseende for 3D-huset",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Massive vegger og møbler, en liten kule i hjørnet, knapper for å velge etasje og en Utseende-meny med tre stiler. Når det er av, ser huset ut som før. Hver skjerm husker stilen som er valgt på den.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D-huset har et veggnettbrett og en vegghøyttaler du kan henge på veggene. Legg dem til under Rediger husets plan.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D-huset har et nytt utseende du kan prøve: massive rom, en liten kule, etasjeknapper og tre stiler. Slå det på i Innstillinger."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D-huset har et nytt utseende du kan prøve: massive rom, en liten kule, etasjeknapper og tre stiler. Slå det på i Innstillinger.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "3D-huset har nå en full Utseende-meny, en sidemeny med Finn og Sikkerhet og bilder av hver etasje.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Nytt i 3D-huset: en visning for luftfuktighet og et kort som viser bare ett rom.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "Rediger husets plan har nå en levende 3D-visning, en lås, gjenopprettingspunkter og tegning over et bilde."
 }

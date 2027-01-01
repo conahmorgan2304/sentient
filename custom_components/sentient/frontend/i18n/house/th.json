@@ -2849,5 +2849,8 @@
  "New 3D house look": "รูปลักษณ์ใหม่ของบ้าน 3 มิติ",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "ผนังและเฟอร์นิเจอร์แบบทึบ ลูกแก้วเล็กที่มุมจอ ปุ่มเลือกชั้น และเมนูรูปลักษณ์สามแบบ เมื่อปิด บ้านจะดูเหมือนเดิม แต่ละจอจำแบบที่เลือกบนจอนั้น",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "บ้าน 3 มิติมีแท็บเล็ตและลำโพงติดผนังให้แขวนบนกำแพงแล้ว เพิ่มได้ในหน้าแก้ไขผังบ้าน",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "บ้าน 3 มิติมีรูปลักษณ์ใหม่ให้ลอง ห้องแบบทึบ ลูกแก้วเล็ก ปุ่มเลือกชั้น และสามแบบ เปิดได้ในการตั้งค่า"
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "บ้าน 3 มิติมีรูปลักษณ์ใหม่ให้ลอง ห้องแบบทึบ ลูกแก้วเล็ก ปุ่มเลือกชั้น และสามแบบ เปิดได้ในการตั้งค่า",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "บ้าน 3D มีเมนูรูปลักษณ์ครบ เมนูข้างพร้อมค้นหาและความปลอดภัย และรูปของแต่ละชั้น",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "ใหม่ในบ้าน 3D: มุมมองความชื้นและการ์ดที่แสดงห้องเดียว",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "การแก้ไขผังบ้านมีมุมมอง 3D สด การล็อก จุดคืนค่า และการลอกจากรูปแล้ว"
 }

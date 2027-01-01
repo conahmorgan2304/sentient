@@ -558,7 +558,8 @@
           "teach_by_showing": "İzleyerek rutin öğrenme",
           "keep_corrections": "Düzeltmelerine uy",
           "learn_levels": "Nasıl sevdiğini öğren",
-          "write_ups": "Düzeltemediğini yazıya dök"
+          "write_ups": "Düzeltemediğini yazıya dök",
+          "sentient_dashboard_house_humidity": "Nem görünümü"
         },
         "data_description": {
           "motion_window": "İnsanların nerede olacağına karar verirken kaç dakikalık hareket geçmişi dikkate alınmalıdır.",
@@ -1082,7 +1083,8 @@
           "teach_by_showing": "“Şunu izle” deyin, bir kez elle yapın, sonra “bitti” deyin. Sentient ne gördüğünü söyler, bir ad sorar ve evet demenizin ardından sesli rutin olarak kaydeder. Kilitler, alarmlar, bahçe kapıları ve garaj kapıları asla dahil edilmez. Kapalı: bu yolla bir şey öğretilemez, kaydedilenler kalır. Varsayılan olarak açık.",
           "keep_corrections": "Hangi cihazın kullanılmayacağını söylediysen (“ısıtma kombi demek, elektrikli ısıtıcı değil”) ve yapay zekâ yine de kullanırsa, cihaz hemen eski hâline alınır ve doğrusu kullanılır. Adını kendin söylediğin cihaz asla geri alınmaz. Kapalı: düzeltmeler yapay zekâya verilmeye devam eder ama zorunlu tutulmaz.",
           "learn_levels": "İnsanların günün her saatinde kendileri seçtiği parlaklığı ve sıcaklığı öğrenir, seviye söylemediğinde bunlara göre davranır. Kendiliğinden hiçbir şey değişmez, misafir varken öğrenmez. Kapatınca öğrendikleri silinir.",
-          "write_ups": "Arka planda düşünme ve güvenilirlik kaydı açıkken sesli asistan basit bir soruyu tekrarlayabilir. AI Task, gecede en fazla bir kez, konuşma dökümleri ve ev betikleri olmadan hata özeti ve Sentient kodu alır. Önerileri Zihin sayfasında görebilirsiniz. Bu seçeneği kapatmak raporları siler."
+          "write_ups": "Arka planda düşünme ve güvenilirlik kaydı açıkken sesli asistan basit bir soruyu tekrarlayabilir. AI Task, gecede en fazla bir kez, konuşma dökümleri ve ev betikleri olmadan hata özeti ve Sentient kodu alır. Önerileri Zihin sayfasında görebilirsiniz. Bu seçeneği kapatmak raporları siler.",
+          "sentient_dashboard_house_humidity": "Isı’nın yanında bir nem görünümü ve her odanın nemi kartında. Alanlarınızın sensörlerini okur, hiçbir şey saklamaz."
         }
       },
       "memories": {

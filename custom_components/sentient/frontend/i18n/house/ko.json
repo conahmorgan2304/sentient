@@ -2849,5 +2849,8 @@
  "New 3D house look": "3D 집의 새 모양",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "입체적인 벽과 가구, 구석의 작은 오브, 층 선택 버튼, 세 가지 스타일의 모양 메뉴가 있습니다. 끄면 집은 이전과 같이 보입니다. 화면마다 선택한 스타일을 기억합니다.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D 집에 벽에 걸 수 있는 태블릿과 스피커가 생겼습니다. 집 배치 편집에서 추가하세요.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D 집에 새 모양이 생겼습니다. 입체적인 방, 작은 오브, 층 버튼, 세 가지 스타일. 설정에서 켜세요."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D 집에 새 모양이 생겼습니다. 입체적인 방, 작은 오브, 층 버튼, 세 가지 스타일. 설정에서 켜세요.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "3D 집에 전체 모양 메뉴, 찾기와 안전이 있는 측면 메뉴, 층별 그림이 생겼습니다.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "3D 집 새 기능: 습도 보기와 방 하나만 보여 주는 카드.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "집 도면 편집에 실시간 3D 보기, 잠금, 복원 지점, 그림 따라 그리기가 생겼습니다."
 }

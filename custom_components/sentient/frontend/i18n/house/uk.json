@@ -2849,5 +2849,8 @@
  "New 3D house look": "Новий вигляд 3D-будинку",
  "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Об’ємні стіни та меблі, маленька куля в кутку, кнопки вибору поверху та меню «Вигляд» із трьома стилями. Коли вимкнено, будинок виглядає як раніше. Кожен екран пам’ятає вибраний на ньому стиль.",
  "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "У 3D-будинку з’явилися настінний планшет і настінна колонка. Додайте їх у редакторі плану будинку.",
- "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "У 3D-будинку з’явився новий вигляд: об’ємні кімнати, маленька куля, кнопки поверхів і три стилі. Увімкніть його в налаштуваннях."
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "У 3D-будинку з’явився новий вигляд: об’ємні кімнати, маленька куля, кнопки поверхів і три стилі. Увімкніть його в налаштуваннях.",
+ "The 3D house has a full Look menu, a side menu with Find and Safety, and pictures of each floor.": "У 3D-домі тепер повне меню «Вигляд», бічне меню з пошуком і безпекою та зображення кожного поверху.",
+ "New in the 3D house: a Humidity view, and a card that shows just one room.": "Нове в 3D-домі: вигляд вологості та картка лише однієї кімнати.",
+ "Edit house layout now has a live 3D view, a lock, restore points and tracing over a picture.": "У редакторі плану дому зʼявилися живий 3D-вигляд, блокування, точки відновлення та обведення картинки."
 }
