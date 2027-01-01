@@ -39,6 +39,7 @@ async def test_the_moment_is_in_every_reply(hass: HomeAssistant, freezer) -> Non
     rt.timeline.add("mind", "Thinking out loud")  # the house talking to itself: not an event
     kitchen = ar.async_get(hass).async_get_or_create("Kitchen")
     rt.tracker.occupied_areas = lambda *a, **k: [kitchen.id]
+    hass.states.async_set("light.shed", "on", {"friendly_name": "Shed light"})
     rt.brain.expect.scores[dt_util.now().date().isoformat()] = {"known": 5, "expected": 4, "surprises": [
         {"entity": "light.shed", "name": "Shed light", "new": "on", "ts": dt_util.utcnow().timestamp() - 600}]}
     prompt = await _prompt(hass)
@@ -87,3 +88,34 @@ async def test_nobody_up_yet_is_only_said_while_nobody_is(hass: HomeAssistant, f
     prompt = await _prompt(hass)
     assert "Nobody's up yet" not in prompt
     assert "This morning nobody was up yet at 07:34, when someone usually is by 06:04" in prompt
+
+
+async def test_moment_excludes_private_room_and_unreadable_surprises(hass):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await _setup(hass, moment_awareness=True)
+    rt = entry.runtime_data
+    private = ar.async_get(hass).async_get_or_create('Private fixture room')
+    public = ar.async_get(hass).async_get_or_create('Public fixture room')
+    rt.profiles = SimpleNamespace(for_device=lambda _:None, for_speaker=lambda _:None,
+                                  for_area=lambda room:{'private':True} if room==private.id else None)
+    rt.tracker.occupied_areas = lambda *a, **k: [private.id, public.id]
+    ids = {}
+    for key,room,name in [('private_surprise',private.id,'Private fixture light'),
+                           ('denied_surprise',public.id,'Denied fixture light'),
+                           ('public_surprise',public.id,'Public fixture light')]:
+        ent=er.async_get(hass).async_get_or_create('light','test',key,suggested_object_id=key)
+        er.async_get(hass).async_update_entity(ent.entity_id,area_id=room)
+        hass.states.async_set(ent.entity_id,'on',{'friendly_name':name})
+        ids[key]=ent.entity_id
+    rt.brain.expect.scores[dt_util.now().date().isoformat()]={'known':5,'expected':2,'surprises':[
+        {'entity':eid,'name':hass.states.get(eid).name,'new':'on','ts':dt_util.utcnow().timestamp()-600}
+        for eid in ids.values()]}
+    with patch('custom_components.sentient.llm_api._entity_read_permission',new=AsyncMock(return_value=lambda eid:eid!=ids['denied_surprise'])):
+        prompt=await _prompt(hass)
+    movement=next(l for l in prompt.splitlines() if l.startswith('Movement in the last few minutes'))
+    unusual=next(l for l in prompt.splitlines() if l.startswith('Unusual for today'))
+    assert 'Public fixture room' in movement and 'Private fixture room' not in movement
+    assert 'Public fixture light' in unusual and 'Private fixture light' not in unusual and 'Denied fixture light' not in unusual

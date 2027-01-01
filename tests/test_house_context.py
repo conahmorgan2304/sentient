@@ -339,3 +339,28 @@ async def test_target_metadata_and_permission_rechecked_after_cache(hass):
         data = await obj.snapshot(Context(user_id="fixture"), request="Temperature")
         assert not data["current_readings"] and not data["recent_changes"]
     obj.stop()
+
+
+async def test_configured_tracker_context_omits_private_destination_and_previous_room(hass, freezer):
+    from homeassistant.helpers import area_registry as ar
+
+    obj, rt = engine(hass)
+    areas = ar.async_get(hass)
+    kitchen = areas.async_create('Kitchen')
+    private = areas.async_create('Private fixture room')
+    rt.profiles = SimpleNamespace(for_device=lambda _: None, for_area=lambda area: {'private': area == private.id})
+    eid = 'sensor.morgan_phone_area'
+    rt.options.update(room_tracking=True, room_trackers=[eid])
+    with patch('custom_components.sentient.house_context.async_should_expose', return_value=True):
+        obj.configure()
+        hass.states.async_set(eid, private.name, {'area_id': private.id, 'friendly_name': "Morgan's phone Area"})
+        assert not (await obj.snapshot(Context(), request="Where is Morgan's phone?"))['current_readings']
+        hass.states.async_set(eid, kitchen.name, {'area_id': kitchen.id, 'friendly_name': "Morgan's phone Area"})
+        await hass.async_block_till_done()
+        data = await obj.snapshot(Context(), request="Where is Morgan's phone?")
+        assert data['current_readings'][0]['state'] == 'Kitchen'
+        assert not data['recent_changes']
+        assert private.name not in prompt(data)
+        freezer.tick(timedelta(minutes=31))
+        assert not (await obj.snapshot(Context(), request="Where is Morgan's phone?"))['current_readings']
+    obj.stop()

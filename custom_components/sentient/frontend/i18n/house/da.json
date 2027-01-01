@@ -1,4 +1,5 @@
 {
+ "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Spørgsmål om, hvilket rum en navngiven telefon er i, besvares lokalt, og aktuelle husdata respekterer private rum og adgang til entiteter.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient undgår unødvendige AI-gentagelser, når en forbrugsgrænse er nået, eller udbyderen beder om længere ventetid.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "3D-huset opdaterer historik og personlige oplysninger, når enheder, konti eller gæstetilstand ændres.",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Mind- og stemmediagnostik opdateres mere effektivt, ignorerer gamle svar og holder forløb i tidsrækkefølge.",

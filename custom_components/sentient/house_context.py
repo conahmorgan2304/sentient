@@ -56,27 +56,8 @@ class HouseContext:
         self._tasks = set()
 
     def _public_reading(self, state):
-        """Target-side confidentiality applies even to exposed or selected entities."""
-        if state is None:
-            return False
-        from homeassistant.helpers import entity_registry, device_registry
-        from .entity_names import text_aliases
-        from .evidence import sensitive_reading, visible_for_monitoring
-        from .room_heating_history import _private_area
-        from .voice_locale import clean
-
-        rt = self.runtime()
-        entry = entity_registry.async_get(self.hass).async_get(state.entity_id)
-        device = device_registry.async_get(self.hass).async_get(entry.device_id) if entry and entry.device_id else None
-        area = area_of(self.hass, state.entity_id)
-        labels = (state.entity_id, state.name, getattr(entry, "name", None), getattr(entry, "original_name", None),
-                  getattr(device, "name", None), getattr(device, "name_by_user", None),
-                  *(text_aliases(self.hass, entry) if entry is not None else ()))
-        return (not (entry is not None and (entry.hidden_by or entry.disabled_by))
-                and not (area is not None and _private_area(rt, area))
-                and not (device is not None and device.area_id is not None and _private_area(rt, device.area_id))
-                and not any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))
-                and visible_for_monitoring(state, True))
+        from .evidence import public_house_reading
+        return public_house_reading(self.hass, self.runtime(), state)
 
     def enabled(self):
         rt = self.runtime()
@@ -219,6 +200,7 @@ class HouseContext:
         options = self.runtime().options
         # the room trackers chosen in Sentient's settings: not exposed to voice, but asked about ("where's my phone?")
         trackers = set(options.get('room_trackers') or []) if options.get('room_tracking') else set()
+        from .room_trackers import _allowed as tracker_allowed, _current_room
         self.prune()
         ranked = []
         for state in self.hass.states.async_all():
@@ -229,6 +211,9 @@ class HouseContext:
             if user and not user.permissions.check_entity(eid, POLICY_READ):
                 continue
             if not self._public_reading(state):
+                continue
+            if tracker and (not tracker_allowed(self.hass, self.runtime(), state, None)
+                            or not _current_room(self.hass, state)):
                 continue
             match = bool(query & words(eid + ' ' + state.name)) if not tracker else bool(
                 {w for w in query if len(w) > 2} & (words(state.name) - {'area', 'sensor'}))
@@ -257,12 +242,15 @@ class HouseContext:
                     or user and not user.permissions.check_entity(eid, POLICY_READ)
                     or eid not in trackers and not async_should_expose(self.hass, 'conversation', eid)):
                 continue
+            if eid in trackers and (not tracker_allowed(self.hass, self.runtime(), state, None)
+                                    or not _current_room(self.hass, state)):
+                continue
             reported = getattr(state, 'last_reported', state.last_updated)
             readings.append({'entity_id': eid, 'name': state.name[:100], 'state': state.state[:80],
                 'source': 'Home Assistant reported state', 'status': 'unknown' if state.state in ('unknown', 'unavailable') else 'reported',
                 'reported_at': reported.isoformat(), 'report_age_seconds': max(0, int((now - reported).total_seconds())),
                 'attributes': attributes(state)})
-            if eid in self.changes:
+            if eid in self.changes and eid not in trackers:
                 row = self.changes[eid]
                 changes.append({'entity_id': eid, 'source': 'observed state_changed event',
                                 'at': row['at'].isoformat(), 'from': row['from'], 'to': row['to'],

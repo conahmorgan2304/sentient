@@ -21,6 +21,29 @@ def visible_for_monitoring(state, exposed, *, private=False):
             and (exposed or (not private and state.domain not in _PROTECTED_DOMAINS)))
 
 
+def public_house_reading(hass, rt, state):
+    """Target-side confidentiality applies even to exposed or selected entities."""
+    if state is None:
+        return False
+    from homeassistant.helpers import entity_registry, device_registry
+    from .entity_names import text_aliases
+    from .room_heating_history import _private_area
+    from .presence import area_of
+    from .voice_locale import clean
+
+    entry = entity_registry.async_get(hass).async_get(state.entity_id)
+    device = device_registry.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    area = area_of(hass, state.entity_id)
+    labels = (state.entity_id, state.name, getattr(entry, "name", None), getattr(entry, "original_name", None),
+              getattr(device, "name", None), getattr(device, "name_by_user", None),
+              *(text_aliases(hass, entry) if entry is not None else ()))
+    return (not (entry is not None and (entry.hidden_by or entry.disabled_by))
+            and not (area is not None and _private_area(rt, area))
+            and not (device is not None and device.area_id is not None and _private_area(rt, device.area_id))
+            and not any(sensitive_reading(clean(label)) for label in labels if isinstance(label, str))
+            and visible_for_monitoring(state, True))
+
+
 CURRENT_REPORT_MAX_AGE = timedelta(minutes=30)
 EVENT_CONTACT_CLASSES = frozenset({"door", "garage_door", "window", "opening"})
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.47.16
+
+- **Local voice:** exact configured named phone, tag and watch room lookups now answer directly from a current room report without an AI call, leaving personal phone ownership and historical requests to their existing paths. Missing, duplicate, stale or private readings cannot establish a current room.
+- **House evidence:** current open-door, cover, stale-sensor and unusual-event context respects the existing target privacy checks and read permissions. Room tracker prompts and current house context omit private destinations and unsuitable reports, and tracker movement does not enter the current context history.
+
 ## 2.47.15
 
 - **AI retry decisions:** voice and background jobs share the same interpretation of exhausted spending caps and explicit provider cooldowns. Ordinary transient overloads still receive their normal retry; exhausted caps and long cooldowns go straight to the existing fallback rather than repeating a request that cannot yet succeed.

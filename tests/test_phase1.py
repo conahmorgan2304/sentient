@@ -151,3 +151,39 @@ async def test_right_now_quiet_when_nothing(hass: HomeAssistant) -> None:
     await _setup(hass)
     prompt = await _prompt(hass)
     assert "Right now:" not in prompt or "open:" not in prompt
+
+
+async def test_now_picture_respects_target_privacy_permissions_and_current_evidence(hass):
+    """The concise voice context must not bypass the more carefully scoped current-house snapshot."""
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+
+    entry = await _setup(hass, current_house_context=False, moment_awareness=False, prompt_recent=True)
+    rt = entry.runtime_data
+    area = ar.async_get(hass)
+    private = area.async_get_or_create('Private study')
+    public = area.async_get_or_create('Public hall')
+    rt.profiles = SimpleNamespace(for_device=lambda _:None, for_speaker=lambda _:None,
+                                  for_area=lambda room:{'private':True} if room==private.id else None)
+    rt.speech.guest_mode = True
+    registry = er.async_get(hass)
+    rows = [('public_door',public.id,'Visible door',{}),
+            ('private_door',private.id,'Private fixture door',{}),
+            ('denied_door',public.id,'Denied fixture door',{}),
+            ('hidden_door',public.id,'Hidden fixture door',{}),
+            ('sensitive_door',public.id,'Access code door',{}),
+            ('restored_door',public.id,'Restored fixture door',{'restored':True})]
+    denied = ''
+    for key,room,name,attrs in rows:
+        ent=registry.async_get_or_create('binary_sensor','test',key,suggested_object_id=key)
+        registry.async_update_entity(ent.entity_id, area_id=room,
+                                     **({'hidden_by':er.RegistryEntryHider.USER} if key=='hidden_door' else {}))
+        hass.states.async_set(ent.entity_id,'on',{'friendly_name':name,'device_class':'door',**attrs})
+        if key=='denied_door': denied=ent.entity_id
+    with patch('custom_components.sentient.llm_api._entity_read_permission',new=AsyncMock(return_value=lambda eid:eid!=denied)):
+        prompt=await _prompt(hass)
+    line=next(line for line in prompt.splitlines() if line.startswith('Right now:'))
+    assert 'open: Visible door' in line
+    for name in ('Private fixture door','Denied fixture door','Hidden fixture door','Access code door','Restored fixture door'):
+        assert name not in line

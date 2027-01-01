@@ -378,3 +378,63 @@ async def test_room_selftest_runner_resolves_full_unambiguous_room_labels(hass, 
     row, = result["results"]
     assert row["right"] is right and row["outcome"] == ("correct" if right else "incorrect_answer")
     assert len(test.issues()) == int(not right)
+
+
+async def test_named_room_tracker_question_uses_current_reading_without_cloud(hass, freezer):
+    from unittest.mock import AsyncMock
+    from custom_components.sentient.instant import async_answer
+
+    entry, ids, _ = await _house(hass, freezer, instant_answers=True, personal_find_phone=True)
+    rt = entry.runtime_data
+    hass.states.async_set(PHONE,'Kitchen',{'area_id':ids['Kitchen'],'friendly_name':"Morgan's phone Area"})
+    ask = lambda text: async_answer(hass, rt, text, None)  # noqa: E731
+    assert await ask("Which room is Morgan's phone in?") == "The room tracker reports Morgan's phone in the Kitchen."
+    hass.states.async_set(PHONE,'Hallway',{'area_id':ids['Hallway'],'friendly_name':"Morgan's phone Area"})
+    assert await ask("Where is Morgan's phone?") == "The room tracker reports Morgan's phone in the Hallway."
+    assert await ask("Where is Morgan?") is None  # the phone does not establish where a person is
+    assert await ask("Where is my phone?") is None  # PersonalAssistance remains authoritative
+    assert await ask("Where was Morgan's phone yesterday?") is None
+    rt.profiles = SimpleNamespace(for_device=lambda _:None,for_speaker=lambda _:None,
+                                  for_area=lambda area:{'private':True} if area==ids['Hallway'] else None)
+    assert await ask("Where is Morgan's phone?") == "I can't verify that device's current room."
+    rt.profiles.for_area=lambda _:None
+    with patch('custom_components.sentient.llm_api._entity_read_permission',new=AsyncMock(return_value=lambda _:False)):
+        assert await ask("Where is Morgan's phone?") == "I can't verify that device's current room."
+    rt.speech.guest_mode=True
+    assert await ask("Where is Morgan's phone?") is None
+    rt.speech.guest_mode=False
+    hass.states.async_set(PHONE,'unknown',{'friendly_name':"Morgan's phone Area"})
+    assert await ask("Where is Morgan's phone?") == "I can't verify that device's current room."
+
+
+async def test_conversation_answers_named_tracker_without_provider(hass):
+    from unittest.mock import AsyncMock
+    from tests.test_voice_sessions_control import agent, request, response
+
+    area = ar.async_get(hass).async_create('Kitchen')
+    hass.states.async_set(PHONE, 'Kitchen', {'area_id': area.id, 'friendly_name': "Morgan's phone Area"})
+    obj, _ = agent(hass, {'instant_answers': True, 'room_tracking': True, 'room_trackers': [PHONE]})
+    with patch.object(obj, '_async_process_legacy', AsyncMock(return_value=response('from the AI'))) as ai:
+        result = await obj.async_process(request("Which room is Morgan's phone in?", cid=None))
+        assert result.response.speech['plain']['speech'] == "The room tracker reports Morgan's phone in the Kitchen."
+        ai.assert_not_awaited()
+
+
+async def test_tracker_prompt_skips_private_and_unreadable_targets(hass, freezer):
+    from homeassistant.helpers import llm
+    from unittest.mock import AsyncMock
+
+    entry, ids, _ = await _house(hass, freezer)
+    rt = entry.runtime_data
+    hass.states.async_set(PHONE, 'Kitchen', {'area_id': ids['Kitchen'], 'friendly_name': "Morgan's phone Area"})
+
+    async def prompt():
+        return (await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="t", context=None, language="en",
+                                       assistant=None, device_id=None))).api_prompt
+    assert "Morgan's phone: Kitchen" in await prompt()
+    rt.profiles = SimpleNamespace(for_device=lambda _: None, for_speaker=lambda _: None,
+                                  for_area=lambda area: {'private': area == ids['Kitchen']})
+    assert "Morgan's phone: Kitchen" not in await prompt()
+    rt.profiles.for_area = lambda _: None
+    with patch('custom_components.sentient.llm_api._entity_read_permission', new=AsyncMock(return_value=lambda eid: eid != PHONE)):
+        assert "Morgan's phone: Kitchen" not in await prompt()

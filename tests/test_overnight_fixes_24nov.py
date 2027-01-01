@@ -29,7 +29,7 @@ async def test_the_tracker_line_says_to_answer_from_it(hass: HomeAssistant) -> N
     ar.async_get(hass).async_create("hallway")
     hass.states.async_set("sensor.phone_area", "hallway", {"friendly_name": "Conah's phone Area", "area_id": "hallway"})
     line = prompt_line(hass, {"room_tracking": True, "room_trackers": ["sensor.phone_area"]})
-    assert "Conah's phone: hallway" in line and "won't appear in the device list or the house context" in line
+    assert "Conah's phone: hallway" in line and "may not appear in the exposed device list" in line
 
 
 def _context(hass, options):
@@ -39,6 +39,7 @@ def _context(hass, options):
 
 
 async def test_a_chosen_room_tracker_is_in_the_house_context_when_asked_about(hass: HomeAssistant) -> None:
+    ar.async_get(hass).async_create("hallway")
     hass.states.async_set("sensor.phone_area", "hallway", {"friendly_name": "Conah's phone Area"})
     obj = _context(hass, {"room_tracking": True, "room_trackers": ["sensor.phone_area"]})
     with patch("custom_components.sentient.house_context.async_should_expose", return_value=False):

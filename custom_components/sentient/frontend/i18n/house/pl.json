@@ -1,4 +1,5 @@
 {
+ "Named phone room lookups answer locally, and current house readings respect private rooms and entity access.": "Pytania o pomieszczenie, w którym znajduje się wskazany telefon, otrzymują lokalną odpowiedź, a bieżące odczyty domu respektują prywatne pomieszczenia i uprawnienia do encji.",
  "Sentient avoids unnecessary AI retries when a spending cap is exhausted or the provider asks it to wait longer.": "Sentient unika zbędnych ponowień zapytań do AI, gdy limit wydatków został wyczerpany lub dostawca prosi o dłuższe oczekiwanie.",
  "The 3D house refreshes history and personal details when devices, accounts or Guest mode change.": "Dom 3D odświeża historię i dane osobiste, gdy zmienią się urządzenia, konta lub tryb gości.",
  "Mind and voice diagnostics refresh more efficiently, ignore stale replies and keep runs in time order.": "Diagnostyka Mind i głosu odświeża się wydajniej, ignoruje nieaktualne odpowiedzi i zachowuje chronologiczną kolejność przebiegów.",

@@ -865,6 +865,10 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return None if room.casefold() in ("outside", "it outside") else _room_temperature(hass, rt, room, readable)
         if guest or restricted_now():
             return None
+        if english:
+            from .room_trackers import answer as tracker_answer
+            if (tracked := tracker_answer(hass, rt, text, readable)) is not None:
+                return tracked
         if (language or "en").lower().partition("-")[0] == "en":
             from .batteries import LEVEL_QUESTION, LOW_QUESTION, TYPE_QUESTION, answer_level, answer_low, answer_type
 
