@@ -6,10 +6,10 @@
  * underside stays level. One with `side` 1 or 3 is a dial that looks sideways: a wheel.
  */
 import {NEW_OUTDOORS} from "./sentient-dashboard-house-decor.js";
-export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak", "electricmeter", "watermeter", "printer", "router"];
+export const INDOORS = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak", "electricmeter", "watermeter", "printer", "router", "walltablet", "wallspeaker"];
 export const OUTDOORS = ["gardenlight", "mower", "solar", "car", "motorbike", "bicycle", "pergola", "veg", "woodfence", "picket", "gardenbench", "hutch", "stonewall", "flowerplanter", "wheeliebin", "trampoline", "gardenswing", "metalrail", "hedge", "greenhouse", "picnictable", "barbecue", "rotaryline", "sunlounger", "waterbutt", "gardentree", "parasol", "gardenstorage", "compostbin", "wheelbarrow", "trellisarch", "birdbath", "birdtable", "hosereel", "gardenslide", "weatherstation", "mailbox", "shrub", ...NEW_OUTDOORS];
 /* these look after themselves: on is how they should be, so they are never "left on" and nothing asks for them to be switched off */
-export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car", "fridge", "electricmeter", "watermeter", "printer", "router", "weatherstation", "mailbox"];
+export const STEADY = ["smoke", "leak", "rack", "panel", "battery", "softener", "solar", "boiler", "mower", "car", "fridge", "electricmeter", "watermeter", "printer", "router", "walltablet", "weatherstation", "mailbox"];
 /* the ones that make a flame or real heat: a tap can put one out, never light it */
 export const BURNS = ["cooker", "oven", "fireplace", "stove"];
 
@@ -52,6 +52,9 @@ export function machines({box, bit, tin, dial, split, legs, body, STUFF:{OAK, DA
     cinema:["Home cinema", 2.4, .45, (w, d) => [...[[0, .2], [w - .2, w]].flatMap(([a, b]) => [box(a, .02, d * .2, b, 1.02, d * .85, .9, GLASS), ...[[.76, .055], [.56, .072], [.32, .072]].map(([y, r]) => dial((a + b) / 2, y, r, d * .85, d * .85 + .012, 1.4, STEEL)), ...[[.76, .032], [.56, .045], [.32, .045]].map(([y, r]) => dial((a + b) / 2, y, r, d * .85 + .012, d * .85 + .016, .8, GLASS))]),
       box(.26, .34, d * .28, w - .26, 1.42, d * .28 + .03, 1, GLASS), bit(.29, .37, d * .28 + .03, w - .29, 1.39, d * .28 + .036, 1.15, LINEN), box(.3, .04, d * .2, w - .3, .24, d * .8, .9, DARK), bit(.28, .24, d * .16, w - .28, .27, d * .84, 1.1, OAK), bit(w * .36, .27, d * .5, w * .64, .33, d * .7, 1, GLASS), ...[.3, w - .36].map((x) => bit(x, .04, d * .28, x + .06, .5, d * .3, 1, GLASS))]],
     panel:["Control panel", .3, .05, (w, d) => [bit(0, .84, 0, w, 1.04, d * .6, 1.2, STEEL), bit(.008, .848, d * .6, w - .008, 1.032, d * .7, 1, GLASS), bit(w * .06, .99, d * .7, w * .5, 1.012, d * .74, 1.5, BRIGHT), ...[0, 1, 2].flatMap((i) => [0, 1].map((j) => bit(w * (.06 + i * .3), .87 + j * .055, d * .7, w * (.06 + i * .3) + w * .25, .912 + j * .055, d * .74, 1, i === 1 && !j ? GOLD : WATER)))]],
+    walltablet:["Wall tablet", .4, .045, (w, d) => [bit(0, .82, 0, w, 1.1, d * .7, .9, GLASS), bit(.012, .832, d * .7, w - .012, 1.088, d * .82, .6, DARK), bit(w * .08, 1.04, d * .82, w * .46, 1.064, d * .86, 1.5, BRIGHT),
+      ...[0, 1, 2].map((i) => bit(w * (.08 + i * .29), .865, d * .82, w * (.08 + i * .29) + w * .25, .93, d * .86, 1.1, WATER)), dial(w * .72, .995, w * .085, d * .82, d * .86, 1.6, BRIGHT), dial(w * .72, .995, w * .05, d * .86, d * .88, 1, GLASS)]],
+    wallspeaker:["Wall speaker", .14, .07, (w, d) => { const r = Math.min(w, .22) / 2; return [dial(w / 2, .98, r, 0, d * .72, .9, CLOTH), dial(w / 2, .98, r * .86, d * .72, d * .9, .6, GLASS), dial(w / 2, .98, r * .6, d * .9, d, .9, DARK), bit(w / 2 - r * .35, .98 - r * .9, d * .9, w / 2 + r * .35, .98 - r * .74, d * 1.04, 1.6, BRIGHT)]; }],
     rack:["Server rack", .6, .6, (w, d) => [box(0, .05, 0, w, 1.3, d - .02, .9, GLASS), bit(.03, 0, .03, w - .03, .05, d - .06, .5, GLASS), ...[[.1, .16], [.28, .1], [.4, .1], [.53, .2], [.76, .06], [.84, .06], [.93, .16], [1.12, .12]].flatMap(([y, h], i) => [bit(.045, y, d - .02, w - .045, y + h, d - .006, 1, i % 3 ? STEEL : DARK),
       ...[0, 1, 2, 3].filter((j) => (i + j) % 3).map((j) => bit(.08 + j * .05, y + h / 2 - .008, d - .006, .1 + j * .05, y + h / 2 + .008, d - .002, 1.6, j % 2 ? BRIGHT : LEAF))]), ...[0, w - .035].map((x) => bit(x, .06, d - .02, x + .035, 1.29, d, 1.2, STEEL)), bit(.04, 1.3, .06, w - .04, 1.312, d - .08, .7, STEEL)]],
     battery:["Home battery", .62, .17, (w, d) => [box(0, .12, 0, w, 1.06, d, 1.2, WHITE), bit(-.004, 1.06, 0, w + .004, 1.075, d + .004, 1.1, STEEL), bit(w * .47, .3, d, w * .53, .9, d + .004, .7, GLASS), bit(w * .47, .3, d + .004, w * .53, .66, d + .007, 1.5, BRIGHT), bit(w * .2, 1.075, d * .3, w * .28, 1.4, d * .6, 1.1, STEEL)]],
@@ -386,6 +389,9 @@ export function work(piece, {L, p, loop, wisps, screen, w, d, seed}, {CY, ICE, H
     case "panel":
       frame(0, .84, w, 1.04, d * .8, CY, .9);
       return [p(cx, .94, d + .1), [0, .3 * k, .36 * k], .9];
+    case "walltablet":
+      frame(0, .82, w, 1.1, d, CY, .9);
+      return [p(cx, .96, d + .1), [0, .3 * k, .36 * k], .9];
     case "rack":
       for (let i = 0; i < 12; i++) { const on = Math.sin(clock * (1.7 + i % 5 * .8) + i * 2.4) > -.2; if (on) L.seg(p(.08 + i * 5 % 4 * .05, .15 + i * .092, d + .004), p(.1 + i * 5 % 4 * .05, .15 + i * .092, d + .004), i % 3 ? CY : green, k, 3.6); }
       return [p(cx, .7, d + .12), [0, .24 * k, .28 * k], 1.4];

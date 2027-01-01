@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Vinoseinäiset huoneet pysyvät kohdistamattomina. Poista väliseinä ennen seinien tai kiinteiden kalusteiden muokkausta.",
  "Place unlinked furniture precisely inside the selected triangle.": "Sijoita linkittämättömät huonekalut tarkasti valittuun kolmioon.",
  "Furnish this room": "Kalusta tämä huone",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Korjattu ajoittain suljetun 3D-talon seinien läpi näkyneet syaanit sisäääriviivat etenkin pienemmillä näytöillä muuttamatta kameroiden kattavuutta, ulkoääriviivoja tai materiaaleja."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Korjattu ajoittain suljetun 3D-talon seinien läpi näkyneet syaanit sisäääriviivat etenkin pienemmillä näytöillä muuttamatta kameroiden kattavuutta, ulkoääriviivoja tai materiaaleja.",
+ "Look": "Ulkoasu",
+ "Neon solid": "Umpineon",
+ "Warm home": "Lämmin koti",
+ "Blueprint": "Pohjapiirros",
+ "Room names": "Huoneiden nimet",
+ "Device buttons": "Laitepainikkeet",
+ "All floors": "Kaikki kerrokset",
+ "Floors": "Kerrokset"
 }

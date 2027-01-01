@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "مكنسة كهربائية",
  "Games console": "جهاز ألعاب",
  "Home cinema": "سينما منزلية",
+ "Wall tablet": "جهاز لوحي على الحائط",
+ "Wall speaker": "مكبر صوت على الحائط",
  "Control panel": "لوحة تحكم",
  "Server rack": "خزانة خوادم",
  "Home battery": "بطارية منزلية",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "مع الصوت السلوفاكي، صار السؤال عن أوامر الأجهزة المحمية والإبلاغ عن نتائجها باللغة السلوفاكية، ويُجاب عنها بـ \"áno\" أو \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "تحتفظ تشخيصات الصوت الآن بالأدوات التي احتاجها الرد البطيء، وتسرد المرات التي لم يُسمع فيها شيء.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "يجب على المهارة المتعلَّمة التي تكتفي بالإجابة أن تستنتج جوابها الآن من حالة المنزل، لا أن تكرر كلمات ثابتة.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "تُعثر الذكريات الآن بكلمات يومية أخرى مرادفة، ولم يعد جواب المنزل الذي يذكر ما تعذّر عليه رؤيته يُحتسب سؤالاً بلا إجابة."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "تُعثر الذكريات الآن بكلمات يومية أخرى مرادفة، ولم يعد جواب المنزل الذي يذكر ما تعذّر عليه رؤيته يُحتسب سؤالاً بلا إجابة.",
+ "New 3D house look": "مظهر جديد للمنزل ثلاثي الأبعاد",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "جدران وأثاث مجسّمة، وكرة صغيرة في الزاوية، وأزرار لاختيار الطابق، وقائمة مظهر بثلاثة أنماط. عند إيقافه يظهر المنزل كما كان. تتذكر كل شاشة النمط المختار عليها.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "في البيت ثلاثي الأبعاد جهاز لوحي ومكبر صوت يمكن تعليقهما على جدرانك. أضفهما من تعديل مخطط البيت.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "للمنزل ثلاثي الأبعاد مظهر جديد لتجربته: غرف مجسّمة وكرة صغيرة وأزرار للطوابق وثلاثة أنماط. شغّله من الإعدادات."
 }

@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "تظل الغرف ذات الجدران المائلة غير مرتبطة. أزل الحاجز قبل تعديل الجدران أو التجهيزات.",
  "Place unlinked furniture precisely inside the selected triangle.": "ضع الأثاث غير المرتبط بدقة داخل المثلث المحدد.",
  "Furnish this room": "تأثيث هذه الغرفة",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "تم إصلاح ظهور الخطوط الداخلية السماوية بشكل متقطع عبر جدران المنزل ثلاثي الأبعاد المغلق، خصوصًا على الشاشات الأصغر، دون تغيير تغطية الكاميرات أو الخطوط الخارجية أو المواد."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "تم إصلاح ظهور الخطوط الداخلية السماوية بشكل متقطع عبر جدران المنزل ثلاثي الأبعاد المغلق، خصوصًا على الشاشات الأصغر، دون تغيير تغطية الكاميرات أو الخطوط الخارجية أو المواد.",
+ "Look": "المظهر",
+ "Neon solid": "نيون مجسّم",
+ "Warm home": "بيت دافئ",
+ "Blueprint": "مخطط هندسي",
+ "Room names": "أسماء الغرف",
+ "Device buttons": "أزرار الأجهزة",
+ "All floors": "كل الطوابق",
+ "Floors": "الطوابق"
 }

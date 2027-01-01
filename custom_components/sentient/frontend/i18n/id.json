@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Ruangan berdinding miring tetap tanpa pemetaan. Hapus sekat sebelum mengedit dinding atau perlengkapan tetap.",
  "Place unlinked furniture precisely inside the selected triangle.": "Tempatkan furnitur yang tidak terhubung secara tepat di dalam segitiga yang dipilih.",
  "Furnish this room": "Lengkapi ruangan ini",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Memperbaiki garis luar interior berwarna sian yang sesekali terlihat menembus dinding rumah 3D tertutup, terutama pada layar kecil, tanpa mengubah cakupan kamera, garis luar eksterior, atau material."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Memperbaiki garis luar interior berwarna sian yang sesekali terlihat menembus dinding rumah 3D tertutup, terutama pada layar kecil, tanpa mengubah cakupan kamera, garis luar eksterior, atau material.",
+ "Look": "Tampilan",
+ "Neon solid": "Neon solid",
+ "Warm home": "Rumah hangat",
+ "Blueprint": "Cetak biru",
+ "Room names": "Nama ruangan",
+ "Device buttons": "Tombol perangkat",
+ "All floors": "Semua lantai",
+ "Floors": "Lantai"
 }

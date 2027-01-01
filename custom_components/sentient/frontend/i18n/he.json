@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "חדרים עם קירות אלכסוניים נשארים ללא שיוך. הסירו את המחיצה לפני עריכת קירות או מתקנים קבועים.",
  "Place unlinked furniture precisely inside the selected triangle.": "מקמו רהיטים לא מקושרים בדיוק בתוך המשולש שנבחר.",
  "Furnish this room": "ריהוט חדר זה",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "תוקנה הופעה לסירוגין של קווי מתאר פנימיים בצבע ציאן דרך קירות הבית התלת־ממדי הסגור, במיוחד במסכים קטנים יותר, ללא שינוי בכיסוי המצלמות, בקווי המתאר החיצוניים או בחומרים."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "תוקנה הופעה לסירוגין של קווי מתאר פנימיים בצבע ציאן דרך קירות הבית התלת־ממדי הסגור, במיוחד במסכים קטנים יותר, ללא שינוי בכיסוי המצלמות, בקווי המתאר החיצוניים או בחומרים.",
+ "Look": "מראה",
+ "Neon solid": "ניאון מלא",
+ "Warm home": "בית חם",
+ "Blueprint": "שרטוט",
+ "Room names": "שמות החדרים",
+ "Device buttons": "לחצני מכשירים",
+ "All floors": "כל הקומות",
+ "Floors": "קומות"
 }

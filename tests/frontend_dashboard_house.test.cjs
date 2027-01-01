@@ -817,6 +817,46 @@ test("furniture works, power is priced, the sun comes in and a visit plays back"
   assert.deepEqual(await page.evaluate(() => { const {shut, live, replay} = card._house.inspect(); return [shut, live, Boolean(replay)]; }), [true, false, true]);
 }));
 
+test("the new look is off until it is switched on, then keeps the orb small, picks a floor and remembers a style", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  await open(true);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  const button = (selector) => page.evaluate((selector) => inHouse(selector).click(), selector);
+  const switched = async (on) => {
+    await page.evaluate((on) => { settings.house.solid = on; for (const notify of subscribers) notify(); }, on);
+    await page.waitForFunction((on) => card._house.inspect().look > 0 === on, on);
+  };
+  const seen = () => page.evaluate(() => ({look:card._house.inspect().look, orb:card._house.inspect().orb[2] - card._house.inspect().orb[0], left:card._house.inspect().orb[0],
+    rail:!inHouse("#floors").hidden, looks:!inHouse("#looks").hidden, floors:[...inHouse("#floors").children].length, names:inHouse("#app").classList.contains("no-names")}));
+
+  await button("[data-fold]");
+  const before = await seen();
+  assert.deepEqual([before.look, before.rail, before.looks], [0, false, false]);
+
+  await switched(true);
+  const on = await seen();
+  assert.deepEqual([on.look, on.rail, on.looks], [1, true, true]);
+  assert.ok(on.orb < before.orb * .6 && on.left > 1280 * .8, `the orb is small and out of the way: ${on.orb} at ${on.left}, was ${before.orb}`);
+  assert.equal(on.floors, 3);   // all floors, then each of the two
+
+  await button("[data-floor-to='1']");
+  assert.deepEqual(await page.evaluate(() => [inHouse("[data-floor-to='1']").getAttribute("aria-pressed"), inHouse("[data-floor-to=all]").getAttribute("aria-pressed")]), ["true", "false"]);
+  await button("[data-floor-to=all]");
+
+  await button("#looks");
+  await button("[data-style-to=blueprint]");
+  await button("[data-show=names]");
+  assert.deepEqual([(await seen()).look, (await seen()).names], [3, true]);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("sentient-house-look"))), {style:"blueprint", names:false, buttons:true});
+
+  await switched(false);
+  const off = await seen();
+  assert.deepEqual([off.look, off.rail, off.looks, off.names], [0, false, false, false]);
+  assert.ok(Math.abs(off.orb - before.orb) < 1, `the orb is back as it was: ${off.orb} and ${before.orb}`);
+  await switched(true);
+  assert.equal((await seen()).look, 3);   // this screen kept its choice
+}));
+
 test("each part of the house can be switched off, and then does nothing", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   await alive(page, ["working", "replay", "ground", "power", "sun"]);
@@ -1861,7 +1901,7 @@ test("steps can be curved or diagonal, turned round, and have a handrail", async
 
 test("the new pieces know their own devices, and nothing that burns is lit by a tap", async () => {
   const {working, tapOf, linksOf} = await module$("live"), {INDOORS, OUTDOORS} = await module$("machines"), {FURNITURE} = await module$("furniture");
-  const indoorKinds = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak", "electricmeter", "watermeter", "printer", "router"];
+  const indoorKinds = ["dishwasher", "oven", "hood", "mixer", "winecooler", "fireplace", "stove", "boiler", "aircon", "dehumidifier", "hoover", "console", "cinema", "panel", "rack", "battery", "softener", "smoke", "leak", "electricmeter", "watermeter", "printer", "router", "walltablet", "wallspeaker"];
   assert.deepEqual([...INDOORS].sort(), indoorKinds.sort());
   assert.deepEqual([...INDOORS, ...OUTDOORS].filter((kind) => !FURNITURE[kind]), []);
   for (const kind of ["weatherstation", "mailbox", "shrub"]) assert(OUTDOORS.includes(kind), kind);
@@ -6096,3 +6136,20 @@ test("house memory and energy replies remain within the current account", async 
   await page.evaluate(() => pendingNotes.shift()({items:[]}));
   await page.waitForFunction(() => !inHouse('[data-star]'));
 }, true));
+
+test("a wall tablet and a wall speaker hang on the wall and work like the ones they are", async () => {
+  const {working, tapOf, linksOf, WORKS, SPEAKERS} = await module$("live"), {STEADY} = await module$("machines"), {FURNITURE} = await module$("furniture");
+  for (const kind of ["walltablet", "wallspeaker"]) {
+    const [, w, d, blocks] = FURNITURE[kind];
+    assert.ok(blocks(w, d).length, `${kind} is drawn`);
+    assert.ok(WORKS[kind], `${kind} can be given a device`);
+  }
+  assert.ok(STEADY.includes("walltablet") && SPEAKERS.includes("wallspeaker"));
+  const home = {rooms:[{id:"r", f:0, r:[0, 0, 4, 4], area:"kitchen", kind:"room"}], items:[{id:"s", f:0, r:[1, 0, 1.14, .07], kind:"wallspeaker", device:"media_player.echo"}], hidden:[]};
+  const hass = {states:{"media_player.echo":{state:"playing", attributes:{friendly_name:"Echo", supported_features:1}}}, entities:{}, devices:{}};
+  assert.deepEqual(linksOf(hass, {things:[], lamps:[], climate:[]}, home).map((row) => [row.piece, row.id]), [["s", "media_player.echo"]]);
+  const link = {kind:"wallspeaker", id:"media_player.echo"};
+  assert.equal(working(link, "playing", {}, null), true);
+  assert.equal(working(link, "idle", {}, null), false);
+  assert.equal(tapOf(link, "playing", {supported_features:1}, true), "pause");
+});

@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "吸塵器",
  "Games console": "遊戲機",
  "Home cinema": "家庭劇院",
+ "Wall tablet": "壁掛平板",
+ "Wall speaker": "壁掛喇叭",
  "Control panel": "控制面板",
  "Server rack": "伺服器機櫃",
  "Home battery": "家用儲能電池",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "使用斯洛伐克語語音時，受保護的裝置操作現在以斯洛伐克語詢問和回報，用 \"áno\" 或 \"nie\" 回答。",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "語音診斷現在會記錄較慢的回答用到了哪些工具，並列出什麼都沒聽到的次數。",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "只負責回答的已學技能現在必須根據家裡的實際狀態得出答案，而不是重複固定的話。",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "現在用其他日常說法也能找到記憶，家裡給出的說明哪些看不到的回答也不再算作未回答。"
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "現在用其他日常說法也能找到記憶，家裡給出的說明哪些看不到的回答也不再算作未回答。",
+ "New 3D house look": "3D 房屋新外觀",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "實體牆壁和家具、角落裡的小光球、選擇樓層的按鈕，以及包含三種風格的外觀選單。關閉時房屋與以前相同。每個螢幕會記住在上面選擇的風格。",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D 房屋新增了可掛在牆上的平板和喇叭。請在編輯格局中新增。",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D 房屋有了可試用的新外觀：實體房間、小光球、樓層按鈕和三種風格。在設定中開啟。"
 }

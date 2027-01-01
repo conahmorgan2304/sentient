@@ -246,6 +246,7 @@ from .const import (
     CONF_DASHBOARD_HOUSE_POWER,
     CONF_DASHBOARD_HOUSE_REPLAY,
     CONF_DASHBOARD_HOUSE_SUN,
+    CONF_DASHBOARD_HOUSE_SOLID,
     HOUSE_PARTS,
     CONF_DASHBOARD_HOUSE_WORKING,
     DEFAULT_DASHBOARD_CAMERAS,
@@ -513,6 +514,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_DASHBOARD_HOUSE_GROUND, **d(CONF_DASHBOARD_HOUSE_GROUND, True)): selector.BooleanSelector(),
             vol.Required(CONF_DASHBOARD_HOUSE_POWER, **d(CONF_DASHBOARD_HOUSE_POWER, True)): selector.BooleanSelector(),
             vol.Required(CONF_DASHBOARD_HOUSE_SUN, **d(CONF_DASHBOARD_HOUSE_SUN, True)): selector.BooleanSelector(),
+            vol.Required(CONF_DASHBOARD_HOUSE_SOLID, **d(CONF_DASHBOARD_HOUSE_SOLID, False)): selector.BooleanSelector(),
             **{vol.Required(key, **d(key, True)): selector.BooleanSelector() for key in HOUSE_PARTS.values()},
             vol.Required(CONF_SPATIAL_OCCUPANCY, **d(CONF_SPATIAL_OCCUPANCY, False)): selector.BooleanSelector(),
             vol.Optional(CONF_SPATIAL_SENSORS, **d(CONF_SPATIAL_SENSORS)): selector.EntitySelector(

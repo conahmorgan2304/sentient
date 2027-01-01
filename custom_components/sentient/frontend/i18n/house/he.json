@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "שואב אבק",
  "Games console": "קונסולת משחקים",
  "Home cinema": "קולנוע ביתי",
+ "Wall tablet": "טאבלט קיר",
+ "Wall speaker": "רמקול קיר",
  "Control panel": "לוח בקרה",
  "Server rack": "ארון שרתים",
  "Home battery": "סוללה ביתית",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "עם קול בסלובקית, פעולות מוגנות במכשירים נשאלות ומדווחות כעת בסלובקית, ועונים עליהן ב-\"áno\" או \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "אבחון הקול שומר עכשיו אילו כלים נדרשו לתשובה איטית, ומציג את הפעמים שבהן לא נשמע דבר.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "מיומנות נלמדת שרק עונה חייבת עכשיו להסיק את התשובה ממצב הבית, ולא לחזור על מילים קבועות.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "זיכרונות נמצאים גם לפי מילים יומיומיות אחרות, ותשובה מהבית שמציינת מה לא ניתן היה לראות כבר לא נספרת כשאלה ללא מענה."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "זיכרונות נמצאים גם לפי מילים יומיומיות אחרות, ותשובה מהבית שמציינת מה לא ניתן היה לראות כבר לא נספרת כשאלה ללא מענה.",
+ "New 3D house look": "מראה חדש לבית התלת־ממדי",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "קירות ורהיטים מלאים, כדור קטן בפינה, לחצנים לבחירת קומה ותפריט מראה עם שלושה סגנונות. כשהאפשרות כבויה הבית נראה כמו קודם. כל מסך זוכר את הסגנון שנבחר בו.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "בבית התלת־ממדי יש טאבלט קיר ורמקול קיר לתליה על הקירות. מוסיפים אותם בעריכת תוכנית הבית.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "לבית התלת־ממדי יש מראה חדש לנסות: חדרים מלאים, כדור קטן, לחצני קומות ושלושה סגנונות. מפעילים אותו בהגדרות."
 }

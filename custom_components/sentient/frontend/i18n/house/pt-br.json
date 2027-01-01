@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Aspirador de pó",
  "Games console": "Videogame",
  "Home cinema": "Home theater",
+ "Wall tablet": "Tablet de parede",
+ "Wall speaker": "Alto-falante de parede",
  "Control panel": "Painel de controle",
  "Server rack": "Rack de servidores",
  "Home battery": "Bateria residencial",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Com uma voz eslovaca, as ações protegidas em dispositivos agora são perguntadas e informadas em eslovaco, e respondidas com \"áno\" ou \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "O diagnóstico de voz agora guarda quais ferramentas uma resposta lenta precisou e lista as vezes em que nada foi ouvido.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Uma habilidade aprendida que apenas responde agora precisa obter a resposta da casa, e não repetir palavras fixas.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "As memórias também são encontradas por outras palavras do dia a dia, e uma resposta da casa que diz o que não pôde ver não conta mais como sem resposta."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "As memórias também são encontradas por outras palavras do dia a dia, e uma resposta da casa que diz o que não pôde ver não conta mais como sem resposta.",
+ "New 3D house look": "Nova aparência da casa 3D",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Paredes e móveis sólidos, uma pequena esfera no canto, botões para escolher o andar e um menu Aparência com três estilos. Desligado, a casa fica como antes. Cada tela lembra o estilo escolhido nela.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "A casa 3D tem um tablet e um alto-falante de parede para pendurar nas paredes. Adicione-os em Editar a planta da casa.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "A casa 3D tem uma nova aparência para experimentar: cômodos sólidos, uma pequena esfera, botões de andar e três estilos. Ative em Configurações."
 }

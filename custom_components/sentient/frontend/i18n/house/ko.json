@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "청소기",
  "Games console": "게임기",
  "Home cinema": "홈시어터",
+ "Wall tablet": "벽걸이 태블릿",
+ "Wall speaker": "벽걸이 스피커",
  "Control panel": "제어 패널",
  "Server rack": "서버 랙",
  "Home battery": "가정용 배터리",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "슬로바키아어 음성에서는 보호된 기기 동작을 이제 슬로바키아어로 묻고 알려 주며, \"áno\" 또는 \"nie\"로 대답할 수 있습니다.",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "음성 진단이 이제 느린 답변에 필요했던 도구를 보관하고, 아무것도 듣지 못한 실행을 나열합니다.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "답만 하는 학습된 기술은 이제 정해진 말을 반복하지 않고 집의 상태에서 답을 알아내야 합니다.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "기억을 일상적인 다른 표현으로도 찾을 수 있고, 확인하지 못한 부분을 알려 주는 집의 답변은 더 이상 미응답으로 세지 않습니다."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "기억을 일상적인 다른 표현으로도 찾을 수 있고, 확인하지 못한 부분을 알려 주는 집의 답변은 더 이상 미응답으로 세지 않습니다.",
+ "New 3D house look": "3D 집의 새 모양",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "입체적인 벽과 가구, 구석의 작은 오브, 층 선택 버튼, 세 가지 스타일의 모양 메뉴가 있습니다. 끄면 집은 이전과 같이 보입니다. 화면마다 선택한 스타일을 기억합니다.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D 집에 벽에 걸 수 있는 태블릿과 스피커가 생겼습니다. 집 배치 편집에서 추가하세요.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D 집에 새 모양이 생겼습니다. 입체적인 방, 작은 오브, 층 버튼, 세 가지 스타일. 설정에서 켜세요."
 }

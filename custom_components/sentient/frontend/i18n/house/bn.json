@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "ভ্যাকুয়াম ক্লিনার",
  "Games console": "গেম কনসোল",
  "Home cinema": "হোম সিনেমা",
+ "Wall tablet": "দেয়াল ট্যাবলেট",
+ "Wall speaker": "দেয়াল স্পিকার",
  "Control panel": "কন্ট্রোল প্যানেল",
  "Server rack": "সার্ভার র‍্যাক",
  "Home battery": "বাড়ির ব্যাটারি",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "স্লোভাক কণ্ঠে সুরক্ষিত ডিভাইস কাজের প্রশ্ন ও ফলাফল এখন স্লোভাক ভাষায় বলা হয়, আর \"áno\" বা \"nie\" দিয়ে উত্তর দেওয়া যায়।",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "ভয়েস ডায়াগনস্টিকস এখন ধীর উত্তরের জন্য কোন টুল লেগেছিল তা রাখে এবং যেসব বার কিছু শোনা যায়নি সেগুলোর তালিকা দেয়।",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "যে শেখা দক্ষতা শুধু উত্তর দেয়, তাকে এখন বাড়ির অবস্থা থেকে উত্তর বের করতে হবে, বাঁধা কথা আওড়ালে চলবে না।",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "স্মৃতি এখন অন্য প্রচলিত শব্দ দিয়েও পাওয়া যায়, আর বাড়ির যে উত্তর জানায় কী দেখা যায়নি তা আর উত্তরহীন ধরা হয় না।"
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "স্মৃতি এখন অন্য প্রচলিত শব্দ দিয়েও পাওয়া যায়, আর বাড়ির যে উত্তর জানায় কী দেখা যায়নি তা আর উত্তরহীন ধরা হয় না।",
+ "New 3D house look": "3D বাড়ির নতুন চেহারা",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "নিরেট দেয়াল ও আসবাব, কোণে একটি ছোট অর্ব, তলা বাছার বোতাম এবং তিনটি শৈলীসহ চেহারা মেনু। বন্ধ থাকলে বাড়ি আগের মতোই দেখায়। প্রতিটি স্ক্রিন তাতে বাছা শৈলী মনে রাখে।",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D বাড়িতে এখন দেয়ালে ঝোলানোর জন্য একটি ট্যাবলেট ও একটি স্পিকার আছে। বাড়ির লেআউট সম্পাদনা থেকে সেগুলো যোগ করুন।",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D বাড়িতে পরখ করার মতো নতুন চেহারা এসেছে: নিরেট ঘর, ছোট অর্ব, তলার বোতাম ও তিনটি শৈলী। সেটিংসে চালু করুন।"
 }

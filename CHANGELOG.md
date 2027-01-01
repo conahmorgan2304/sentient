@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.48.0
+
+- **3D house, new look (off until switched on):** solid walls and furniture with darker corners, a small orb in the bottom corner instead of the big one in the middle, buttons to show one floor, a Look menu (Neon solid, Warm home, Blueprint, room names, device buttons) remembered on each screen, and a room's controls on a card. Settings, This page, "New 3D house look". Switched off, the house is drawn as before.
+- **3D house, wall tablet and wall speaker:** two new pieces in Edit house layout that hang on the nearest wall. A wall speaker (such as an Echo) can be given its media player and shows when it is playing.
+
 ## 2.47.17
 
 - **Noticing:** ordinary opening-class binary sensor remarks recheck the current contact report before spending on AI and again before using the decision. If a door or window has changed again or become unavailable, stale current-state remarks and learning are held; unrelated current observations remain eligible. Historical ledger records and explicit automation notices are not changed. For a single exact contact-state decision, the existing local AI shadow comparison can choose between reporting that fact and staying quiet, rather than generating unconstrained wording. No shadow answer gains speech authority.

@@ -544,6 +544,13 @@ async def test_each_part_of_the_house_view_has_its_own_switch(hass: HomeAssistan
     assert [key for key in ("working", "replay", "ground", "power", "sun", "cameras", *HOUSE_PARTS) if after[key] is not before[key]] == [name]
 
 
+def test_the_new_house_look_is_off_until_it_is_switched_on():
+    options = {CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: HOUSE_PLAN}
+    for value, shown in ((None, False), (False, False), (True, True)):
+        house = dashboard_settings({**options, **({} if value is None else {"sentient_dashboard_house_solid": value})}, lambda _id: True)["settings"]["house"]
+        assert house["solid"] is shown and house["plan"] == HOUSE_PLAN
+
+
 def test_house_hidden_list_names_only_what_someone_can_see():
     options = {CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True, CONF_DASHBOARD_HOUSE_PLAN: {**HOUSE_PLAN, "hidden": ["switch.mine", "switch.secret"]}}
     shown = dashboard_settings(options, lambda entity_id: entity_id != "switch.secret")["settings"]["house"]["plan"]
@@ -592,7 +599,7 @@ def test_house_view_is_sent_only_when_it_is_on():
     options[CONF_DASHBOARD_HOUSE] = True
     result = dashboard_settings(options, lambda _id: True, can_edit=True)
     assert result["settings"]["house"] == {
-        "plan": HOUSE_PLAN, "cameras": True, "outdoor": [], "working": True, "replay": True, "ground": True, "power": True, "sun": True,
+        "plan": HOUSE_PLAN, "cameras": True, "outdoor": [], "working": True, "replay": True, "ground": True, "power": True, "sun": True, "solid": False,
         **dict.fromkeys(HOUSE_PARTS, True)}
     assert result["house_revision"] == group_revision(HOUSE_PLAN)
     assert "house_revision" not in dashboard_settings(options, lambda _id: True)

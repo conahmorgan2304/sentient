@@ -13,7 +13,7 @@ import {T} from "./vendor/three-r170.js";
 import {areaIdOf, hostOf, houseOf, inFront, inventory, partOf, picture, pictureOf, spotsOf, squeeze, wallsOf} from "./sentient-dashboard-house-plan.js";
 import {cornersOf, finely, footpaths, holds, walkPast, surfaceHeight, surfaceRayHit} from "./sentient-dashboard-house-ground.js";
 import {buildFloor, CELLS, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, NO_PICTURE, outdoors, perform, pictures, RIDGE, screens, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
-import {costOf, LAMPS as LAMP_KINDS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
+import {costOf, LAMPS as LAMP_KINDS, SPEAKERS, linksOf, load, metersOf, moonAt, outsideDoors, personSensor, piecesOf, powerOf, reel, roomAt, sunAt, sunColour, sunshine, sunWay, speakerTap, tapOf, visitsOf, working} from "./sentient-dashboard-house-live.js";
 import {STEADY} from "./sentient-dashboard-house-machines.js";
 import {canColour, canDim, canTint, cloudPlaces, escaping, facing, handover, hazardsOf, HUES, inSky, leftOn, moodFor, MOODS, moonShape, musicOf, playersOf, roomFor, roomsSaid, scenesOf, seasonOf, sideOf, skyBand, skyOf, TINTS, troublesOf, waysOut} from "./sentient-dashboard-house-more.js";
 import {createStory, film, partWay, periodName, storySays, whySays, within} from "./sentient-dashboard-house-story.js";
@@ -23,6 +23,7 @@ import {BLINDS, canMove, drawBlind, isGarage, isGlass, isMoving, openness, slats
 import {createHouseDensity} from "./sentient-dashboard-house-density.js";
 
 const NOW = 1440, AHEAD = 600, SPAN = NOW + AHEAD, MINUTE = 60000;   // the strip, in minutes: a day back, ten hours on
+const LOOKS = [["neon", "Neon solid"], ["warm", "Warm home"], ["blueprint", "Blueprint"]], LOOK_KEY = "sentient-house-look";   // the new look's styles, and where this screen keeps its choice
 const LENSES = [["light", "Light"], ["warmth", "Warmth"], ["watch", "Watch"], ["power", "Power"], ["mind", "Mind"], ["more", "More"]];
 const FIRES = {light:"lights", warmth:"climate", watch:"security", power:"devices", mind:"ai", more:"devices"};
 const HANDS_OFF = 15000, ALERT = 25000, SURE = 5000;   // how long since a finger before the house turns by itself, how long it stays there, and how long a second tap has
@@ -63,7 +64,7 @@ export function createHouse(app) {
     <button id="clock" type="button" aria-label="Open"><b id="time" data-no-i18n></b><span id="date" data-no-i18n></span></button>
     <p id="voice" aria-live="polite"></p>
     <div id="sky"><b id="out" data-no-i18n></b><span id="next"></span><span id="wind" hidden></span><span id="power-now" hidden></span><span id="energy-today" hidden></span></div>
-    <p id="state"></p><section id="shelf"></section><section id="open" hidden><div class="chips" id="room-nav"><button type="button" class="pill back" data-back>Back to the house</button><button type="button" class="pill back" data-step hidden>Step inside</button></div><div id="room-content"></div></section>
+    <p id="state"></p><nav id="floors" aria-label="Floors" hidden></nav><button id="looks" type="button" class="pill" aria-expanded="false" hidden>Look</button><div id="look-menu" role="dialog" aria-label="Look" hidden></div><section id="shelf"></section><section id="open" hidden><div class="chips" id="room-nav"><button type="button" class="pill back" data-back>Back to the house</button><button type="button" class="pill back" data-step hidden>Step inside</button></div><div id="room-content"></div></section>
     <footer><nav id="lens" aria-label="House">${LENSES.map(([key, name]) => `<button type="button" data-lens-to="${key}" aria-label="${name}">${picture(key)}<span>${name}</span></button>`).join("")}</nav>
       <form id="ask" autocomplete="off"><input id="q" type="text" enterkeyhint="send" maxlength="500" aria-label="Ask or tell Sentient something" placeholder="Ask or tell Sentient something"><button id="send" aria-label="Send">${picture("send")}</button></form>
       <div id="modes"><button type="button" data-quick="hush" hidden>${picture("hush")}<span>Hush</span></button><button type="button" data-quick="guest_mode" hidden>${picture("guest")}<span>Guest</span></button><button type="button" data-quick="security" hidden>${picture("alarm")}<span>Security</span></button><button type="button" id="flip" data-leave>${picture("grid")}<span>Dashboard</span></button><button type="button" id="foldw" data-fold>${picture("house")}<span>Open</span></button></div></footer>
@@ -627,7 +628,7 @@ export function createHouse(app) {
 
   /* ---------- Music ---------- */
   let players = [], playing = new Map();   // every speaker in a room, and what is playing where
-  const settlePlayers = () => { players = wants("music") && !forGuests() ? playersOf(hass(), home, new Map(works.filter((work) => work.kind === "speaker" && work.room).map((work) => [work.id, work.room]))) : []; };
+  const settlePlayers = () => { players = wants("music") && !forGuests() ? playersOf(hass(), home, new Map(works.filter((work) => SPEAKERS.includes(work.kind) && work.room).map((work) => [work.id, work.room]))) : []; };
   const speakerIn = (room) => playing.get(room.id) || players.filter((player) => player.room === room.id && states()[player.id]?.state === "paused" && states()[player.id].attributes?.media_title)[0];
   const call = (domain, service, data) => Promise.resolve(hass().callService(domain, service, data));
   const failed = () => say("That didn’t work. Home Assistant said no.", true);
@@ -644,7 +645,7 @@ export function createHouse(app) {
   }
 
   /* ---------- Under More: what each of its views lists ---------- */
-  const TECHNICAL = new Set(["boiler", "heater", "radiator", "smoke", "leak", "panel", "rack", "battery", "aircon", "softener", "solar", "router", "weatherstation", "electricmeter", "watermeter", "electricitymeter", "modem"]);
+  const TECHNICAL = new Set(["boiler", "heater", "radiator", "smoke", "leak", "panel", "walltablet", "rack", "battery", "aircon", "softener", "solar", "router", "weatherstation", "electricmeter", "watermeter", "electricitymeter", "modem"]);
   const TOOLS = [["technical", "tools", "Technical equipment", "working"], ["story", "story", "The story of your day", "story"], ["leave", "leave", "Leaving", "checks"], ["bed", "moon", "Bedtime", "checks"], ["trouble", "battery", "Trouble spots", "troubles"], ["jobs", "tools", "Jobs due", "troubles"],
     ["exit", "exit", "Way out", "safety"], ["day", "clock", "The day in a minute", "closer"], ["try", "scene", "Try a routine", "routines"], ["views", "star", "My views", "closer"]];
   const tools = () => forGuests() ? [] : TOOLS.filter(([key, , , part]) => wants(part) && (key !== "day" || past) && (key !== "exit" || routes.length));
@@ -946,7 +947,7 @@ export function createHouse(app) {
   const line = (text) => `<span>${esc(text)}</span>`;
 
   /* ---------- The stage ---------- */
-  const uni = {uRes:{value:new T.Vector2()}, uPx:{value:1}, uT:{value:0}, uRain:{value:0}, uM:{value:80}, uOut:{value:1}, uLow:{value:new T.Vector2(-1, .1)}, uPic:{value:NO_PICTURE}};
+  const uni = {uLook:{value:0}, uRes:{value:new T.Vector2()}, uPx:{value:1}, uT:{value:0}, uRain:{value:0}, uM:{value:80}, uOut:{value:1}, uLow:{value:new T.Vector2(-1, .1)}, uPic:{value:NO_PICTURE}};
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 12000), canvas = $("house");
   const gl = new T.WebGLRenderer({canvas, antialias:true, alpha:true, premultipliedAlpha:true, powerPreference:"high-performance"});
   gl.setClearColor(0, 0);
@@ -1038,6 +1039,46 @@ export function createHouse(app) {
     return true;
   }
 
+  /* ---------- The new look, switched on in Settings: solid walls, a small orb out of the way, floors and styles to pick ---------- */
+  const solid = () => app.solid?.() === true;
+  let chosen = {style:"neon", names:true, buttons:true}, floorShown = null, looked = false;
+  try { chosen = {...chosen, ...JSON.parse(localStorage.getItem(LOOK_KEY) || "{}")}; } catch { /* storage switched off: the choice lasts while the page does */ }
+  function dress() {
+    const on = solid(), style = LOOKS.findIndex(([key]) => key === chosen.style), number = on ? Math.max(0, style) + 1 : 0;
+    uni.uLook.value = number;
+    for (const F of FL) F.u.uFade.value = number === 1 || number === 2 ? .45 : 1;
+    stage.classList.toggle("solid", on);
+    stage.dataset.look = on ? LOOKS[number - 1][0] : "";
+    stage.classList.toggle("no-names", on && !chosen.names);
+    stage.classList.toggle("no-buttons", on && !chosen.buttons);
+    if (on !== looked) { looked = on; if (!on) { floorShown = null; lookMenu(false); } layout(); }
+  }
+  function lookMenu(open) {
+    const menu = $("look-menu"), picked = (yes) => `aria-pressed="${Boolean(yes)}"`;
+    menu.hidden = !open;
+    $("looks").setAttribute("aria-expanded", String(open));
+    menu.innerHTML = open ? `${LOOKS.map(([key, name]) => `<button type="button" data-style-to="${key}" ${picked(chosen.style === key)}><i data-swatch="${key}"></i><span>${name}</span></button>`).join("")}<hr><button type="button" data-show="names" ${picked(chosen.names)}><span>Room names</span></button><button type="button" data-show="buttons" ${picked(chosen.buttons)}><span>Device buttons</span></button>` : "";
+  }
+  function choose(change) {
+    chosen = {...chosen, ...change};
+    try { localStorage.setItem(LOOK_KEY, JSON.stringify(chosen)); } catch { /* it lasts while the page does */ }
+    dress(); lookMenu(true); wake();
+  }
+  /* which floor the open house shows: the one picked on screen, else the card's own. Anything being shown to somebody brings back them all */
+  function onlyFloor() {
+    if (solid() && !narrow && floorShown != null && !alert && !replay && !pretend) return FL.find((F) => F.f === floorShown);
+    const pick = app.houseFloor?.();
+    return typeof pick === "number" ? FL.find((F) => F.f === pick) : typeof pick === "string" ? FL.find((F) => home.floors[F.f]?.name === pick) : null;
+  }
+  function floorRail() {
+    const on = solid() && !narrow && !shut && !focus && !replay && !idling && FL.length > 1 && app.houseFloor?.() == null, rail = $("floors");
+    rail.hidden = !on;
+    if (!on) return;
+    const button = (to, words) => `<button type="button" data-floor-to="${to}" aria-pressed="${String(floorShown ?? "all") === String(to)}">${words}</button>`;
+    const made = button("all", "<span>All floors</span>") + FL.slice().reverse().map((F) => button(F.f, own(home.floors[F.f]?.name || F.f + 1))).join("");
+    if (rail._s !== made) { rail._s = made; rail.innerHTML = made; }
+  }
+
   /* ---------- Where everything sits ---------- */
   let W = 0, V = 0, orb = {x:0, y:0, r:0}, orbNow = null, narrow = false, squat = false, spin = .62, turning = false, shutBox = [0, 0, 0, 0], skyTop = 0, skyKept = false;   // skyTop: as high as a cloud goes; skyKept: the shut house leaves room over it for them
   /* the biggest and best-centred way to get these points inside a box on the screen */
@@ -1071,6 +1112,8 @@ export function createHouse(app) {
     const bare = lens === "light" || idling, day = $("day").hidden ? 0 : 1;
     const foot = idling ? 90 : (narrow ? bare ? 178 : 268 : squat && (bare || watching()) ? 150 : 274) - (day ? 0 : 50), top = squat ? 92 : W > 1500 ? 140 : 118;
     stage.classList.toggle("no-day", !day);
+    // the new look keeps the orb small, in the bottom corner, and gives the house the room
+    const dock = solid() && !narrow, corner = () => { const r = clamp(Math.min(W, V) * .085, 40, 72); return {x:W - r * 1.13 - 22, y:V - (day ? 138 : 88) - r * 1.13, r}; };
     stage.classList.toggle("tale", Boolean(replay?.tale));
     if (replay?.tale) layTale();
     else if (focus && near) {   // stood inside it: the room fills the screen, and a finger turns it
@@ -1086,13 +1129,14 @@ export function createHouse(app) {
       const s = Math.min(wide / 3.4, wide / (c - a + .6), tall / ((d - b) * Math.sin(tilt) + 1.1)), px = narrow ? W / 2 : W * .31, py = narrow ? V * .33 : V * (squat ? .4 : .47);
       const cx = (a + c) / 2, cz = (b + d) / 2, X = cx * Math.cos(yaw) + cz * Math.sin(yaw), Z = -cx * Math.sin(yaw) + cz * Math.cos(yaw);
       for (const G of FL) Object.assign(G.g, G === F ? {x:px - W / 2 - X * s, y:V / 2 - py + Z * Math.sin(tilt) * s, s, a:tilt, b:yaw, d:1} : {d:0});
-      orb = narrow ? {x:W - 62, y:V * .52 + 46, r:44} : {x:W * .885, y:V * .25, r:Math.min(V * .1, 105)};
+      orb = narrow ? {x:W - 62, y:V * .52 + 46, r:44} : dock ? {x:W * .9, y:V * .235, r:Math.min(V * .065, 60)} : {x:W * .885, y:V * .25, r:Math.min(V * .1, 105)};
       uni.uM.value = s;
     } else if (shut) {
       const sheet = why && !narrow ? Math.min(V * .52, 460) + 6 : 0, low = Math.min(V - sheet, idling ? V - foot : V - (bare && !narrow ? 158 - (day ? 0 : 50) : foot) - 30), tilt = narrow ? .5 : .44;
       if (narrow) { const r = Math.min(V * .066, 62); orb = {x:W / 2, y:152 + r, r}; }
+      else if (dock) orb = corner();
       else { const r = Math.min((low - top) * .4, W * .135); orb = {x:Math.max(W * .2, r * 1.15 + 18), y:(top + low) / 2, r}; }
-      shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
+      shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : dock ? [26, top, orb.x - orb.r * 1.13 - 10, low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
       skyKept = Boolean(bodies); skyTop = narrow ? shutBox[1] : top - (squat ? 24 : 40);
       if (skyKept) shutBox[1] = skyTop + Math.min(narrow ? 60 : squat ? 56 : 96, Math.max(0, (low - skyTop) * .35));   // room for a cloud above the ridge
       const g = fit(outline, tilt, spin, shutBox);
@@ -1103,9 +1147,8 @@ export function createHouse(app) {
     } else {
       /* the floors go in columns either side of the orb, or one above the other on a phone; the higher floor is always on top */
       const gap = 14;
-      // A dedicated house-only Lovelace card can show one named floor.
-      const pick = app.houseFloor?.();
-      const floor = typeof pick === "number" ? FL.find((F) => F.f === pick) : typeof pick === "string" ? FL.find((F) => home.floors[F.f]?.name === pick) : null;
+      // A dedicated house-only Lovelace card can show one named floor; the new look can pick one on screen.
+      const floor = onlyFloor();
       const floors = floor ? [floor] : FL;
       const tall = (F) => { const zs = F.pts.map((p) => p[2]); return (Math.max(...zs) - Math.min(...zs)) * .8 + 1.1; };
       const stack = (floors, [x0, y0, x1, y1]) => {
@@ -1114,7 +1157,19 @@ export function createHouse(app) {
         return floors.slice().sort((a, b) => b.f - a.f).map((F) => { const h = room * tall(F) / all, row = [F, [x0, y, x1, y + h]]; y += h + gap; return row; });
       };
       let columns, tilt, side;
-      if (narrow) {
+      if (dock) {
+        orb = corner();
+        const rail = FL.length > 1 && app.houseFloor?.() == null ? 176 : 16, half = Math.floor(floors.length / 2), left = floors.slice(0, half), right = floors.slice(half);
+        tilt = .9; side = (F) => left.length ? left.includes(F) ? .075 : -.075 : 0;
+        const inBox = ([x1, y1]) => {
+          const mid = (rail + x1) / 2;
+          return left.length ? [[left, [rail, top, mid - 10, y1]], [right, [mid + 10, top, x1, y1]]] : [[floors, [rail, top, x1, y1]]];
+        };
+        // beside the orb, or above it: whichever draws the floors bigger
+        const size = (plan) => Math.min(...plan.flatMap(([some, area]) => stack(some, area)).map(([F, box]) => fit(F.pts, tilt, side(F), box).s));
+        const plans = [inBox([orb.x - orb.r * 1.13 - 10, V - foot]), inBox([W - 16, Math.min(V - foot, orb.y - orb.r * 1.13 - 8)])];
+        columns = size(plans[0]) >= size(plans[1]) ? plans[0] : plans[1];
+      } else if (narrow) {
         const r = Math.min(V * .066, 62);
         orb = {x:W / 2, y:152 + r, r};
         columns = [[floors, [13, orb.y + r + 22, W - 13, V - foot]]];
@@ -1143,9 +1198,13 @@ export function createHouse(app) {
     place("state", `top:${orb.y + orb.r + (narrow ? 4 : 30)}px;left:${orb.x}px`);
     $("film").hidden = !playingFilm || Boolean(why);   // "Why?" shows the clip itself
     $("state").hidden = !!focus || Boolean(replay?.tale) || narrow || orb.y + orb.r + 58 > V - (shut ? 158 : 262);
-    place("now", `left:${orb.x}px;top:${orb.y + orb.r + (narrow ? -20 : 14)}px`);
+    place("now", dock && !replay?.tale && !focus ? `left:50%;top:${V - (day ? 184 : 134)}px` : `left:${orb.x}px;top:${orb.y + orb.r + (narrow ? -20 : 14)}px`);
+    floorRail();
+    $("looks").hidden = !solid() || narrow || Boolean(focus || replay || idling);
+    if ($("looks").hidden && !$("look-menu").hidden) lookMenu(false);
     const drop = day ? 0 : 50;
-    place("shelf", narrow ? `bottom:${176 - drop}px;height:84px` : `bottom:${152 - drop}px;height:116px`);
+    place("shelf", narrow ? `bottom:${176 - drop}px;height:84px` : `bottom:${152 - drop}px;height:116px${dock && !replay?.tale ? `;right:${Math.round(W - orb.x + orb.r * 1.13 + 6)}px` : ""}`);   // it stops short of the orb
+
     place("open", narrow ? `left:16px;right:16px;top:${V * .52}px;bottom:${180 - drop}px;overflow:auto`
       : `left:${W * .57}px;width:${Math.min(W * .36, 600)}px;top:${V * .36}px;max-height:${V * .64 - 146}px;overflow:hidden auto`);
     drawSky();
@@ -1233,7 +1292,7 @@ export function createHouse(app) {
   const kindPicture = (work) => picture({desk:"tv", radiator:"heat", bunk:"bed", pond:"water", heater:"heat", diffuser:"mist", floorlamp:"lamp", tablelamp:"lamp", gardenlight:"lamp", cinema:"tv", stove:"fireplace", dehumidifier:"drop", leak:"drop", smoke:"alarm", hoover:"purifier"}[work.kind] || work.kind);
   function overPiece(work) {
     const piece = pieces.get(work.piece), [a, b, c, d] = piece.r;
-    return [(a + c) / 2, (piece.y || 0) + ({tv:1.1, desk:1, washer:1, cooker:1, floorlamp:1.3, fan:1.2, kettle:.3, coffee:.4, microwave:.35, toaster:.3, purifier:.6, diffuser:.3, speaker:.3, tablelamp:.4, vacuum:.25, tree:1.3, oven:1.45, hood:1.5, mixer:.45, fireplace:1.1, stove:1.15, boiler:1.4, aircon:1.25, cinema:1.5, panel:1.1, rack:1.35, battery:1.15, smoke:1.05, leak:.15, console:.25, gardenlight:.75, mower:.4, solar:1, car:1.4, motorbike:1, bicycle:1}[work.kind] || .7), (b + d) / 2];
+    return [(a + c) / 2, (piece.y || 0) + ({tv:1.1, desk:1, washer:1, cooker:1, floorlamp:1.3, fan:1.2, kettle:.3, coffee:.4, microwave:.35, toaster:.3, purifier:.6, diffuser:.3, speaker:.3, wallspeaker:1.15, walltablet:1.2, tablelamp:.4, vacuum:.25, tree:1.3, oven:1.45, hood:1.5, mixer:.45, fireplace:1.1, stove:1.15, boiler:1.4, aircon:1.25, cinema:1.5, panel:1.1, rack:1.35, battery:1.15, smoke:1.05, leak:.15, console:.25, gardenlight:.75, mower:.4, solar:1, car:1.4, motorbike:1, bicycle:1}[work.kind] || .7), (b + d) / 2];
   }
   function drawTags() {
     for (const node of tags.values()) node._on = false;
@@ -1301,7 +1360,7 @@ export function createHouse(app) {
     /* music, in the room it is playing in: tap to pause, slide it to another room */
     if (!shut && !focus && (lens === "light" || lens === "more" && !tool)) for (const [id, row] of playing) {
       const room = roomOf(id), [a, b, c, d] = room.r;
-      if (room.out || works.some((work) => work.kind === "speaker" && work.room === id && isOn(work) && lens === "light")) continue;
+      if (room.out || works.some((work) => SPEAKERS.includes(work.kind) && work.room === id && isOn(work) && lens === "light")) continue;
       tag("m-" + id, picture("music"), "thing music on", room.f, [a + (c - a) * .82, .8, b + (d - b) * .2], row.title || row.name, {sound:row.id})._room = [-(c - a) * px * .5, -20, 20, (d - b) * px * .4];
     }
     if (!shut && !focus && (lens === "light" || lens === "more" && !tool)) for (const room of mains) {
@@ -1977,6 +2036,7 @@ export function createHouse(app) {
     followSky(); followHeat();
     playing = players.length && live() && !pretend ? musicOf(hass(), players) : new Map();
     rows = toolRows();
+    dress();
     stage.dataset.lens = lens;
     stage.classList.toggle("near", !!focus && !near);
     stage.classList.toggle("alert", !!alert || danger.length > 0);
@@ -2190,6 +2250,7 @@ export function createHouse(app) {
   // with a pop-up open over the house, the first tap outside only closes it
   root.addEventListener("pointerdown", (event) => {
     closing = app.closeDrawer();
+    if (!$("look-menu").hidden && !event.target.closest?.("#look-menu, #looks")) { lookMenu(false); closing = true; }
     if (idling) { idling = false; closing = true; layout(); paint(); }   // nobody was here: the first touch only wakes it
     if (card && !event.target.closest?.("#card")) { card = null; closing = true; paint(); }
     if (why && !event.target.closest?.("#why")) { closing = true; whyOver(); }
@@ -2214,6 +2275,10 @@ export function createHouse(app) {
     else if (x.tellTo) story.go(+x.tellTo);
     else if ("tell" in x) tellKey(x.tell);
     else if (button.id === "talk") app.talk();
+    else if (button.id === "looks") lookMenu($("look-menu").hidden);
+    else if (x.styleTo) choose({style:x.styleTo});
+    else if (x.show) choose({[x.show]:!chosen[x.show]});
+    else if (x.floorTo) { floorShown = x.floorTo === "all" ? null : +x.floorTo; layout(); paint(); }
     else if ("fold" in x) fold();
     else if (button.id === "clock") fold();
     else if (button.id === "now") backNow();
@@ -2621,6 +2686,7 @@ export function createHouse(app) {
       stopPretend(); dayAt = null; t = NOW; said = null; why = walk = null; choosing = false; tool = "";
       if (lens === "more") lens = "light";
       idling = wants("idle");
+      floorShown = null; lookMenu(false);
       fold(true);
     }, 120000);
   };   // left alone, it closes itself up
@@ -2709,7 +2775,7 @@ export function createHouse(app) {
       routes = wants("safety") ? waysOut(home) : [];
       if (lens === "power" && !meters.length || lens === "more" && !tools().length || asGuests && !["light", "warmth"].includes(lens)) lens = "light";
       note(); hangPhotos();
-      build(); settleKnown(); refreshPast(); layout();
+      build(); dress(); settleKnown(); refreshPast(); layout();
       strollers.again(); hearPeople();
       if (first) orbNow = {...orb};
       for (const F of FL) Object.assign(F.c, F.g, first && {d:0});
@@ -2764,7 +2830,7 @@ export function createHouse(app) {
         drawnOpen:FL.flatMap((F) => F.openings).filter((o) => o.sensor && stateOf(o.sensor) === "on").map((o) => `${o.gate ? "gate" : o.door ? "door" : "window"} ${o.sensor}`),
         people:{spots:crowd.spots.map(({p, f, cameras, walking}) => ({p, f, cameras, walking})), areas:crowd.areas.map((view) => view.camera.id), last:crowd.last && {p:crowd.last.p, left:crowd.last.left}},
         painted:["uWalls", "uRoof", "uDoors"].map((part) => FL[0].shell?.u[part].value.w || 0), heights:FL[0].ground.yards.map((yard) => yard.up),
-        calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),
+        look:uni.uLook.value, calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),
         parts:shut ? {house:onScreen(FL[0], outline)} : Object.fromEntries(FL.map((F) => ["floor" + F.f, onScreen(F, F.pts)])), orb:[orb.x - orb.r, orb.y - orb.r, orb.x + orb.r, orb.y + orb.r]};
     },
     at:(room) => { const q = mains.find((r) => r.name === room), F = FL[q.f]; F.group.updateMatrixWorld(); v3.set((q.r[0] + q.r[2]) / 2, .15, (q.r[1] + q.r[3]) / 2).applyMatrix4(F.group.matrixWorld).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * V]; },

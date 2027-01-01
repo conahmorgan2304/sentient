@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "वैक्यूम क्लीनर",
  "Games console": "गेम कंसोल",
  "Home cinema": "होम सिनेमा",
+ "Wall tablet": "दीवार टैबलेट",
+ "Wall speaker": "दीवार स्पीकर",
  "Control panel": "कंट्रोल पैनल",
  "Server rack": "सर्वर रैक",
  "Home battery": "घर की बैटरी",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "स्लोवाक आवाज़ के साथ, सुरक्षित डिवाइस क्रियाएँ अब स्लोवाक में पूछी और बताई जाती हैं, और \"áno\" या \"nie\" से उनका जवाब दिया जाता है।",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "वॉइस डायग्नोस्टिक्स अब यह रखता है कि धीमे जवाब में कौन से टूल लगे, और वे बार दिखाता है जब कुछ सुनाई नहीं दिया।",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "जो सीखा हुआ कौशल सिर्फ़ जवाब देता है, उसे अब घर की स्थिति से जवाब निकालना होगा, तय शब्द नहीं दोहराने होंगे।",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "यादें अब दूसरे आम शब्दों से भी मिलती हैं, और घर का वह जवाब जो बताता है कि क्या नहीं दिख सका, अब अनुत्तरित नहीं गिना जाता।"
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "यादें अब दूसरे आम शब्दों से भी मिलती हैं, और घर का वह जवाब जो बताता है कि क्या नहीं दिख सका, अब अनुत्तरित नहीं गिना जाता।",
+ "New 3D house look": "3D घर का नया रूप",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "ठोस दीवारें और फ़र्नीचर, कोने में छोटा ऑर्ब, मंज़िल चुनने के बटन और तीन शैलियों वाला रूप मेनू। बंद होने पर घर पहले जैसा दिखता है। हर स्क्रीन पर चुनी गई शैली वहीं याद रहती है।",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "3D घर में अब दीवारों पर लगाने के लिए दीवार टैबलेट और दीवार स्पीकर हैं। उन्हें घर का नक्शा संपादित करें में जोड़ें।",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "3D घर में आज़माने के लिए नया रूप है: ठोस कमरे, छोटा ऑर्ब, मंज़िल के बटन और तीन शैलियाँ। इसे सेटिंग्स में चालू करें।"
 }

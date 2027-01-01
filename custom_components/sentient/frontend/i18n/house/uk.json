@@ -2364,6 +2364,8 @@
  "Vacuum cleaner": "Пилосос",
  "Games console": "Ігрова приставка",
  "Home cinema": "Домашній кінотеатр",
+ "Wall tablet": "Настінний планшет",
+ "Wall speaker": "Настінна колонка",
  "Control panel": "Панель керування",
  "Server rack": "Серверна стійка",
  "Home battery": "Домашній акумулятор",
@@ -2843,5 +2845,9 @@
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Зі словацьким голосом про захищені дії з пристроями тепер запитують і повідомляють словацькою, а відповідати можна \"áno\" або \"nie\".",
  "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Діагностика голосу тепер зберігає, які інструменти знадобилися для повільної відповіді, і перелічує випадки, коли нічого не було почуто.",
  "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Вивчена навичка, яка лише відповідає, тепер має визначати відповідь за станом дому, а не повторювати сталі слова.",
- "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Спогади знаходяться й за іншими повсякденними словами, а відповідь дому, яка каже, чого не вдалося побачити, більше не вважається без відповіді."
+ "Memories are found by other everyday words, such as settee for sofa, and a house answer that says what it couldn't see no longer counts as unanswered.": "Спогади знаходяться й за іншими повсякденними словами, а відповідь дому, яка каже, чого не вдалося побачити, більше не вважається без відповіді.",
+ "New 3D house look": "Новий вигляд 3D-будинку",
+ "Solid walls and furniture, a small orb in the corner, buttons to pick a floor and a Look menu with three styles. When it is off, the house looks as before. Each screen remembers the style picked on it.": "Об’ємні стіни та меблі, маленька куля в кутку, кнопки вибору поверху та меню «Вигляд» із трьома стилями. Коли вимкнено, будинок виглядає як раніше. Кожен екран пам’ятає вибраний на ньому стиль.",
+ "The 3D house has a wall tablet and a wall speaker to hang on your walls. Add them in Edit house layout.": "У 3D-будинку з’явилися настінний планшет і настінна колонка. Додайте їх у редакторі плану будинку.",
+ "The 3D house has a new look to try: solid rooms, a small orb, floor buttons and three styles. Switch it on in Settings.": "У 3D-будинку з’явився новий вигляд: об’ємні кімнати, маленька куля, кнопки поверхів і три стилі. Увімкніть його в налаштуваннях."
 }

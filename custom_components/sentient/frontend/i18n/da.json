@@ -2030,5 +2030,13 @@
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Rum med skrå vægge forbliver uden tilknytning. Fjern skillevæggen, før du redigerer vægge eller fast inventar.",
  "Place unlinked furniture precisely inside the selected triangle.": "Placér ikke-tilknyttede møbler præcist i den valgte trekant.",
  "Furnish this room": "Indret dette rum",
- "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Rettede periodiske cyanfarvede indvendige konturer, der kunne ses gennem væggene i det lukkede 3D-hus, især på mindre skærme, uden at ændre kameradækning, udvendige konturer eller materialer."
+ "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Rettede periodiske cyanfarvede indvendige konturer, der kunne ses gennem væggene i det lukkede 3D-hus, især på mindre skærme, uden at ændre kameradækning, udvendige konturer eller materialer.",
+ "Look": "Udseende",
+ "Neon solid": "Massiv neon",
+ "Warm home": "Varmt hjem",
+ "Blueprint": "Blåtryk",
+ "Room names": "Rumnavne",
+ "Device buttons": "Enhedsknapper",
+ "All floors": "Alle etager",
+ "Floors": "Etager"
 }
