@@ -1931,6 +1931,7 @@
  "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.",
  "Voice assistants that use their own tools, such as Home Generative Agent, no longer have a finished action reported as \"I couldn't confirm that an action was completed\".",
  "Voice checks are unavailable in guest mode",
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.",
  "Voice engine",
  "Voice identification is unavailable in guest mode.",
  "Voice identification uses the current match and never guesses from a previous speaker.",
