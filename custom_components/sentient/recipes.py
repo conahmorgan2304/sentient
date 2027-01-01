@@ -212,25 +212,24 @@ class Recipes:
         rt = self._rt()
         rt.ai.spend("recipe", force=True)
         from .ai import AIUnavailable
-        import voluptuous as vol
-        from homeassistant.helpers import selector
 
         try:
             resp = await rt.ai.async_call({
                 "task_name": "sentient recipe",
                 "instructions": instructions,
-                "structure": vol.Schema({
-                    vol.Required("name"): selector.TextSelector(),
-                    vol.Optional("servings"): selector.NumberSelector(selector.NumberSelectorConfig(min=0, max=50)),
-                    vol.Required("ingredients"): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
-                    vol.Required("steps"): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
-                }),
+                # Plain fields, as ai_task.generate_data takes them: a built schema is refused before the AI is asked.
+                "structure": {
+                    "name": {"required": True, "selector": {"text": {}}},
+                    "servings": {"required": False, "selector": {"number": {"min": 0, "max": 50}}},
+                    "ingredients": {"required": True, "selector": {"text": {"multiple": True}}},
+                    "steps": {"required": True, "selector": {"text": {"multiple": True}}},
+                },
                 **source,
             })
         except AIUnavailable:
             return None
         data = (resp or {}).get("data") or {}
-        recipe = {"name": data.get("name") or os.path.basename(item["name"]), "servings": data.get("servings"),
+        recipe = {"name": data.get("name") or os.path.basename(item["name"]), "servings": data.get("servings") or None,  # 0: the recipe doesn't say
                   "ingredients": list(data.get("ingredients") or []), "steps": list(data.get("steps") or [])}
         if recipe["steps"]:
             self.parsed[key] = recipe

@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-hus: en skrå væg kan nu gå i enhver vinkel. Del et rum diagonalt, og træk derefter i en af væggens ender.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Lokale baggrundstests kan bruge kompakte prognoser og registreret aktivitet uden at ændre, hvad Sentient siger eller lærer.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Lokal AI i baggrunden kan teste mindre, evidensbaserede anmodninger, selv når den oprindelige AI-prompt er lang.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "AI-tests i baggrunden kan vente, til stemmeassistenten er ledig, og tester nu daglige prognoser og gennemgang af hukommelsen.",
@@ -2859,5 +2860,7 @@
  "Fence round this garden": "Hegn rundt om denne have",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D-huset: en haves automatiske hegn kan slås fra under Rediger husets plan.",
  "Ask what was on a shared calendar yesterday or earlier.": "Spørg, hvad der stod i en delt kalender i går eller tidligere.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistants Aktivitet kan nævne, hvad Sentient har skiftet, og hvorfor. Slå det til i Indstillinger."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistants Aktivitet kan nævne, hvad Sentient har skiftet, og hvorfor. Slå det til i Indstillinger.",
+ "Reading a recipe from a photo or file works again.": "Det virker igen at læse en opskrift fra et foto eller en fil.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Reparationen „Sentient kan ikke nå sin AI“ fortæller nu, hvad der mislykkedes. Et kamerabillede, der ikke kunne hentes, tæller ikke længere."
 }

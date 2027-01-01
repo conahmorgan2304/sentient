@@ -22,7 +22,11 @@ from contextlib import contextmanager
 from time import monotonic
 from datetime import timedelta
 import logging
+import re
+import traceback
 from typing import Any
+
+import voluptuous as vol
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -66,6 +70,35 @@ SENT_KEEP = 2000
 # Task names of calls that try an AI out instead of doing work for the house.
 PRACTICE_TASKS = ("Sentient local fixture:", "Sentient: background trial ", "Sentient routing calibration")
 
+_SECRETS = (
+    (re.compile(r"(https?://)[^/\s@]+@"), r"\1"),  # a name and password inside an address
+    (re.compile(r"(https?://[^\s?#\"']+)[?#][^\s\"']+"), r"\1?…"),
+    (re.compile(r"(?i)\b(bearer)\s+\S+"), r"\1 …"),
+    (re.compile(r"(?i)\b(api[_-]?key|access[_-]?token|token|secret|password|key)([\"']?\s*[=:]\s*[\"']?)[^\s\"',&}]+"),
+     r"\1\2…"),
+    (re.compile(r"\b(?:sk|pk|gsk|xai|AIza)[-_A-Za-z0-9*]{8,}"), "…"),
+    (re.compile(r"\b(?=[A-Za-z-]*\d)[A-Za-z0-9-]{32,}\b"), "…"),
+)
+
+
+def _safe_error(text: str) -> str:
+    """A provider's error, short and fit for the log and a Repair: one line, no keys or passwords."""
+    text = " ".join(str(text).split()).replace("`", "'")
+    for pattern, replacement in _SECRETS:
+        text = pattern.sub(replacement, text)
+    return text[:200]
+
+
+def _never_asked(err: BaseException) -> bool:
+    """Whether the request failed before it reached any AI, so the AI is not at fault."""
+    frames = [(frame.f_code.co_filename.replace("\\", "/"), frame.f_code.co_name)
+              for frame, _line in traceback.walk_tb(err.__traceback__)]
+    in_ai_task = [name for path, name in frames if "/components/ai_task/" in path]
+    if "_resolve_attachments" in in_ai_task:  # Home Assistant couldn't fetch the camera picture or file
+        return True
+    return isinstance(err, vol.Invalid) and not in_ai_task  # refused by the action's own checks
+
+
 class AIUnavailable(HomeAssistantError):
     """The AI can't be used right now (today's limit, an error or a timeout)."""
 
@@ -94,6 +127,9 @@ class AIGate:
         self.outage_started = None  # when the current run of failures began (not kept over a restart)
         self.recovery_listeners: list = []  # called with when the outage began, on the first success after failures
         self.last_error: str | None = None
+        self.last_job: str | None = None  # which job failed last, and the AI it asked
+        self._warned = False  # whether this run of failures has been logged as a warning
+        self.last_entity: str | None = None
         self.last_error_at: str | None = None
         self.last_ok_at: str | None = None
         self.capped_at: str | None = None
@@ -170,8 +206,11 @@ class AIGate:
         self.purpose_days = {d: {str(p): int(n) for p, n in v.items() if isinstance(n, int)}
                              for d, v in (data.get("purpose_days") or {}).items() if isinstance(v, dict)}
         self.fails_in_row = int(data.get("fails_in_row") or 0)
-        self._repair()  # still failing when it stopped: show it again (or clear one left from before)
         self.last_error, self.last_error_at = data.get("last_error"), data.get("last_error_at")
+        if self.last_error:
+            self.last_error = _safe_error(self.last_error)  # one kept by an earlier version was not cleaned
+        self.last_job, self.last_entity = data.get("last_job"), data.get("last_entity")
+        self._repair()  # still failing when it stopped: show it again (or clear one left from before)
         self.last_ok_at = data.get("last_ok_at")
         loaded_sent = list(data.get("sent") or [])
         cutoff = (dt_util.utcnow() - timedelta(days=SENT_DAYS)).isoformat()
@@ -220,6 +259,7 @@ class AIGate:
             "day": self.day, "counts": self.counts, "history": self.history, "purpose_days": self.purpose_days,
             "failed_today": self.failed_today,
             "fails_in_row": self.fails_in_row, "last_error": self.last_error, "last_error_at": self.last_error_at,
+            "last_job": self.last_job, "last_entity": self.last_entity,
             "last_ok_at": self.last_ok_at, "capped_at": self.capped_at, "sent": self.sent,
             "backup_today": self.backup_today,
         }
@@ -433,9 +473,9 @@ class AIGate:
                 self._save()
 
     def reset_provider_health(self):
-        self.fails_in_row = 0
+        self.fails_in_row, self._warned = 0, False
         self.outage_started = None
-        self.last_error = self.last_error_at = self.last_ok_at = None
+        self.last_error = self.last_error_at = self.last_ok_at = self.last_job = self.last_entity = None
         self._save()
         self._repair()
 
@@ -845,9 +885,12 @@ class AIGate:
         except _AlternativeDeferred:
             raise
         except Exception as err:  # noqa: BLE001 - every failure means "use the plain version"
-            if current() and not synthetic and not isolated_provider:
+            if _never_asked(err):  # a picture that couldn't be fetched, or a request Home Assistant refused
+                _LOGGER.debug("Sentient AI job %s was not sent: %s", data.get("task_name"),
+                              _safe_error(str(err) or type(err).__name__))
+            elif current() and not synthetic and not isolated_provider:
                 if not explicit_local:
-                    self.failed(err)
+                    self.failed(err, data.get("task_name"), data.get("entity_id"))
                     self._usual_tried = monotonic()
                 self._record_outcome(data, False, round((monotonic() - started_at) * 1000))
                 if backup and not isinstance(err, AIUnavailable):
@@ -962,7 +1005,7 @@ class AIGate:
             cases.case_put(job, response)
         return response or {}
 
-    def failed(self, err: BaseException) -> None:
+    def failed(self, err: BaseException, job: str | None = None, entity: str | None = None) -> None:
         from .selftest import ACTIVE
 
         if ACTIVE.get():
@@ -972,18 +1015,26 @@ class AIGate:
         self.failed_today += 1
         if self.fails_in_row == 1:
             self.outage_started = dt_util.utcnow()
-        self.last_error = (str(err) or type(err).__name__)[:200]
+        self.last_error = _safe_error(str(err) or type(err).__name__)
         self.last_error_at = dt_util.utcnow().isoformat()
-        _LOGGER.debug("Sentient AI call failed (%s in a row): %s", self.fails_in_row, self.last_error)
+        self.last_job, self.last_entity = job, entity
+        # Once per outage (and again after a restart) where people look; the rest only when debugging.
+        warn = self.failing and not self._warned
+        self._warned = self._warned or warn
+        _LOGGER.log(logging.WARNING if warn else logging.DEBUG,
+                    "Sentient AI call failed (%s in a row), job %s, asking %s: %s", self.fails_in_row,
+                    job or "unnamed", entity or "Home Assistant's preferred AI Task", self.last_error)
         self._save()
         self._repair()
 
     def _repair(self) -> None:
-        """Show the outage where Home Assistant users look: Settings → Repairs. No provider detail in the text."""
+        """Show the outage where Home Assistant users look: Settings → Repairs, naming the job and the AI. No provider detail in the text."""
         try:
             if self.failing:
                 ir.async_create_issue(self.hass, DOMAIN, ISSUE_UNREACHABLE, is_fixable=False, is_persistent=False,
-                                      severity=ir.IssueSeverity.WARNING, translation_key=ISSUE_UNREACHABLE)
+                                      severity=ir.IssueSeverity.WARNING, translation_key=ISSUE_UNREACHABLE,
+                                      translation_placeholders={"job": self.last_job or "-",
+                                                                "task": self.last_entity or "-"})
             else:
                 ir.async_delete_issue(self.hass, DOMAIN, ISSUE_UNREACHABLE)
         except Exception as err:  # noqa: BLE001 - the notice is a courtesy; the AI meter still shows it
@@ -1002,7 +1053,7 @@ class AIGate:
         if ACTIVE.get():
             return
         was_down, started = self.fails_in_row > 0, self.outage_started
-        self.fails_in_row = 0
+        self.fails_in_row, self._warned = 0, False
         self.outage_started = None
         self.last_ok_at = dt_util.utcnow().isoformat()
         self._save()

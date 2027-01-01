@@ -2,7 +2,7 @@
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
 import { interiorFloorGeometry, polygonWallPanels, polygonWallOcclusion, polygonArea, diagonalPairs, polygonCardinalOuter, polygonRoomAt } from "./sentient-dashboard-house-polygons.js";
-import { onGable, plateShape, rooflight, roofFaces, roofRuns, roofsOf } from "./sentient-dashboard-house-roofs.js";
+import { fitRoofs, onGable, plateShape, rooflight, roofFaces, roofRuns, roofsOf } from "./sentient-dashboard-house-roofs.js";
 import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish, surfaceHeight, surfaceNormal } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
@@ -1222,6 +1222,10 @@ export function shellOf(home, f, uni, F) {
           m = (ns ? a : b) + (ns ? c - a : d - b) * o.at;
         return { o, ns, m, k: { N: b, S: d, W: a, E: c }[o.side] };
       });
+  if (R) fitRoofs(R, (floor) => (floor === f ? outer : envelope(floor)).map((s) => {
+    const x = s.o === "x", r = s.rooms[0].r;
+    return { alongX: x, at: s.c, way: s.c > (x ? r[1] + r[3] : r[0] + r[2]) / 2 ? 1 : -1, from: s.a, to: s.b };
+  }));
   for (const s of outer) {
     const x = s.o === "x",
       r = s.rooms[0].r,

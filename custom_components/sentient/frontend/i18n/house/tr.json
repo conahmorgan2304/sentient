@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D ev: eğik bir duvar her açıda olabilir. Bir odayı çapraz bölün, sonra duvarın uçlarından birini sürükleyin.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Yerel arka plan testleri, Sentient’in söylediklerini veya öğrendiklerini değiştirmeden kısa tahminleri ve kaydedilmiş etkinlikleri kullanabilir.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "Yerel arka plan yapay zekâsı, asıl yapay zekâ talimatı uzun olsa bile kanıta dayalı daha küçük istekleri test edebilir.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Arka plan yapay zekâ testleri sesli asistan boşta olana kadar bekleyebilir ve artık günlük tahminleri ve bellek değerlendirmesini kontrol eder.",
@@ -2859,5 +2860,7 @@
  "Fence round this garden": "Bu bahçenin çevresinde çit",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3B ev: bahçenin otomatik çiti, ev planını düzenlerken kapatılabilir.",
  "Ask what was on a shared calendar yesterday or earlier.": "Paylaşılan bir takvimde dün veya daha önce ne olduğunu sorun.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant Etkinlik, Sentient'in neyi neden değiştirdiğini gösterebilir. Ayarlar'dan açın."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant Etkinlik, Sentient'in neyi neden değiştirdiğini gösterebilir. Ayarlar'dan açın.",
+ "Reading a recipe from a photo or file works again.": "Fotoğraftan veya dosyadan tarif okumak yeniden çalışıyor.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient yapay zekâsına ulaşamıyor” onarımı artık neyin başarısız olduğunu söylüyor. Alınamayan bir kamera görüntüsü artık sayılmıyor."
 }

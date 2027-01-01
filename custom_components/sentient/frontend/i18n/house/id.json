@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Rumah 3D: dinding miring bisa dibuat pada sudut berapa pun. Bagi ruangan secara diagonal, lalu seret salah satu ujung dinding.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Pengujian lokal di latar belakang dapat menggunakan prakiraan ringkas dan aktivitas tercatat tanpa mengubah apa yang dikatakan atau dipelajari Sentient.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "AI lokal di latar belakang dapat menguji permintaan yang lebih kecil berdasarkan bukti meski instruksi AI aslinya panjang.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "Pengujian AI di latar belakang dapat menunggu hingga asisten suara tidak sibuk, dan kini memeriksa prakiraan harian serta tinjauan memori.",
@@ -2859,5 +2860,7 @@
  "Fence round this garden": "Pagar di sekeliling taman ini",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "Rumah 3D: pagar otomatis taman bisa dimatikan di Edit denah rumah.",
  "Ask what was on a shared calendar yesterday or earlier.": "Tanyakan apa yang ada di kalender bersama kemarin atau sebelumnya.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Aktivitas Home Assistant kini bisa menyebut apa yang diubah Sentient dan mengapa. Aktifkan di Pengaturan."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Aktivitas Home Assistant kini bisa menyebut apa yang diubah Sentient dan mengapa. Aktifkan di Pengaturan.",
+ "Reading a recipe from a photo or file works again.": "Membaca resep dari foto atau berkas berfungsi lagi.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Perbaikan “Sentient tidak bisa menjangkau AI-nya” kini menyebut apa yang gagal. Gambar kamera yang tidak bisa diambil tidak lagi dihitung."
 }

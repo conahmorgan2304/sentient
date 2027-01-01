@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D 房屋：斜牆現在可以是任何角度。先沿對角線分割房間，再拖曳牆的任一端。",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "本機背景測試可使用精簡預測和已記錄活動，而不改變 Sentient 的發言或學習內容。",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "即使原始 AI 提示很長，本機背景 AI 也能測試以證據為基礎的較小請求。",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "背景 AI 測試可以等到語音助理閒置時再執行，現在也會檢查每日預測和記憶檢視。",
@@ -2859,5 +2860,7 @@
  "Fence round this garden": "環繞此花園的柵欄",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D 房屋：可在編輯房屋配置中關閉花園的自動柵欄。",
  "Ask what was on a shared calendar yesterday or earlier.": "可以詢問共用行事曆中昨天或更早的行程。",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 的活動記錄可以標明 Sentient 改了什麼以及原因。請在設定中開啟。"
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 的活動記錄可以標明 Sentient 改了什麼以及原因。請在設定中開啟。",
+ "Reading a recipe from a photo or file works again.": "從照片或檔案讀取食譜的功能恢復正常。",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "「Sentient 無法連接其 AI」修復項目現在會說明哪裡失敗了。無法取得的攝影機畫面不再計入失敗。"
 }

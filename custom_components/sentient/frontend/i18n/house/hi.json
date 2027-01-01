@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D घर: तिरछी दीवार अब किसी भी कोण पर हो सकती है। किसी कमरे को तिरछा बाँटें, फिर दीवार का कोई भी सिरा खींचें।",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "स्थानीय पृष्ठभूमि परीक्षण संक्षिप्त पूर्वानुमानों और दर्ज गतिविधि का उपयोग कर सकते हैं, बिना Sentient के कहने या सीखने को बदले।",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "स्थानीय पृष्ठभूमि एआई छोटे साक्ष्य-आधारित अनुरोधों का परीक्षण कर सकता है, भले ही मूल एआई निर्देश लंबा हो।",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "पृष्ठभूमि में एआई परीक्षण वॉइस असिस्टेंट के खाली होने तक प्रतीक्षा कर सकते हैं और अब दैनिक पूर्वानुमान तथा स्मृति समीक्षा की जाँच करते हैं।",
@@ -2859,5 +2860,7 @@
  "Fence round this garden": "इस बगीचे के चारों ओर बाड़",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3D घर: घर का नक्शा संपादित करते समय बगीचे की अपने-आप बनी बाड़ बंद की जा सकती है।",
  "Ask what was on a shared calendar yesterday or earlier.": "पूछें कि साझा कैलेंडर में कल या उससे पहले क्या था।",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant की गतिविधि अब बता सकती है कि Sentient ने क्या बदला और क्यों। इसे सेटिंग्स में चालू करें।"
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant की गतिविधि अब बता सकती है कि Sentient ने क्या बदला और क्यों। इसे सेटिंग्स में चालू करें।",
+ "Reading a recipe from a photo or file works again.": "फ़ोटो या फ़ाइल से रेसिपी पढ़ना फिर से काम करता है।",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient अपने AI तक नहीं पहुँच पा रहा” सूचना अब बताती है कि क्या विफल हुआ। जो कैमरा तस्वीर लाई न जा सकी, वह अब नहीं गिनी जाती।"
 }

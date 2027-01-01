@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "בית תלת־ממדי: קיר אלכסוני יכול לעבור בכל זווית. פצלו חדר באלכסון ואז גררו אחד מקצות הקיר.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "בדיקות מקומיות ברקע יכולות להשתמש בתחזיות תמציתיות ובפעילות מתועדת בלי לשנות את מה ש-Sentient אומר או לומד.",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "בינה מלאכותית מקומית ברקע יכולה לבדוק בקשות קטנות יותר המבוססות על ראיות גם כשההנחיה המקורית ארוכה.",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "בדיקות הבינה המלאכותית ברקע יכולות להמתין עד שהעוזר הקולי פנוי, וכעת בודקות תחזיות יומיות וסקירת זיכרון.",
@@ -2859,5 +2860,7 @@
  "Fence round this garden": "גדר סביב הגינה הזו",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "בית תלת-ממדי: אפשר לכבות את הגדר האוטומטית של גינה בעריכת תוכנית הבית.",
  "Ask what was on a shared calendar yesterday or earlier.": "אפשר לשאול מה היה ביומן משותף אתמול או קודם.",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "יומן הפעילות של Home Assistant יכול לציין מה Sentient שינה ולמה. מפעילים בהגדרות."
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "יומן הפעילות של Home Assistant יכול לציין מה Sentient שינה ולמה. מפעילים בהגדרות.",
+ "Reading a recipe from a photo or file works again.": "קריאת מתכון מתמונה או מקובץ שוב עובדת.",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "התיקון „Sentient לא מצליח להגיע לבינה המלאכותית שלו” אומר עכשיו מה נכשל. תמונת מצלמה שלא הצליח להביא כבר לא נספרת."
 }

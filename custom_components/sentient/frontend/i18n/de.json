@@ -1,4 +1,6 @@
 {
+ "Drag either end of the wall to change its angle.": "Ziehe an einem Ende der Wand, um ihren Winkel zu ändern.",
+ "Place unlinked furniture precisely inside the selected room.": "Platziere nicht verknüpfte Möbel genau im ausgewählten Raum.",
  "{a}: {b}/{c} recorded-output comparisons matched today ({d} dispatched; learning only).": "{a}: Heute stimmten {b}/{c} Vergleiche aufgezeichneter Ergebnisse überein ({d} gestartet; nur Lernen).",
  "Ordinary AI responses in 7 days: {a} trial-family text, {b} media, {c} other; {d} trial-family responses without an active trial profile.": "Reguläre KI-Antworten in 7 Tagen: {a} Textantworten aus Testaufgabenkategorien, {b} Medienantworten, {c} sonstige; {d} Antworten aus Testaufgabenkategorien ohne aktives Testprofil.",
  "'When this happens, do that' — e.g. when the back door opens after dark, put the kitchen light on dim. Made here or by voice ('when the back door opens after dark, turn the kitchen light on'), read back first and only made after a yes.": "„Wenn das passiert, mach das“ — z. B. wenn die Hintertür nach Einbruch der Dunkelheit aufgeht, das Küchenlicht gedimmt einschalten. Hier oder per Sprache angelegt („wenn die Hintertür nach Dunkelheit aufgeht, schalte das Küchenlicht ein“), erst vorgelesen und nur nach einem Ja angelegt.",
@@ -2028,7 +2030,6 @@
  "Remove angled partition": "Schräge Trennwand entfernen",
  "Split an empty, unmapped room into two triangular rooms.": "Einen leeren, nicht zugeordneten Raum in zwei dreieckige Räume teilen.",
  "Angled rooms stay unmapped. Remove the partition before editing walls or fittings.": "Räume mit schrägen Wänden bleiben ohne Zuordnung. Entferne die Trennwand, bevor du Wände oder Einbauten bearbeitest.",
- "Place unlinked furniture precisely inside the selected triangle.": "Platziere nicht verknüpfte Möbel genau im ausgewählten Dreieck.",
  "Furnish this room": "Diesen Raum einrichten",
  "Fixed intermittent cyan interior outlines showing through the closed 3D house walls, especially on smaller screens, without changing camera coverage, exterior outlines or materials.": "Ein zeitweises Durchscheinen cyanfarbener Innenkonturen durch die Wände des geschlossenen 3D-Hauses wurde behoben, insbesondere auf kleineren Bildschirmen. Kameraabdeckung, Außenkonturen und Materialien bleiben unverändert.",
  "Look": "Aussehen",

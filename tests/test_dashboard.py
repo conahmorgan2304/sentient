@@ -1303,3 +1303,28 @@ def test_angled_ordinary_rooms_accept_only_contained_unlinked_furniture():
         with pytest.raises(ValueError):
             clean_plan({**plan,"items":[row]})
     assert clean_plan({**plan,"items":[{**chair,"r":[2.7,2.7,3.3,3.3]}]})["items"][0]["id"]=="chair"
+
+
+def test_angled_wall_runs_at_any_angle_between_two_sides():
+    a = {"id": "a", "name": "A", "f": 0, "r": [0, 0, 4, 4], "kind": "none", "own": 1,
+         "angle_pair": "a", "shape": [[0.3, 0], [1, 0], [1, 1], [0.6, 1]]}
+    b = {**a, "id": "b", "name": "B", "shape": [[0.6, 1], [0, 1], [0, 0], [0.3, 0]]}
+    plan = {"floors": [{"id": "g", "name": "Ground"}], "rooms": [a, b], "openings": [],
+            "stairs": [], "items": [], "places": {}}
+    assert clean_plan(plan) == plan
+    # a wall from a corner to the far side: a triangle and a four-cornered room
+    wedge = {**plan, "rooms": [{**a, "shape": [[0, 0], [1, 0], [1, 0.4]]},
+                               {**b, "shape": [[1, 0.4], [1, 1], [0, 1], [0, 0]]}]}
+    assert clean_plan(wedge) == wedge
+    chair = {"id": "chair", "kind": "chair", "f": 0, "r": [3, 2, 3.6, 2.6], "undevice": 1}
+    assert clean_plan({**plan, "items": [chair]})["items"][0]["id"] == "chair"
+    for invalid in (
+        {**plan, "items": [{**chair, "r": [1.5, 1.5, 2.1, 2.1]}]},  # stands across the wall
+        {**plan, "rooms": [a, {**b, "shape": [[0.5, 1], [0, 1], [0, 0], [0.3, 0]]}]},  # walls don't meet
+        {**plan, "rooms": [a, {**b, "shape": list(reversed(b["shape"]))}]},  # wound the wrong way
+        {**plan, "rooms": [{**a, "shape": [[0.3, 0], [0.8, 0], [0.5, 0.5]]}, b]},  # a corner off the outline
+        {**plan, "rooms": [{**a, "shape": [[0.2, 0], [0.8, 0], [1, 0]]},  # both ends on one side
+                           {**b, "shape": [[1, 0], [1, 1], [0, 1], [0, 0], [0.2, 0]]}]},
+    ):
+        with pytest.raises(ValueError):
+            clean_plan(invalid)

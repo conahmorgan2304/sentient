@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient tidak dapat menjangkau AI-nya",
-      "description": "Beberapa permintaan terakhir ke AI yang dipakai Sentient gagal. Sentient tetap menjawab apa yang bisa dari rumah, dan pengamatan tetap diam sampai AI menjawab lagi. Periksa entitas tugas AI dan agen percakapan yang dipilih di pengaturan Sentient, serta integrasi penyedianya. Pemberitahuan ini hilang sendiri pada permintaan berhasil berikutnya."
+      "description": "Beberapa permintaan terakhir ke AI yang dipakai Sentient gagal. Sentient tetap menjawab apa yang bisa dari rumah, dan pengamatan tetap diam sampai AI menjawab lagi. Periksa entitas tugas AI dan agen percakapan yang dipilih di pengaturan Sentient, serta integrasi penyedianya. Pemberitahuan ini hilang sendiri pada permintaan berhasil berikutnya.\n\nKegagalan terakhir: {job}, bertanya ke {task}. Kesalahannya ada di log Home Assistant."
     }
   }
 }

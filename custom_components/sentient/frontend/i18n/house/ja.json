@@ -1,4 +1,5 @@
 {
+ "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3Dハウス：斜めの壁はどんな角度にもできます。部屋を斜めに分割してから、壁の端をドラッグしてください。",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "ローカルのバックグラウンドテストでは、Sentient が話す内容や学習内容を変えずに、簡潔な予測と記録された活動を使用できます。",
  "Local background AI can test smaller evidence-based requests even when the original AI prompt is long.": "ローカルのバックグラウンドAIは、元のAIプロンプトが長くても、根拠に基づく小さなリクエストをテストできます。",
  "Background AI tests can wait until the voice assistant is idle, and now check daily forecasts and memory reflection.": "バックグラウンドのAIテストは音声アシスタントが待機状態になるまで待つことができ、日々の予測とメモリの振り返りも検証します。",
@@ -2859,5 +2860,7 @@
  "Fence round this garden": "この庭を囲むフェンス",
  "3D house: a garden’s automatic fence can be switched off in Edit house layout.": "3Dハウス：庭の自動フェンスは、間取りの編集でオフにできます。",
  "Ask what was on a shared calendar yesterday or earlier.": "共有カレンダーの昨日やそれ以前の予定を聞けます。",
- "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant のアクティビティに、Sentient が何をなぜ切り替えたかを表示できます。設定でオンにします。"
+ "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant のアクティビティに、Sentient が何をなぜ切り替えたかを表示できます。設定でオンにします。",
+ "Reading a recipe from a photo or file works again.": "写真やファイルからレシピを読み取る機能が再び動作します。",
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "「Sentient が AI に接続できません」の修復項目に、何が失敗したかが表示されるようになりました。取得できなかったカメラ画像は数えなくなりました。"
 }

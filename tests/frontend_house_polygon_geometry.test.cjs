@@ -74,3 +74,20 @@ test("diagonal aperture cuts actual wall panels and occlusion, not the enclosing
   assert.deepEqual(polygonWallPanels(G,[door,{...door,id:"same"}]),{ok:false,reason:"overlapping_openings",opening:"same"});
   assert.deepEqual(polygonWallPanels(G,[{...door,at:.01}]),{ok:false,reason:"invalid_opening",opening:"door"});
 });
+test("an angled wall can run from any side to any other, and saved corner-to-corner pairs still read",async()=>{
+  const {splitShapes,wallEnds,outlinePoint,diagonalShapes,diagonalPairs}=await load("polygons");
+  for(const which of [0,1]){const [a,b]=diagonalShapes(which),ends=wallEnds(a,b);assert(ends);assert.deepEqual(splitShapes(...ends).map(s=>s.length),[3,3]);}
+  const [a,b]=splitShapes([.3,0],[.6,1]);
+  assert.deepEqual(a,[[.3,0],[1,0],[1,1],[.6,1]]);assert.deepEqual(b,[[.6,1],[0,1],[0,0],[.3,0]]);
+  assert.deepEqual(wallEnds(a,b),[[.3,0],[.6,1]]);
+  assert.deepEqual(splitShapes([0,0],[1,.4]),[[[0,0],[1,0],[1,.4]],[[1,.4],[1,1],[0,1],[0,0]]]);
+  assert.equal(splitShapes([.2,0],[.8,0]),null);assert.equal(splitShapes([0,0],[1,0]),null);assert.equal(splitShapes([.5,.5],[1,0]),null);
+  assert.equal(wallEnds(a,[[.5,1],[0,1],[0,0],[.3,0]]),null);
+  assert.deepEqual(outlinePoint([1,1,5,3],2,.4),[.25,0]);assert.deepEqual(outlinePoint([1,1,5,3],1.1,9),[0,1]);assert.deepEqual(outlinePoint([1,1,5,3],4.9,2.5),[1,.75]);
+  const base={f:0,r:[0,0,4,4],kind:"none",own:1,angle_pair:"a"},
+    home={rooms:[{...base,id:"a",name:"A",shape:a},{...base,id:"b",name:"B",shape:b}],openings:[],items:[],stairs:[],places:{}},
+    checked=diagonalPairs(home,0);
+  assert.equal(checked.ok,true,checked.reason);
+  const shared=checked.geometry.walls.filter(w=>!w.outer);assert.equal(shared.length,1);
+  assert(Math.abs(shared[0].length-Math.hypot(1.2,4))<1e-9);
+});

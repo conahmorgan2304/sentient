@@ -227,13 +227,56 @@ def _valid_outline(points: list[list[float]]) -> bool:
     return abs(area) > epsilon
 
 
-# The first interior geometry capability is an explicit complementary
-# corner-to-corner pair. No arbitrary polygon is admitted until its opening,
-# furnishing and editing semantics have been migrated.
-_DIAGONAL_SHAPES = (
-    ([[0, 0], [1, 0], [0, 1]], [[1, 0], [1, 1], [0, 1]]),
-    ([[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]),
-)
+# An angled room is two convex rooms filling their original rectangle, with one
+# straight wall between them from any point on its outline to any other. As in
+# sentient-dashboard-house-polygons.js.
+_SQUARE = ((0, 0), (1, 0), (1, 1), (0, 1))
+_ON = 1e-7
+
+
+def _sides_of(point) -> set[int]:
+    x, y = point
+    if not (-_ON <= x <= 1 + _ON and -_ON <= y <= 1 + _ON):
+        return set()
+    return {side for side, gap in enumerate((y, x - 1, y - 1, x)) if abs(gap) <= _ON}
+
+
+def _round_to(point) -> float:
+    x, y = point
+    return x if abs(y) <= _ON else 1 + y if abs(x - 1) <= _ON else 3 - x if abs(y - 1) <= _ON else 4 - y
+
+
+def _same_point(a, b) -> bool:
+    return abs(a[0] - b[0]) <= _ON and abs(a[1] - b[1]) <= _ON
+
+
+def _split_shapes(start, end):
+    """The two shapes either side of a wall, or None where it would leave one of them empty."""
+    first, second = _sides_of(start), _sides_of(end)
+    if not first or not second or first & second:
+        return None
+
+    def between(p, q):
+        begin = _round_to(p)
+        span = (_round_to(q) - begin) % 4
+        corners = sorted(((i - begin) % 4, list(corner)) for i, corner in enumerate(_SQUARE))
+        return [corner for far, corner in corners if _ON < far < span - _ON]
+
+    return [start, *between(start, end), end], [end, *between(end, start), start]
+
+
+def _angled_pair(first, second) -> bool:
+    shared = [any(_same_point(p, q) for q in second) for p in first]
+    count = len(first)
+    at = next((i for i in range(count) if shared[i] and shared[(i + 1) % count]), None)
+    if sum(shared) != 2 or at is None:
+        return False
+    halves = _split_shapes(first[(at + 1) % count], first[at])
+    return halves is not None and all(
+        len(shape) == len(half) and any(
+            all(_same_point(p, half[(i + k) % len(half)]) for i, p in enumerate(shape))
+            for k in range(len(half)))
+        for shape, half in zip((first, second), halves))
 
 
 _ANGLE_FURNITURE = {"sofa", "corner", "armchair", "footstool", "officechair", "low", "bookcase", "cabinet", "table", "chair", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "cot", "plant", "shoerack", "coatstand", "laundrybasket", "cattree", "littertray", "dressingtable", "sidetable", "standingmirror", "uprightpiano", "workbench", "toolchest"}
@@ -255,7 +298,7 @@ def _angled_furniture_fits(room, item, points):
         return False
     a,b,c,d=room["r"]
     shape=[(a+(c-a)*x,b+(d-b)*z) for x,z in room["shape"]]
-    # All canonical triangles have positive winding.
+    # Both halves of a pair have positive winding.
     for i,(x,z) in enumerate(shape):
         u,v=shape[(i+1)%len(shape)]
         dx,dz=u-x,v-z
@@ -289,8 +332,7 @@ def _valid_angled_layout(rooms, openings, stairs, items, places):
         pair = [room for room in shaped if room["angle_pair"] == group]
         if len(pair) != 2 or not any(r["id"] == group for r in pair) or pair[0]["r"] != pair[1]["r"] or pair[0]["f"] != pair[1]["f"]:
             return False
-        if not any(all(any(room.get("shape") == shape for room in pair) for shape in option)
-                   for option in _DIAGONAL_SHAPES):
+        if not _angled_pair(pair[0]["shape"], pair[1]["shape"]):
             return False
         rectangle, floor = pair[0]["r"], pair[0]["f"]
         for item in items:
@@ -419,7 +461,7 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             shape = row.get("shape")
             if room.get("out") or not isinstance(pair, str) or not _PLAN_ID.fullmatch(pair) or not isinstance(shape, list):
                 raise wrong
-            if not any(shape == triangle for option in _DIAGONAL_SHAPES for triangle in option):
+            if not 3 <= len(shape) <= 5 or not all(isinstance(p, list) and len(p) == 2 for p in shape):
                 raise wrong
             room["angle_pair"] = pair
             room["shape"] = [[number(v, 0, 1) for v in p] for p in shape]

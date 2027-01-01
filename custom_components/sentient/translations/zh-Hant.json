@@ -2015,7 +2015,7 @@
     },
     "ai_unreachable": {
       "title": "Sentient 無法連線到其 AI",
-      "description": "Sentient 使用的 AI 最近幾次請求都失敗了。Sentient 仍會根據家中的資料回答能回答的問題，在 AI 恢復回應之前，「留意」功能保持安靜。請檢查 Sentient 設定中選擇的 AI 任務實體和對話代理，以及服務提供者本身的整合。下一次請求成功後，此通知會自動消失。"
+      "description": "Sentient 使用的 AI 最近幾次請求都失敗了。Sentient 仍會根據家中的資料回答能回答的問題，在 AI 恢復回應之前，「留意」功能保持安靜。請檢查 Sentient 設定中選擇的 AI 任務實體和對話代理，以及服務提供者本身的整合。下一次請求成功後，此通知會自動消失。\n\n最近一次失敗：{job}，請求對象 {task}。錯誤內容請見 Home Assistant 記錄檔。"
     }
   }
 }

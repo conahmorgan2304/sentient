@@ -104,3 +104,21 @@ test("a window the slope cuts through lies in the slope; one in a dormer or unde
   assert.equal(rooflight(R,true,3,17,.6,STOREY,2.05),null,"where the roof is high enough");
   assert.equal(rooflight(R,false,.3,1,.6,STOREY,2.05),null,"in a gable end");
 });
+
+test("a roof's own walls stand behind the house's walls whatever the overhang, so they never cover a window",async()=>{
+  const {roofsOf,fitRoofs,roofFaces,onGable,ROOF_INSET}=await load();
+  const walls=[{alongX:false,at:0,way:-1,from:0,to:8},{alongX:false,at:10,way:1,from:0,to:8},{alongX:true,at:0,way:-1,from:0,to:10},{alongX:true,at:8,way:1,from:0,to:10}];
+  for(const over of [.1,.25,.4,.8]){
+    const R=fitRoofs(roofsOf({roofs:[{id:"a",kind:"gable",f:0,r:[-over,-over,10+over,8+over],eave:2.2,rise:4.2,ridge:"x"}]},STOREY,WALL,RIDGE),()=>walls);
+    const glass=.12-.05;   // how far outside the wall's line shellOf puts a pane
+    for(const {p,n} of roofFaces(R,R.parts[0],0,WALL,STOREY).faces.filter(face=>face.k===0)){
+      if(n[0]) assert(p.every(q=>n[0]<0?q[0]>-glass:q[0]<10+glass),`end wall, ${over} m over`);
+      if(n[2]) assert(p.every(q=>n[2]<0?q[2]>-glass:q[2]<8+glass),`wall under the eaves, ${over} m over`);
+    }
+    assert(onGable(R,false,0,4,0),"the wall is known as part of its gable");
+    assert(!onGable(R,false,0,0,0,true),"the corner of the house is still one");
+  }
+  // with no wall under it, or only one much further in, it closes itself just inside its outline
+  const lone=fitRoofs(roofsOf({roofs:[{id:"a",kind:"gable",f:0,r:[-3,-3,13,11]}]},STOREY,WALL,RIDGE),()=>walls).parts[0];
+  close(lone.ends[0],-3+ROOF_INSET);close(lone.sides[1],11-ROOF_INSET);
+});

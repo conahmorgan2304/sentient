@@ -4,6 +4,7 @@
    that crosses the main roof, a dormer or a raised box each come out as they are built. Walls stop under them. */
 export const ROOF_KINDS = ["gable", "flat"],
   ROOF_INSET = 0.23, // a roof's own walls (under its eaves, and closing its two ends) stand this far inside its outline
+  ROOF_REACH = 1, // the widest overhang: a wall of the house further in than this is a wall of something else
   ROOF_STEP = 0.25; // walls and edges under a slope are cut into runs no longer than this
 
 /* every roof with its heights worked out in metres above the ground floor: storey is the height from one floor to the next, wall a room's own height */
@@ -19,7 +20,9 @@ export function roofsOf(home, storey, wall, ridge) {
       half = (hi - lo) / 2,
       eave = f * storey + (Number.isFinite(p.eave) ? p.eave : wall),
       rise = flat ? 0 : Number.isFinite(p.rise) ? p.rise : ridge,
-      part = { id: p.id, f, flat, alongX, a, b, c, d, lo, hi, mid, half, eave, rise, top: eave + rise };
+      part = { id: p.id, f, flat, alongX, a, b, c, d, lo, hi, mid, half, eave, rise, top: eave + rise,
+        // where its own walls stand: closing its two ends, and under its two eaves
+        ends: (alongX ? [a, c] : [b, d]).map((v, i) => v + (i ? -ROOF_INSET : ROOF_INSET)), sides: [lo + ROOF_INSET, hi - ROOF_INSET] };
     part.at = (x, z) => (x < a - 1e-6 || x > c + 1e-6 || z < b - 1e-6 || z > d + 1e-6 ? -Infinity : flat ? eave : eave + rise * (1 - Math.abs((alongX ? z : x) - mid) / half));
     return part;
   });
@@ -30,6 +33,24 @@ export function roofsOf(home, storey, wall, ridge) {
     return y;
   };
   return { parts, top, highest: parts.reduce((y, p) => Math.max(y, p.top), -Infinity) };
+}
+
+/* a roof's own walls stand just behind the walls of the house where those are under its overhang, so that they close what is open
+   above and beside them and never cover a window. wallsOf(f) gives a floor's outside walls: {alongX, at, way, from, to}, where way
+   is which side is outdoors. */
+export function fitRoofs(roofs, wallsOf) {
+  for (const p of roofs.parts) {
+    if (p.flat) continue;
+    const walls = wallsOf(p.f),
+      fit = (alongX, edge, way, from, to) => {
+        const near = walls.filter((w) => w.alongX === alongX && w.way === way && (edge - w.at) * way > -0.05 && (edge - w.at) * way < ROOF_REACH && Math.min(w.to, to) - Math.max(w.from, from) > 0.3).map((w) => w.at * way);
+        return near.length ? (Math.max(...near) + 0.05) * way : edge - way * ROOF_INSET;
+      },
+      along = p.alongX ? [p.a, p.c] : [p.b, p.d];
+    p.ends = [fit(!p.alongX, along[0], -1, p.lo, p.hi), fit(!p.alongX, along[1], 1, p.lo, p.hi)];
+    p.sides = [fit(p.alongX, p.lo, -1, ...along), fit(p.alongX, p.hi, 1, ...along)];
+  }
+  return roofs;
 }
 
 /* a run from a to b along x (or along z), cut wherever a roof starts, ends or turns over its ridge, and into short pieces between */
@@ -71,8 +92,7 @@ export function roofShown(roofs, p, q) {
    The wall may be on the roof's own floor or, unless own is set, on the one underneath that the gable carries straight on from. */
 export function onGable(roofs, alongX, where, u, f, own = false) {
   return roofs.parts.some((p) => !p.flat && p.alongX !== alongX && (p.f === f || (!own && p.f === f + 1))
-    && u > p.lo + ROOF_INSET + 0.02 && u < p.hi - ROOF_INSET - 0.02
-    && (alongX ? [p.b, p.d] : [p.a, p.c]).some((end, i) => Math.abs(end + (i ? -ROOF_INSET : ROOF_INSET) - where) < 0.3));
+    && u > p.sides[0] + (own ? 0.15 : -0.05) && u < p.sides[1] - (own ? 0.15 : -0.05) && p.ends.some((end) => Math.abs(end - where) < 0.3));
 }
 
 /* the pane of a roof window, lying just over the slope, for a window w wide at u on a wall (running along x or z, at where) whose
@@ -119,7 +139,6 @@ export function roofFaces(roofs, part, up, wall, storey, wallAt = () => false) {
     { a, b, c, d, alongX, lo, hi, mid, half, flat } = part,
     y = part.eave - up,
     h = part.top - up,
-    I = ROOF_INSET,
     /* a point so far along the ridge, so far across it and so high */
     P = (along, across, high) => (alongX ? [along, high, across] : [across, high, along]),
     N = (along, across, high) => (alongX ? [along, high, across] : [across, high, along]),
@@ -156,13 +175,13 @@ export function roofFaces(roofs, part, up, wall, storey, wallAt = () => false) {
     foot = y >= wall ? wall : part.f > 0 ? wall - storey : 0;
   for (const [eaves, way] of [[lo, -1], [hi, 1]]) {
     faces.push({ p: [P(s0, eaves, y), P(s1, eaves, y), P(s1, mid, h), P(s0, mid, h)], n: N(0, way * tilt[1], tilt[0]), k: 2, side: alongX ? (way < 0 ? "N" : "S") : null });
-    const inside = eaves - way * I;
-    if (high(inside) - foot > 0.01) faces.push({ p: [P(s0 + I, inside, foot), P(s1 - I, inside, foot), P(s1 - I, inside, high(inside)), P(s0 + I, inside, high(inside))], n: N(0, way, 0), k: 0 });
+    const inside = part.sides[way < 0 ? 0 : 1], [e0, e1] = part.ends;
+    if (high(inside) - foot > 0.01) faces.push({ p: [P(e0, inside, foot), P(e1, inside, foot), P(e1, inside, high(inside)), P(e0, inside, high(inside))], n: N(0, way, 0), k: 0 });
     edge(P(s0, eaves, y), P(s1, eaves, y));
     for (const end of [s0, s1]) edge(P(end, eaves, y), P(end, mid, h), 0.95, 2.6);
   }
-  for (const [end, way] of [[s0 + I, -1], [s1 - I, 1]]) {
-    const [u, v] = [lo + I, hi - I];
+  for (const [end, way] of [[part.ends[0], -1], [part.ends[1], 1]]) {
+    const [u, v] = part.sides;
     if (high(u) - foot > 0.01) faces.push({ p: [P(end, u, foot), P(end, v, foot), P(end, v, high(v)), P(end, u, high(u))], n: N(way, 0, 0), k: 0 });
     faces.push({ p: [P(end, u, high(u)), P(end, v, high(v)), P(end, mid, h - 0.12)], n: N(way, 0, 0), k: 0 });
   }
