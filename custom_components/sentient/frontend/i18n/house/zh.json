@@ -2829,5 +2829,6 @@
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "在 3D 房屋中，现在可以用回车键和发送按钮在房间播报、固定便签和询问 Sentient，即使房屋放在自定义仪表盘卡片内也可以。",
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "开启向更便宜 AI 分流时，简报和每日摘要现在仍由你常用的 AI 处理。",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "使用斯洛伐克语语音时，受保护的设备操作现在用斯洛伐克语询问和汇报，用 \"áno\" 或 \"nie\" 回答。",
- "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "语音诊断现在会记录较慢的回答用到了哪些工具，并列出什么都没听到的次数。"
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "语音诊断现在会记录较慢的回答用到了哪些工具，并列出什么都没听到的次数。",
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "只负责回答的已学技能现在必须根据家里的实际状态得出答案，而不是重复固定的话。"
 }

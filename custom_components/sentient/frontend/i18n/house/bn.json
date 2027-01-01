@@ -2829,5 +2829,6 @@
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "3D বাড়িতে এখন কোনো ঘরে কিছু বলা, নোট পিন করা এবং Sentient-কে জিজ্ঞাসা করার জন্য Enter ও পাঠানোর বোতাম কাজ করে, বাড়িটি কাস্টম ড্যাশবোর্ড কার্ডের ভেতরে থাকলেও।",
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "সস্তা AI রাউটিং চালু থাকলেও ব্রিফিং ও দৈনিক সারসংক্ষেপ এখন আপনার সাধারণ AI-এর কাছেই থাকে।",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "স্লোভাক কণ্ঠে সুরক্ষিত ডিভাইস কাজের প্রশ্ন ও ফলাফল এখন স্লোভাক ভাষায় বলা হয়, আর \"áno\" বা \"nie\" দিয়ে উত্তর দেওয়া যায়।",
- "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "ভয়েস ডায়াগনস্টিকস এখন ধীর উত্তরের জন্য কোন টুল লেগেছিল তা রাখে এবং যেসব বার কিছু শোনা যায়নি সেগুলোর তালিকা দেয়।"
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "ভয়েস ডায়াগনস্টিকস এখন ধীর উত্তরের জন্য কোন টুল লেগেছিল তা রাখে এবং যেসব বার কিছু শোনা যায়নি সেগুলোর তালিকা দেয়।",
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "যে শেখা দক্ষতা শুধু উত্তর দেয়, তাকে এখন বাড়ির অবস্থা থেকে উত্তর বের করতে হবে, বাঁধা কথা আওড়ালে চলবে না।"
 }

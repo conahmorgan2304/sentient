@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.47.13": [
+        "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.",
+    ],
     "2.47.12": [
         "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.",
     ],

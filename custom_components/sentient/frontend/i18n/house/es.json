@@ -2829,5 +2829,6 @@
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "En la casa 3D, Intro y el botón de enviar ya funcionan para decir algo en una habitación, fijar una nota y preguntar a Sentient, también cuando la casa está dentro de una tarjeta de panel personalizada.",
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Los resúmenes matinales y diarios siguen ahora con tu IA habitual cuando está activado el desvío a una IA más barata.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Con una voz en eslovaco, las acciones protegidas sobre dispositivos ahora se preguntan y se confirman en eslovaco, y se responden con \"áno\" o \"nie\".",
- "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "El diagnóstico de voz guarda ahora qué herramientas necesitó una respuesta lenta y enumera las veces en que no se oyó nada."
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "El diagnóstico de voz guarda ahora qué herramientas necesitó una respuesta lenta y enumera las veces en que no se oyó nada.",
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "Una habilidad aprendida que solo responde ahora debe obtener la respuesta de la casa, no repetir palabras fijas."
 }

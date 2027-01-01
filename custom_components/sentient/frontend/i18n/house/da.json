@@ -2829,5 +2829,6 @@
  "In the 3D house, Enter and the send button now work for saying something in a room, pinning a note and asking Sentient, also when the house sits inside a custom dashboard card.": "I 3D-huset virker Enter og send-knappen nu, når du siger noget i et rum, fastgør en note eller spørger Sentient, også når huset ligger i et tilpasset dashboardkort.",
  "Briefings and daily digests now stay with your usual AI when cheaper AI routing is on.": "Briefinger og daglige opsummeringer bliver nu hos din sædvanlige AI, når routing til billigere AI er slået til.",
  "With a Slovak voice, guarded device actions are now asked about and reported in Slovak, and \"áno\" or \"nie\" answers them.": "Med en slovakisk stemme spørges der nu på slovakisk om beskyttede enhedshandlinger, resultatet meldes på slovakisk, og de besvares med \"áno\" eller \"nie\".",
- "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Stemmediagnostikken gemmer nu, hvilke værktøjer et langsomt svar krævede, og viser de gange, hvor intet blev hørt."
+ "Voice diagnostics now keep which tools a slow answer needed and list the runs that heard nothing.": "Stemmediagnostikken gemmer nu, hvilke værktøjer et langsomt svar krævede, og viser de gange, hvor intet blev hørt.",
+ "A learned skill that only answers must now work its answer out from the house, not repeat fixed words.": "En lært færdighed, der kun svarer, skal nu finde svaret ud fra huset og ikke gentage faste ord."
 }

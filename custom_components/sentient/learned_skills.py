@@ -108,6 +108,7 @@ class Checker:
         self.options = options
         self.known = set(details)  # names a template may use: its details, and what earlier steps set
         self.steps = 0
+        self.changes = False  # whether any step changes something, not only reads
 
     # ----- devices ----------------------------------------------------------------------------
     def readable(self, entity_id: str) -> str:
@@ -286,6 +287,7 @@ class Checker:
         if name in ("reload", "apply", "create", "delete"):
             raise Problem(f"a skill may not use {service}")
         data = step.get("data") or {}
+        self.changes = self.changes or service not in READS
         targets = self.targets(step, change=service not in READS)
         if service == "recorder.get_statistics":
             ids = data.get("statistic_ids")
@@ -531,6 +533,9 @@ class SkillMaker:
             checker.check(item.actions)
             if _is_template(item.answer):
                 checker.template(item.answer)
+            elif item.answer and not checker.changes:
+                raise Problem("it changes nothing and its answer is fixed words, so it would say the same whatever "
+                              "the house is doing")
         except Problem as err:
             return str(err)
         except Exception as err:  # noqa: BLE001 - an odd shape is a no, never a crash
@@ -618,7 +623,9 @@ class SkillMaker:
             "repeat.index. Put a condition inside the repeat so that it leaves the device alone once someone switches it "
             "off. The answer is said at the start, so say what is happening, not that it's finished.\n"
             "- The answer is spoken aloud in British English: short, with units in words, no symbols. Work out figures in "
-            "the template from real readings; never write a figure yourself.\n\n"
+            "the template from real readings; never write a figure yourself.\n"
+            "- An answer about how something is (open, on, warm) must be worked out by the template from that device's "
+            "state, never written as fixed words.\n\n"
             "Devices (id | name | now | more):\n" + "\n".join(d[3] for d in shown)
             + "\n\nActions in this house: " + ", ".join(actions)
             + (f"\n\nYour last try had a problem. Put it right: {wrong}" if wrong else "")
