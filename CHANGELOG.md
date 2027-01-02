@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.56.1
+
+- **Live camera questions:** a direct request to check two to four named cameras together gets separate, fresh observations, with individual failures reported instead of substituting detection history. The session/guarded Assist route supports this in English.
+- **Driveway checks:** recognise visible exterior vehicle details in a tight outdoor crop. If the provider returns an empty structured answer, retry the same masked image once in plain text; no wider view or guessed identity.
+
 ## 2.56.0
 
 - **3D house, swimming pools** (#662): add a swimming pool under Things, resize it, choose a rectangular or round/oval shape, and choose an above-ground or in-ground appearance. The pool is a decorative garden object with no linked devices or controls; it does not excavate terrain.

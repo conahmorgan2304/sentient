@@ -176,10 +176,10 @@ def camera_clarification(text: str) -> bool:
 
 def explicit_image_request(text: str, spots=None) -> bool:
     """A direct inspection needs a live-look receipt even when the model chose history."""
-    from .clarification import _camera_request, rabbit_now
+    from .clarification import _camera_request, multi_camera_targets, rabbit_now
     from .spot_questions import mentioned, spot_request
 
-    if rabbit_now(text):
+    if multi_camera_targets(text) or rabbit_now(text):
         return True
     target, _ = _camera_request(text, "en")
     if target and (target in ("drive", "driveway", "camera") or target.endswith((" camera", " drive", " driveway"))):

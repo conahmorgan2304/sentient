@@ -663,3 +663,95 @@ async def test_frigate_source_change_withdraws_observation_during_assist(hass, c
     with patch("tests.test_guarded_command_reply.completion", side_effect=reply):
         assert (await turn(VISUAL, [look()], FICTION))[0] == CAMERA_CHANGED
     worker.assert_awaited_once()
+
+
+@pytest.mark.parametrize("wording", [
+    "Check the garden and shed camera. Tell me what you see.",
+    "Check the garden and shed cameras",
+    "Could you please look at the garden camera and the shed camera right now?",
+])
+@pytest.mark.parametrize("clarification", [True, False])
+async def test_explicit_multi_camera_live_inspection_uses_each_own_receipt(
+    hass, camera_home, wording, clarification,
+):
+    turn, provider, rt = camera_home
+    rt.options["specific_clarification"] = clarification
+    shed = "camera.shed"
+    hass.states.async_set(shed, "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", shed, True)
+    worker = vision(hass, "")
+    worker.side_effect = [{"data": "A slide is visible."}, {"data": "A gate is visible."}]
+    said, listen, _ = await turn(wording, FICTION)
+    assert said == "Garden camera: A slide is visible. Shed camera: A gate is visible."
+    assert not listen
+    provider.assert_not_awaited()
+    assert [call.args[0].data["attachments"][0]["media_content_id"] for call in worker.await_args_list] == [
+        "media-source://camera/camera.garden", "media-source://camera/camera.shed",
+    ]
+
+
+async def test_explicit_multi_camera_failure_is_attributed_not_replaced_with_history(hass, camera_home):
+    turn, provider, rt = camera_home
+    rt.options["specific_clarification"] = True
+    shed = "camera.shed"
+    hass.states.async_set(shed, "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", shed, True)
+    worker = vision(hass, "")
+    worker.side_effect = [{"data": "A slide is visible."}, {"data": "UNCONFIRMED"}]
+    said, _, _ = await turn("Check the garden and shed camera. Tell me what you see.", FICTION)
+    assert said == f"Garden camera: A slide is visible. Shed camera: {CAMERA_NO_ANSWER}"
+    provider.assert_not_awaited()
+    assert worker.await_count == 2
+
+
+async def test_explicit_multi_camera_never_fetches_unexposed_view(hass, camera_home):
+    turn, provider, rt = camera_home
+    rt.options["specific_clarification"] = True
+    hass.states.async_set("camera.shed", "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", "camera.shed", False)
+    worker = vision(hass, "A slide is visible.")
+    said, _, _ = await turn("Check the garden and shed camera", FICTION)
+    assert said == f"Garden camera: A slide is visible. Shed camera: {CAMERA_CHANGED}"
+    worker.assert_awaited_once()
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("wording", [
+    "Check whether anyone was seen on the garden and shed camera yesterday",
+    "Check the garden camera and turn off the shed light",
+    "Check the garden camera or shed camera",
+])
+def test_multi_camera_grammar_does_not_take_history_actions_or_alternatives(wording):
+    from custom_components.sentient.clarification import multi_camera_targets
+
+    assert not multi_camera_targets(wording)
+
+
+async def test_explicit_multi_camera_does_not_widen_a_named_outline(hass, camera_home):
+    turn, provider, rt = camera_home
+    rt.options["specific_clarification"] = True
+    hass.states.async_set("camera.shed", "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", "camera.shed", True)
+    rt.spots.set(CAMERA, "Garden", [0.2, 0.2, 0.8, 0.8])
+    worker = vision(hass, "A slide is visible.")
+    said, listen, _ = await turn("Check the garden and shed camera", FICTION)
+    assert said == "Which camera do you mean?" and listen
+    worker.assert_not_awaited()
+    provider.assert_not_awaited()
+
+
+async def test_legacy_multi_camera_history_result_is_not_live_evidence(hass, camera_home):
+    from custom_components.sentient.security_voice import CameraActivityTool
+
+    turn, _, rt = camera_home
+    rt.options.update(guarded_control=False, conversation_sessions=False, specific_clarification=False)
+    rt.security_events.options["security_event_evidence"] = True
+    hass.states.async_set("camera.shed", "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", "camera.shed", True)
+    history = llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 2, "label": "person"})
+    payload = {"camera_id": CAMERA, "hours": 2, "label": "person",
+               "source": "Frigate event history", "visits": [{"seen": ["person"]}]}
+    with patch.object(CameraActivityTool, "async_call", return_value=payload):
+        said, _, _ = await turn("Check the garden and shed camera. Tell me what you see.",
+                                [history], "There is someone in the garden.")
+    assert said == CAMERA_FAILED

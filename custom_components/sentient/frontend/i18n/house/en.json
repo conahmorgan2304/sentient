@@ -218,6 +218,7 @@
  "Ask if heating is actually active; local AI trial counts now reflect real dispatches.",
  "Ask me if I need anything else.",
  "Ask several exact current questions together, or follow up with another room's temperature.",
+ "Ask to check several cameras together, with improved driveway image interpretation.",
  "Ask what a thermostat is set to and receive a verified local answer without a cloud request.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.",
  "Ask what was on a shared calendar yesterday or earlier.",

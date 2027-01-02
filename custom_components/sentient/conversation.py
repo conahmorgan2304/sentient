@@ -2472,18 +2472,18 @@ class BackedUpAgent(conversation.ConversationEntity):
                         task, user_input, opts, lambda: not session.closed and not self._guest() and self._options() is opts
                     )
                     return self._reply(user_input, session, message)
-                from .clarification import camera_turn, enabled as clarification_enabled, consume
+                from .clarification import camera_turn, enabled as clarification_enabled, consume, multi_camera_targets
 
                 if handoff:
                     return await self._resume_topic(user_input, session)
-                if (clarification_enabled(opts) and not self._guest() and not cautious_turn(opts)
+                if ((clarification_enabled(opts) or multi_camera_targets(user_input.text)) and not self._guest() and not cautious_turn(opts)
                         and not self._is_selftest(user_input) and (watches := getattr(rt, "watches", None)) is not None
                         and (not session.clarification or session.clarification['kind'] == 'camera')):
                     language = user_input.language or self._reply_language(user_input)
                     camera = await camera_turn(
                         self.hass, session, watches, user_input.text, user_input.context, language,
                         affirmative=self._is_affirmative(user_input) or answer(user_input.text, language) == "yes",
-                        device_id=user_input.device_id,
+                        device_id=user_input.device_id, satellite_id=user_input.satellite_id,
                     )
                     if camera:
                         from .conversation_quality import TURN
