@@ -6327,22 +6327,15 @@ test("a garden's automatic fence is switched off and on in the editor, for all i
 },true));
 
 for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
-  test(`a flat joined garden stays unfenced after reopening the 3D house on ${name}`,async()=>withPage(size,async({page,open})=>{
+  test(`a flat joined garden stays unfenced after reopening the 3D house on ${name}`,async()=>withPage(size,async({page,open,openLayout})=>{
     const plan={floors:[{id:"f",name:"Ground"}],rooms:[
       {id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},
       {id:"yard",name:"Garden",f:0,r:[0,3,4,5],kind:"garden",out:1},
       {id:"part",name:"Garden",f:0,r:[0,5,4,8],kind:"garden",out:1,of:"yard"},
     ],openings:[{id:"gate",name:"Gate",room:"part",side:"S",at:.5,w:1,door:1,gate:1,sensor:"binary_sensor.back"}],
     stairs:[],items:[],places:{}};
-    const load=async plan=>{
-      await open(true);
-      await page.evaluate(plan=>{settings.house={plan};for(const notify of subscribers)notify();},plan);
-      await page.waitForFunction(()=>card._settings.settings.house.plan?.rooms.some(r=>r.id==="part"));
-    };
-    await load(plan);
-    await page.evaluate(()=>{edit();});
+    await openLayout(plan);
     const ed=page.locator(".house-editor"), activate=locator=>touch?locator.tap():locator.click();
-    await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
     await activate(ed.locator("[data-e=find-layout]"));
     await ed.locator("[data-find-query]").fill("garden room part");
     await activate(ed.locator("[data-find-row]"));
@@ -6353,7 +6346,9 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
     const saved=await page.evaluate(()=>window.saved.plan);
     assert.deepEqual(saved.rooms,[plan.rooms[0],{...plan.rooms[1],unfenced:1},plan.rooms[2]]);
 
-    await load(saved);
+    await open(true);
+    await page.evaluate(plan=>{settings.house={plan};for(const notify of subscribers)notify();},saved);
+    await page.waitForFunction(()=>card._settings.settings.house.plan?.rooms.some(r=>r.id==="part"));
     // Capture the instanced line meshes that the house itself draws.
     await page.evaluate(async()=>{
       const {T}=await import("/sentient_frontend/vendor/three-r170.js");
@@ -6365,7 +6360,7 @@ for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touc
       };
     });
     await activate(page.locator("[data-house]"));
-    await page.waitForFunction(()=>card._house?.showing&&card._house.inspect().baked&&card._house.inspect().settled);
+    await page.waitForFunction(()=>card._house?.showing&&card._house.inspect().calls>0,{},{polling:100});
     assert.deepEqual(await page.evaluate(()=>card._house.inspect().drawnOpen),["gate binary_sensor.back"]);
     const drawn=await page.evaluate(()=>{
       let outside=0,posts=0;
