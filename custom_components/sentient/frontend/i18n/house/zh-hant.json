@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "可以詢問共用行事曆中昨天或更早的行程。",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 的活動記錄可以標明 Sentient 改了什麼以及原因。請在設定中開啟。",
  "Reading a recipe from a photo or file works again.": "從照片或檔案讀取食譜的功能恢復正常。",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "「Sentient 無法連接其 AI」修復項目現在會說明哪裡失敗了。無法取得的攝影機畫面不再計入失敗。"
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "「Sentient 無法連接其 AI」修復項目現在會說明哪裡失敗了。無法取得的攝影機畫面不再計入失敗。",
+ "Swimming pool": "游泳池",
+ "Rectangular": "長方形",
+ "Round or oval": "圓形或橢圓形",
+ "Pool style": "泳池類型",
+ "In-ground": "嵌入式",
+ "Above-ground": "地上式",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D 房屋：在花園中新增游泳池，並選擇形狀、大小和類型。"
 }

@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Hỏi xem lịch được chia sẻ có gì vào hôm qua hoặc trước đó.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Hoạt động của Home Assistant có thể cho biết Sentient đã đổi gì và vì sao. Bật trong Cài đặt.",
  "Reading a recipe from a photo or file works again.": "Đọc công thức nấu ăn từ ảnh hoặc tệp đã hoạt động trở lại.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Mục sửa lỗi “Sentient không kết nối được với AI” nay cho biết điều gì đã thất bại. Ảnh camera không lấy được không còn bị tính."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Mục sửa lỗi “Sentient không kết nối được với AI” nay cho biết điều gì đã thất bại. Ảnh camera không lấy được không còn bị tính.",
+ "Swimming pool": "Hồ bơi",
+ "Rectangular": "Hình chữ nhật",
+ "Round or oval": "Tròn hoặc bầu dục",
+ "Pool style": "Kiểu hồ bơi",
+ "In-ground": "Âm đất",
+ "Above-ground": "Nổi trên mặt đất",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "Nhà 3D: thêm hồ bơi vào vườn và chọn hình dạng, kích thước và kiểu."
 }

@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Zeptejte se, co bylo ve sdíleném kalendáři včera nebo dříve.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Aktivita v Home Assistantu umí říct, co Sentient přepnul a proč. Zapněte v Nastavení.",
  "Reading a recipe from a photo or file works again.": "Čtení receptu z fotky nebo souboru zase funguje.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Oprava „Sentient se nemůže spojit se svou AI“ teď říká, co selhalo. Snímek z kamery, který se nepodařilo získat, se už nepočítá."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Oprava „Sentient se nemůže spojit se svou AI“ teď říká, co selhalo. Snímek z kamery, který se nepodařilo získat, se už nepočítá.",
+ "Swimming pool": "Bazén",
+ "Rectangular": "Obdélníkový",
+ "Round or oval": "Kulatý nebo oválný",
+ "Pool style": "Typ bazénu",
+ "In-ground": "Zapuštěný",
+ "Above-ground": "Nadzemní",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D dům: přidej do zahrady bazén a vyber jeho tvar, velikost a typ."
 }

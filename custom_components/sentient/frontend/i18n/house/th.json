@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "ถามได้ว่าปฏิทินที่แชร์ไว้มีอะไรเมื่อวานหรือก่อนหน้านั้น",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "กิจกรรมของ Home Assistant บอกได้ว่า Sentient เปลี่ยนอะไรและเพราะอะไร เปิดใช้ในการตั้งค่า",
  "Reading a recipe from a photo or file works again.": "การอ่านสูตรอาหารจากรูปภาพหรือไฟล์ใช้งานได้อีกครั้ง",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "รายการซ่อม “Sentient เชื่อมต่อ AI ไม่ได้” บอกแล้วว่าอะไรล้มเหลว ภาพจากกล้องที่ดึงมาไม่ได้จะไม่ถูกนับอีกต่อไป"
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "รายการซ่อม “Sentient เชื่อมต่อ AI ไม่ได้” บอกแล้วว่าอะไรล้มเหลว ภาพจากกล้องที่ดึงมาไม่ได้จะไม่ถูกนับอีกต่อไป",
+ "Swimming pool": "สระว่ายน้ำ",
+ "Rectangular": "สี่เหลี่ยมผืนผ้า",
+ "Round or oval": "วงกลมหรือวงรี",
+ "Pool style": "ประเภทสระ",
+ "In-ground": "แบบฝังดิน",
+ "Above-ground": "แบบเหนือพื้นดิน",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "บ้าน 3 มิติ: เพิ่มสระว่ายน้ำในสวนและเลือกรูปร่าง ขนาด และประเภท"
 }

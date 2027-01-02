@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Paylaşılan bir takvimde dün veya daha önce ne olduğunu sorun.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant Etkinlik, Sentient'in neyi neden değiştirdiğini gösterebilir. Ayarlar'dan açın.",
  "Reading a recipe from a photo or file works again.": "Fotoğraftan veya dosyadan tarif okumak yeniden çalışıyor.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient yapay zekâsına ulaşamıyor” onarımı artık neyin başarısız olduğunu söylüyor. Alınamayan bir kamera görüntüsü artık sayılmıyor."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient yapay zekâsına ulaşamıyor” onarımı artık neyin başarısız olduğunu söylüyor. Alınamayan bir kamera görüntüsü artık sayılmıyor.",
+ "Swimming pool": "Yüzme havuzu",
+ "Rectangular": "Dikdörtgen",
+ "Round or oval": "Yuvarlak veya oval",
+ "Pool style": "Havuz tipi",
+ "In-ground": "Gömme",
+ "Above-ground": "Yer üstü",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D ev: Bahçeye bir yüzme havuzu ekle ve şeklini, boyutunu ve tipini seç."
 }

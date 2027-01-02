@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Întreabă ce era ieri sau mai demult într-un calendar partajat.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Activitatea din Home Assistant poate arăta ce a schimbat Sentient și de ce. Se pornește din Setări.",
  "Reading a recipe from a photo or file works again.": "Citirea unei rețete dintr-o fotografie sau un fișier funcționează din nou.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Notificarea „Sentient nu poate ajunge la AI-ul său” spune acum ce a eșuat. O imagine de cameră care nu a putut fi preluată nu mai este numărată."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Notificarea „Sentient nu poate ajunge la AI-ul său” spune acum ce a eșuat. O imagine de cameră care nu a putut fi preluată nu mai este numărată.",
+ "Swimming pool": "Piscină",
+ "Rectangular": "Dreptunghiulară",
+ "Round or oval": "Rotundă sau ovală",
+ "Pool style": "Tipul piscinei",
+ "In-ground": "Îngropată",
+ "Above-ground": "Supraterană",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "Casă 3D: adaugă o piscină în grădină și alege-i forma, dimensiunea și tipul."
 }

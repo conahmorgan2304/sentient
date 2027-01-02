@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "공유 캘린더에 어제나 그 전에 무엇이 있었는지 물어보세요.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant 활동에 Sentient가 무엇을 왜 바꿨는지 표시할 수 있습니다. 설정에서 켜세요.",
  "Reading a recipe from a photo or file works again.": "사진이나 파일에서 레시피를 읽는 기능이 다시 작동합니다.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient가 AI에 연결할 수 없음” 복구 항목이 이제 무엇이 실패했는지 알려 줍니다. 가져오지 못한 카메라 사진은 더 이상 세지 않습니다."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient가 AI에 연결할 수 없음” 복구 항목이 이제 무엇이 실패했는지 알려 줍니다. 가져오지 못한 카메라 사진은 더 이상 세지 않습니다.",
+ "Swimming pool": "수영장",
+ "Rectangular": "직사각형",
+ "Round or oval": "원형 또는 타원형",
+ "Pool style": "수영장 유형",
+ "In-ground": "매립형",
+ "Above-ground": "지상형",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D 집: 정원에 수영장을 추가하고 모양, 크기 및 유형을 선택하세요."
 }

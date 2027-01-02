@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.56.0
+
+- **3D house, swimming pools** (#662): add a swimming pool under Things, resize it, choose a rectangular or round/oval shape, and choose an above-ground or in-ground appearance. The pool is a decorative garden object with no linked devices or controls; it does not excavate terrain.
+- **Room tracker self-test:** differently capitalised Home Assistant room labels no longer make an otherwise correct answer fail. Wrong, ambiguous and negated room claims still fail.
+
 ## 2.55.0
 
 - **3D house, custom roofs:** layouts can save pitched or flat rectangular roof parts at different heights and directions, including wings and dormers. Existing layouts keep the original roof; the editor preserves saved custom roofs but does not yet edit them. Thanks to fdebrus (#660).

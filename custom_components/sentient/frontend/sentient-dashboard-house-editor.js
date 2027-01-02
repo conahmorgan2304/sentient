@@ -36,6 +36,7 @@ const ADD = [
   ["shed", "Shed", 1.8, 1.4],
   ["round", "Simple trampoline", 2.4, 2.4],
   ["pond", "Pond", 0.9, 0.9],
+  ["pool", "Swimming pool", 3, 2],
   ["box", "Box", 1, 0.6],
   ["steps", "Steps", 1, 0.75],
 ];
@@ -124,7 +125,7 @@ const KEEP = {
   rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own", "floor", "walls", "shape", "angle_pair", "up", "slope", "exterior", "ground_colour", "unfenced", "wall_sides"],
   openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired", "style", "blind", "shade", "cover", "uncover"],
   stairs: ["id", "f", "r", "up", "leg", "finish"],
-  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour", "tilt", "power_sensor", "active_watts"],
+  items: ["id", "name", "kind", "f", "r", "turn", "device", "undevice", "start", "bend", "turned", "rail", "height", "colour", "tilt", "power_sensor", "active_watts", "pool_shape", "pool_style"],
 };
 const layer = (o) => (o.kind === "rug" ? 0 : SMALL.includes(o.kind) || ["hood", "aircon", "panel", "walltablet", "wallspeaker", "smoke"].includes(o.kind) ? 2 : 1); // a rug lies under the rest, a kettle stands on them
 const isCamera = (o) => o?.wide !== undefined;
@@ -589,9 +590,18 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   // Only manual decorative floor pieces or unlinked legacy garden structures.
   // A shed with a mapped opening keeps its normal movement workflow; its
   // associated opening and any live devices must never be reconfigured here.
-  const gardenStructure=o=>["shed","round"].includes(o.kind)&&!P.openings.some(q=>q.room===o.id);
+  const gardenStructure=o=>["shed","round","pool"].includes(o.kind)&&!P.openings.some(q=>q.room===o.id);
   const precisePieceRooms=(o)=>P.items.includes(o)&&(isFurniture(o)||gardenStructure(o))&&!canWork(o)&&!o.device&&!o.start&&o.kind!=="rug"
     ? here().filter(r=>!!r.out===(OUTDOORS.includes(o.kind)||gardenStructure(o))) : [];
+  // A pool must fit wholly on one clear, level garden surface, including
+  // after ordinary pointer dragging or resizing, not just precise placement.
+  function poolFootprint(o, r) {
+    if(o.kind!=="pool")return true;
+    const [x,z]=middle(r), G=ground(),room=G.owner(x,z)?.room;
+    if(!room?.out)return false;
+    const obstacles=[...standing(),...P.items.filter(q=>!isFurniture(q)),...P.stairs];
+    return Boolean(precisePieceSpot(P,room,{...o,r},x-room.r[0],z-room.r[1],obstacles,G));
+  }
   function pieceControls(o) {
     const rooms=precisePieceRooms(o);
     if(!rooms.length)return "";
@@ -1091,7 +1101,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   const reshape = (o, w, d) => {
     const x = (o.r[0] + o.r[2]) / 2,
       z = (o.r[1] + o.r[3]) / 2;
-    o.r = [x - w / 2, z - d / 2, x + w / 2, z + d / 2].map((v) => +v.toFixed(3));
+    const r = [x - w / 2, z - d / 2, x + w / 2, z + d / 2].map((v) => +v.toFixed(3));
+    if(poolFootprint(o,r))o.r=r;
+    else {state="The item needs a clear space within the selected room or level.";tell();}
   };
 
   /* ---------- Drawing ---------- */
@@ -1243,7 +1255,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         const [a, b, c, d] = o.r,
           k = `it${things1 ? " live" : ""}${cur === o ? " sel" : ""}`;
         h +=
-          o.kind === "round" || o.kind === "pond"
+          o.kind === "pool"
+            ? (o.pool_shape === "oval" ? `<ellipse cx="${X((a+c)/2)}" cy="${Y((b+d)/2)}" rx="${(c-a)*s/2}" ry="${(d-b)*s/2}" class="${k}"/><ellipse cx="${X((a+c)/2)}" cy="${Y((b+d)/2)}" rx="${(c-a)*s*.44}" ry="${(d-b)*s*.44}" fill="#1689c6" pointer-events="none" data-pool-water/>` : box(o.r,k)+box([a+(c-a)*.06,b+(d-b)*.06,c-(c-a)*.06,d-(d-b)*.06],"",'fill="#1689c6" pointer-events="none" data-pool-water'))
+            : o.kind === "round" || o.kind === "pond"
             ? `<circle cx="${X((a + c) / 2)}" cy="${Y((b + d) / 2)}" r="${(Math.min(c - a, d - b) / 2) * s}" class="${k}"/>`
             : box(o.r, k);
         if(itemPaint(o))h+=box(o.r,"",`fill="${itemPaint(o)}" opacity=".35" pointer-events="none" data-item-preview="${esc(o.id)}"`);
@@ -1864,6 +1878,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}${panelTiltControls(o)}${itemColours(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
     } else if (sel.t === "item" && o.kind === "steps")
       h = `<p class="big">Steps</p><p>Put them where higher and lower ground meet. They go up to the higher side by themselves.</p><div class="nums"><label>Shape<select data-s="bend">${LOOKS.steps.map(([k, n]) => `<option value="${k}" ${(o.bend || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Handrail<select data-s="rail">${LOOKS.rail.map(([k, n]) => `<option value="${k}" ${(o.rail || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${o.bend ? `<button data-e="turnround">Turn them the other way</button>` : ""}${bin("Remove")}</div>${stepEditControls(o)}`;
+    else if (sel.t === "item" && o.kind === "pool")
+      h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2]-o.r[0])}${num("d", "Front to back", o.r[3]-o.r[1])}<label>Shape<select data-s="pool_shape"><option value="rectangle" ${o.pool_shape !== "oval" ? "selected" : ""}>Rectangular</option><option value="oval" ${o.pool_shape === "oval" ? "selected" : ""}>Round or oval</option></select></label><label>Pool style<select data-s="pool_style"><option value="in_ground" ${o.pool_style !== "above_ground" ? "selected" : ""}>In-ground</option><option value="above_ground" ${o.pool_style === "above_ground" ? "selected" : ""}>Above-ground</option></select></label></div>${pieceControls(o)}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item")
       h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${itemColours(o)}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "stairs")
@@ -1935,7 +1951,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       if (e) e.value = m2(v);
     }
   };
-  const least = (o) => (isFurniture(o) ? 0.1 : 0.3); // a radiator is thin
+  const least = (o) => (o.kind === "pool" ? .6 : isFurniture(o) ? 0.1 : 0.3); // a radiator is thin
   function setNum(k, v) {
     let o = find(sel);
     if (k === "north" && isFinite(v)) {
@@ -2431,7 +2447,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       } else {
         const low = d.i < 2,
           n = snap5(v);
-        o.r[d.i] = +(low ? Math.min(n, o.r[d.i + 2] - least(o)) : Math.max(n, o.r[d.i - 2] + least(o))).toFixed(3);
+        const r=[...o.r];
+        r[d.i] = +(low ? Math.min(n, r[d.i + 2] - least(o)) : Math.max(n, r[d.i - 2] + least(o))).toFixed(3);
+        if(poolFootprint(o,r))o.r=r;
         if (o.kind === "round" || o.kind === "pond") {
           const w = Math.abs(o.r[ax + 2] - o.r[ax]),
             m = (o.r[1 - ax] + o.r[3 - ax]) / 2;
@@ -2467,8 +2485,9 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
         return snap5(lo) - d.r[ax];
       });
       const go = (r) => r.map((v, i) => +(v + by[i % 2]).toFixed(3));
-      o.r = go(d.r);
-      for (const [q, r] of d.with) q.r = go(r);
+      const moved=go(d.r);
+      if(poolFootprint(o,moved)){o.r=moved;
+        for (const [q, r] of d.with) q.r = go(r);}
     } else {
       const w = [d.w[0] + dx / s, d.w[1] + dy / s];
       if (sel.t === "door") {
@@ -2684,13 +2703,14 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
           return;
         }
         const [k, n, w, d] = ADD.find((a) => a[0] === x.add),
-          r = (k === "steps" && stepSpot(w, d)) || thingSpot(w, d, k !== "stairs" && here().some((q) => q.out)),
+          r = k === "pool" ? thingSpot(w,d,true,true,k) : (k === "steps" && stepSpot(w, d)) || thingSpot(w, d, k !== "stairs" && here().some((q) => q.out)),
           id = "x" + uid();
+        if (!r) { state = "The item needs a clear space within the selected room or level."; tell(); return; }
         if (k === "stairs") {
           P.stairs.push({ id, f, r, up: "N" });
           sel = { t: "stairs", id };
         } else {
-          P.items.push({ id, name: n, kind: k, f, r });
+          P.items.push({ id, name: n, kind: k, f, r, ...(k==="pool"&&{pool_shape:"rectangle",pool_style:"in_ground"}) });
           sel = { t: "item", id };
         }
       });
@@ -3218,6 +3238,10 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
       if (x.dataset.s === "fence") {
         if (x.checked) delete base(o).unfenced;
         else base(o).unfenced = 1;
+        return;
+      }
+      if (sel.t === "item" && o.kind === "pool" && ["pool_shape","pool_style"].includes(x.dataset.s)) {
+        if ((x.dataset.s==="pool_shape"?["rectangle","oval"]:["in_ground","above_ground"]).includes(x.value)) o[x.dataset.s]=x.value;
         return;
       }
       if (x.dataset.s === "power_sensor" || x.dataset.s === "active_watts") {

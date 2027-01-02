@@ -4249,7 +4249,7 @@ const NEW_STATIC_KINDS=["sidetable","aquarium","standingmirror","workbench","too
 test("catalogue covers the whole legacy and new inventory, with translated labels and helpful synonyms",async()=>{
   const {CATEGORIES,itemsFor}=await module$("catalogue"),{FURNITURE}=await module$("furniture");
   const {NEW_DECOR}=await module$("decor");
-  const structures=[["stairs","Stairs",.9,2],["shed","Shed",1.8,1.4],["round","Simple trampoline",2.4,2.4],["pond","Pond",.9,.9],["box","Box",1,.6],["steps","Steps",1,.75]];
+  const structures=[["stairs","Stairs",.9,2],["shed","Shed",1.8,1.4],["round","Simple trampoline",2.4,2.4],["pond","Pond",.9,.9],["box","Box",1,.6],["steps","Steps",1,.75],["pool","Swimming pool",3,2]];
   const args={mode:"things",hasGarden:true,category:"all",query:""};
   const all=itemsFor(structures,args),keys=all.map(r=>r.kind);
   assert.equal(new Set(keys).size,keys.length);
@@ -4264,7 +4264,8 @@ test("catalogue covers the whole legacy and new inventory, with translated label
   assert(itemsFor(structures,{...args,query:"rabbit pen"}).some(r=>r.kind==="rabbitrun"));
   assert(itemsFor(structures,{...args,query:"wózek",translate:text=>text==="Tool chest"?"Wózek narzędziowy":text}).some(r=>r.kind==="toolchest"));
   assert.equal(itemsFor(structures,{...args,query:"notavalidobject"}).length,0);
-  assert(!itemsFor(structures,{...args,hasGarden:false}).some(r=>r.kind==="steps"));
+  assert(!itemsFor(structures,{...args,hasGarden:false}).some(r=>["steps","pool"].includes(r.kind)));
+  assert(itemsFor(structures,{...args,query:"swimming pool"}).some(r=>r.kind==="pool"));
 });
 
 test("ten new things have distinct finite geometry, no device binding, and render at garden levels",async()=>{
@@ -6400,3 +6401,53 @@ test("removing a floor removes its roofs and reindexes the roofs above it", asyn
   await page.waitForFunction(()=>window.saved);
   assert.deepEqual(await page.evaluate(()=>window.saved.plan.roofs.map(r=>[r.id,r.f])),[["roof0",0],["roof2",1]]);
 }));
+
+for (const [name, size, touch] of [["desktop",{width:1250,height:850},false],["touch",{width:900,height:768},true]]) {
+  test("swimming pool catalogue and editor persists visual shapes on "+name, async()=>withPage(size,async({page,open})=>{
+    await open(true);
+    const plan={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",f:0,r:[0,0,9,4],kind:"none"},{id:"yard",name:"Garden",f:0,r:[0,4,9,12],kind:"garden",out:1}],openings:[],items:[],stairs:[],places:{}};
+    await page.evaluate(plan=>{settings.house={plan};card.remove();edit();},plan);
+    const ed=page.locator(".house-editor"),peek=()=>page.evaluate(()=>document.querySelector(".house-editor").editor.peek());
+    await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    const click=loc=>touch?loc.tap():loc.click();
+    await click(ed.locator("[data-mode=things]"));
+    await ed.locator("[data-catalogue-query]").fill("swimming pool");
+    await click(ed.locator("[data-add=pool]"));
+    const added=(await peek()).plan.items[0];
+    assert.equal(added.kind,"pool");assert.equal(added.pool_shape,"rectangle");assert.equal(added.pool_style,"in_ground");
+    assert.equal(await ed.locator("rect[data-pool-water]").count(),1);
+    assert.equal(await ed.locator("[data-s=device]").count(),0);
+    await ed.locator("[data-s=pool_shape]").selectOption("oval");
+    await ed.locator("[data-s=pool_style]").selectOption("above_ground");
+    assert.equal(await ed.locator("ellipse[data-pool-water]").count(),1);
+    await click(ed.locator("details").filter({has:page.locator("[data-piece-room]")}).locator("summary"));
+    for(const [key,val] of Object.entries({x:4.5,z:4,w:5,d:2.5}))await ed.locator("[data-piece-"+key+"]").fill(String(val));
+    await click(ed.locator("[data-e=placepiece]"));
+    const placed=(await peek()).plan;
+    assert.deepEqual(placed.items[0],{...added,r:[2,6.75,7,9.25],pool_shape:"oval",pool_style:"above_ground"});
+    await click(ed.locator("[data-e=save]"));await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    await page.evaluate(()=>{edit();});await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    assert.deepEqual((await peek()).plan,placed);
+  },touch));
+}
+
+test("swimming pool model keeps adjustable oval or rectangle and raised rim distinct from pond",async()=>{
+  const {yardPiece}=await module$("model");
+  for(const pool_shape of ["rectangle","oval"])for(const pool_style of ["in_ground","above_ground"]){
+    const [rim,water]=yardPiece({kind:"pool",r:[1,2,7,5],pool_shape,pool_style});
+    assert.equal(rim[3]-rim[0],6);assert.equal(rim[5]-rim[2],3);
+    assert.equal(water[7],12);assert.equal(Boolean(water.ellipse),pool_shape==="oval");
+    assert.equal(rim[4],pool_style==="above_ground"?.8:.065);
+    assert.equal(water[1],rim[4]);assert(water[3]-water[0]<6);
+  }
+  assert.equal(yardPiece({kind:"pond",r:[0,0,1,1]}).length,5);
+  const {buildFloor}=await module$("model"),{squeeze}=await module$("plan"),{canWork,linksOf}=await module$("live");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"home",name:"House",r:[0,0,9,4],f:0,kind:"none"},
+    {id:"yard",name:"Garden",r:[0,4,9,12],f:0,kind:"garden",out:1},{id:"patio",name:"Terrace",r:[0,7,9,12],f:0,kind:"garden",out:1,of:"yard",up:.75}],
+    openings:[],items:[{id:"pool",kind:"pool",f:0,r:[2,8,7,10.5],pool_shape:"oval",pool_style:"above_ground"}],stairs:[],lamps:[],things:[],cameras:[],contacts:[],places:{}};
+  const placed=squeeze(structuredClone(home));
+  assert.equal(placed.items[0].lift,.75);assert(!canWork(placed.items[0]));
+  const a=buildFloor({...placed,items:[]},0,{}).mesh.geometry.attributes.position.array,b=buildFloor(placed,0,{}).mesh.geometry.attributes.position.array;
+  assert(b.every(Number.isFinite));assert(b.length>a.length);
+  assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
+});

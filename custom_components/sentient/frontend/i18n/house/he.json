@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "אפשר לשאול מה היה ביומן משותף אתמול או קודם.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "יומן הפעילות של Home Assistant יכול לציין מה Sentient שינה ולמה. מפעילים בהגדרות.",
  "Reading a recipe from a photo or file works again.": "קריאת מתכון מתמונה או מקובץ שוב עובדת.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "התיקון „Sentient לא מצליח להגיע לבינה המלאכותית שלו” אומר עכשיו מה נכשל. תמונת מצלמה שלא הצליח להביא כבר לא נספרת."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "התיקון „Sentient לא מצליח להגיע לבינה המלאכותית שלו” אומר עכשיו מה נכשל. תמונת מצלמה שלא הצליח להביא כבר לא נספרת.",
+ "Swimming pool": "בריכת שחייה",
+ "Rectangular": "מלבנית",
+ "Round or oval": "עגולה או אליפטית",
+ "Pool style": "סוג הבריכה",
+ "In-ground": "שקועה בקרקע",
+ "Above-ground": "מעל הקרקע",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "בית בתלת־ממד: אפשר להוסיף בריכה בגינה ולבחור את הצורה, הגודל והסוג שלה."
 }

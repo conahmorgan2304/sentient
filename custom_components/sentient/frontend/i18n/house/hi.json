@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "पूछें कि साझा कैलेंडर में कल या उससे पहले क्या था।",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant की गतिविधि अब बता सकती है कि Sentient ने क्या बदला और क्यों। इसे सेटिंग्स में चालू करें।",
  "Reading a recipe from a photo or file works again.": "फ़ोटो या फ़ाइल से रेसिपी पढ़ना फिर से काम करता है।",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient अपने AI तक नहीं पहुँच पा रहा” सूचना अब बताती है कि क्या विफल हुआ। जो कैमरा तस्वीर लाई न जा सकी, वह अब नहीं गिनी जाती।"
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "“Sentient अपने AI तक नहीं पहुँच पा रहा” सूचना अब बताती है कि क्या विफल हुआ। जो कैमरा तस्वीर लाई न जा सकी, वह अब नहीं गिनी जाती।",
+ "Swimming pool": "स्विमिंग पूल",
+ "Rectangular": "आयताकार",
+ "Round or oval": "गोल या अंडाकार",
+ "Pool style": "पूल का प्रकार",
+ "In-ground": "ज़मीन में बना",
+ "Above-ground": "ज़मीन के ऊपर",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D घर: बगीचे में स्विमिंग पूल जोड़ें और उसका आकार, माप और प्रकार चुनें।"
 }

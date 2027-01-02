@@ -1328,3 +1328,16 @@ def test_angled_wall_runs_at_any_angle_between_two_sides():
     ):
         with pytest.raises(ValueError):
             clean_plan(invalid)
+
+def test_swimming_pool_is_resizable_scenery_and_keeps_both_styles():
+    pool = {"id": "pool", "name": "Swimming pool", "kind": "pool", "f": 0, "r": [0, 7, 5, 9],
+            "pool_shape": "oval", "pool_style": "above_ground"}
+    plan = {**HOUSE_PLAN, "items": [*HOUSE_PLAN["items"], pool]}
+    assert clean_plan(plan) == plan
+    linked = {**pool, "device": "switch.pump", "start": "script.pool", "power_sensor": "sensor.pool", "active_watts": 6}
+    assert clean_plan({**plan, "items": [*HOUSE_PLAN["items"], linked]}) == plan
+    naked = {k: v for k, v in pool.items() if not k.startswith("pool_")}
+    assert clean_plan({**plan, "items": [naked]})["items"][0] == {**naked, "pool_shape": "rectangle", "pool_style": "in_ground"}
+    for key in ("pool_shape", "pool_style"):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "items": [{**pool, key: "noisy"}]})

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.56.0": [
+        "3D house: add a swimming pool in the garden and choose its shape, size and style.",
+    ],
     "2.55.0": [
         "3D house: custom pitched and flat roofs can be saved in a layout.",
     ],

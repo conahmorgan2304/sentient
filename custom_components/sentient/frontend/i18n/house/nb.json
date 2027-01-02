@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Spør hva som sto i en delt kalender i går eller tidligere.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistants Aktivitet kan nevne hva Sentient har slått av eller på, og hvorfor. Slå det på i Innstillinger.",
  "Reading a recipe from a photo or file works again.": "Det virker igjen å lese en oppskrift fra et bilde eller en fil.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Reparasjonen «Sentient når ikke KI-en sin» sier nå hva som mislyktes. Et kamerabilde som ikke kunne hentes, teller ikke lenger."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Reparasjonen «Sentient når ikke KI-en sin» sier nå hva som mislyktes. Et kamerabilde som ikke kunne hentes, teller ikke lenger.",
+ "Swimming pool": "Svømmebasseng",
+ "Rectangular": "Rektangulært",
+ "Round or oval": "Rundt eller ovalt",
+ "Pool style": "Bassengtype",
+ "In-ground": "Nedgravd",
+ "Above-ground": "Over bakken",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D-hus: Legg til et svømmebasseng i hagen og velg form, størrelse og type."
 }
