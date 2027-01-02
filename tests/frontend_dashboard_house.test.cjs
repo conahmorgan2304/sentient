@@ -6325,6 +6325,64 @@ test("a garden's automatic fence is switched off and on in the editor, for all i
   await fence.check();
   assert.deepEqual((await peek()).plan.rooms.map(r=>r.unfenced),[undefined,undefined,undefined]);
 },true));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`a flat joined garden stays unfenced after reopening the 3D house on ${name}`,async()=>withPage(size,async({page,open})=>{
+    const plan={floors:[{id:"f",name:"Ground"}],rooms:[
+      {id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,3,4,5],kind:"garden",out:1},
+      {id:"part",name:"Garden",f:0,r:[0,5,4,8],kind:"garden",out:1,of:"yard"},
+    ],openings:[{id:"gate",name:"Gate",room:"part",side:"S",at:.5,w:1,door:1,gate:1,sensor:"binary_sensor.back"}],
+    stairs:[],items:[],places:{}};
+    const load=async plan=>{
+      await open(true);
+      await page.evaluate(plan=>{settings.house={plan};for(const notify of subscribers)notify();},plan);
+      await page.waitForFunction(()=>card._settings.settings.house.plan?.rooms.some(r=>r.id==="part"));
+    };
+    await load(plan);
+    await page.evaluate(()=>{edit();});
+    const ed=page.locator(".house-editor"), activate=locator=>touch?locator.tap():locator.click();
+    await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
+    await activate(ed.locator("[data-e=find-layout]"));
+    await ed.locator("[data-find-query]").fill("garden room part");
+    await activate(ed.locator("[data-find-row]"));
+    assert.equal(await page.evaluate(()=>document.querySelector(".house-editor").editor.peek().sel.id),"part");
+    await ed.locator("[data-s=fence]").uncheck();
+    await activate(ed.locator("[data-e=save]"));
+    await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    const saved=await page.evaluate(()=>window.saved.plan);
+    assert.deepEqual(saved.rooms,[plan.rooms[0],{...plan.rooms[1],unfenced:1},plan.rooms[2]]);
+
+    await load(saved);
+    // Capture the instanced line meshes that the house itself draws.
+    await page.evaluate(async()=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+      const proto=T.InstancedBufferGeometry.prototype, set=proto.setAttribute;
+      window.houseLines=[];
+      proto.setAttribute=function(key,value){
+        if(key==="iB")houseLines.push(this);
+        return set.call(this,key,value);
+      };
+    });
+    await activate(page.locator("[data-house]"));
+    await page.waitForFunction(()=>card._house?.showing&&card._house.inspect().baked&&card._house.inspect().settled);
+    assert.deepEqual(await page.evaluate(()=>card._house.inspect().drawnOpen),["gate binary_sensor.back"]);
+    const drawn=await page.evaluate(()=>{
+      let outside=0,posts=0;
+      for(const g of houseLines){
+        if(!Number.isFinite(g.instanceCount))continue;
+        const a=g.getAttribute("iA"),b=g.getAttribute("iB"),w=g.getAttribute("iW");
+        for(let i=0;i<g.instanceCount;i++)if(w.getZ(i)===1&&a.getZ(i)>4){
+          outside++;
+          if(Math.abs(b.getY(i)-a.getY(i)-.55)<1e-6&&a.getX(i)===b.getX(i)&&a.getZ(i)===b.getZ(i))posts++;
+        }
+      }
+      return {outside,posts};
+    });
+    assert(drawn.outside>0,"the joined part's terrain outline was built");
+    assert.equal(drawn.posts,0);
+  },touch));
+
 test("a layout's own roofs take the place of the one pitched roof, and the editor keeps them", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   const roofs = await page.evaluate(async () => {
@@ -6450,4 +6508,25 @@ test("swimming pool model keeps adjustable oval or rectangle and raised rim dist
   const a=buildFloor({...placed,items:[]},0,{}).mesh.geometry.attributes.position.array,b=buildFloor(placed,0,{}).mesh.geometry.attributes.position.array;
   assert(b.every(Number.isFinite));assert(b.length>a.length);
   assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
+});
+
+test("an oval pool's rim and water outlines follow the rendered surfaces",async()=>{
+  const {buildFloor}=await module$("model");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",kind:"none",f:0,r:[0,0,9,4]},
+    {id:"yard",kind:"garden",out:1,f:0,r:[0,4,9,12]}],
+    openings:[],stairs:[],lamps:[],items:[{id:"pool",kind:"pool",f:0,r:[1,5,8,9],pool_shape:"oval",pool_style:"above_ground"}]};
+  const model=buildFloor(home,0,{}),p=model.mesh.geometry.getAttribute("position");
+  const atHeight=(y,height)=>Math.abs(y-height)<1e-6;
+  for(const height of [.8,.805]){
+    const vertices=[];
+    for(let i=0;i<p.count;i++)if(atHeight(p.getY(i),height))vertices.push([p.getX(i),p.getZ(i)]);
+    const outline=[];
+    for(const {geometry:g} of model.group.children){
+      const a=g?.getAttribute("iA"),b=g?.getAttribute("iB");
+      if(!a||!b||!Number.isFinite(g.instanceCount))continue;
+      for(let i=0;i<g.instanceCount;i++)if(atHeight(a.getY(i),height)&&atHeight(b.getY(i),height))outline.push([a.getX(i),a.getZ(i)]);
+    }
+    assert(outline.length>0);
+    assert(outline.every(([x,z])=>vertices.some(([a,b])=>Math.hypot(x-a,z-b)<1e-6)),`outline at ${height} follows the mesh`);
+  }
 });

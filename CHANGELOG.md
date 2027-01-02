@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.56.2
+
+- **3D house garden fences** (#664). Automatic fencing uses the parent garden's setting for every joined part. Explicit fences, gates and railings keep drawing independently. The layout editor reports invalid parent references when saving.
+- **3D house flat roofs and pools.** Flat roofs meet the outside walls without a gap and share a single surface with the ceiling at the same height. The outlines of oval pools follow the rendered rim and water.
+
 ## 2.56.1
 
 - **Live camera questions:** a direct request to check two to four named cameras together gets separate, fresh observations, with individual failures reported instead of substituting detection history. The session/guarded Assist route supports this in English.

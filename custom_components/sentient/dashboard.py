@@ -454,8 +454,10 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
         for flag in ("hub", "out", "own"):  # own: its furniture was arranged by hand, and is among the items
             if row.get(flag):
                 room[flag] = 1
-        if row.get("of"):
-            room["of"] = row["of"]
+        if parent := row.get("of"):
+            if not isinstance(parent, str):
+                raise wrong
+            room["of"] = parent
         if row.get("angle_pair") is not None:
             pair = row["angle_pair"]
             shape = row.get("shape")
