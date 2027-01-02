@@ -347,9 +347,16 @@ def power_sequence(text: str, options: dict[str, Any]) -> list[str] | None:
     parts = _POWER_JOIN.split(plain)
     if len(parts) == 1:
         return None
-    if any(join.strip(" ,") in ("or", "but") for join in parts[1::2]):
+    clauses = parts[::2]
+    if (any(join.strip(" ,") in ("or", "but") for join in parts[1::2])
+            or any(re.match(r"(?:don['’]t|do not|never) ", clause) for clause in clauses)):
         return []
-    return parts[::2]
+    # A mixed ordered request (e.g. power, colour, power) or a reference
+    # such as "turn it off" belongs to the existing guarded conversation.
+    # Only take ownership when every clause independently names a power action.
+    if any(power_request(clause) is None for clause in clauses):
+        return None
+    return clauses
 
 
 def sequence_jobs(hass: HomeAssistant, rt, parts: list[str]) -> list[Job] | None:
