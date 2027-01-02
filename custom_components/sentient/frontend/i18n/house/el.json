@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Ρωτήστε τι υπήρχε σε ένα κοινόχρηστο ημερολόγιο χθες ή νωρίτερα.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Η Δραστηριότητα του Home Assistant μπορεί να λέει τι άλλαξε το Sentient και γιατί. Ενεργοποιήστε το στις Ρυθμίσεις.",
  "Reading a recipe from a photo or file works again.": "Η ανάγνωση συνταγής από φωτογραφία ή αρχείο λειτουργεί ξανά.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Η ειδοποίηση «Το Sentient δεν μπορεί να συνδεθεί με την ΤΝ του» λέει πλέον τι απέτυχε. Μια εικόνα κάμερας που δεν μπόρεσε να ληφθεί δεν μετράει πια."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Η ειδοποίηση «Το Sentient δεν μπορεί να συνδεθεί με την ΤΝ του» λέει πλέον τι απέτυχε. Μια εικόνα κάμερας που δεν μπόρεσε να ληφθεί δεν μετράει πια.",
+ "Swimming pool": "Πισίνα",
+ "Rectangular": "Ορθογώνια",
+ "Round or oval": "Στρογγυλή ή οβάλ",
+ "Pool style": "Τύπος πισίνας",
+ "In-ground": "Υπόγεια",
+ "Above-ground": "Υπέργεια",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "Τρισδιάστατο σπίτι: πρόσθεσε μια πισίνα στον κήπο και διάλεξε σχήμα, μέγεθος και τύπο."
 }

@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Kérdezze meg, mi szerepelt tegnap vagy korábban egy megosztott naptárban.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "A Home Assistant Tevékenység naplója megnevezheti, mit kapcsolt a Sentient és miért. A Beállításokban kapcsolható be.",
  "Reading a recipe from a photo or file works again.": "Újra működik a recept beolvasása fényképről vagy fájlból.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "A „Sentient nem éri el a saját MI-jét” javítás most megmondja, mi nem sikerült. A le nem kérhető kameraképet már nem számolja."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "A „Sentient nem éri el a saját MI-jét” javítás most megmondja, mi nem sikerült. A le nem kérhető kameraképet már nem számolja.",
+ "Swimming pool": "Úszómedence",
+ "Rectangular": "Téglalap alakú",
+ "Round or oval": "Kerek vagy ovális",
+ "Pool style": "Medencetípus",
+ "In-ground": "Süllyesztett",
+ "Above-ground": "Föld feletti",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D ház: adj úszómedencét a kerthez, és válaszd ki az alakját, méretét és típusát."
 }

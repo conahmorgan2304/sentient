@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "共有カレンダーの昨日やそれ以前の予定を聞けます。",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistant のアクティビティに、Sentient が何をなぜ切り替えたかを表示できます。設定でオンにします。",
  "Reading a recipe from a photo or file works again.": "写真やファイルからレシピを読み取る機能が再び動作します。",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "「Sentient が AI に接続できません」の修復項目に、何が失敗したかが表示されるようになりました。取得できなかったカメラ画像は数えなくなりました。"
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "「Sentient が AI に接続できません」の修復項目に、何が失敗したかが表示されるようになりました。取得できなかったカメラ画像は数えなくなりました。",
+ "Swimming pool": "プール",
+ "Rectangular": "長方形",
+ "Round or oval": "円形または楕円形",
+ "Pool style": "プールの設置方式",
+ "In-ground": "埋め込み式",
+ "Above-ground": "地上設置式",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3Dハウス：庭にプールを追加し、形状、サイズ、設置方式を選べます。"
 }

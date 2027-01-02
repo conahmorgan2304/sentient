@@ -493,11 +493,13 @@ def _room_answer(answer: str, observed: set[str], labels: set[str], tracker: str
     reported = r"the room tracker reports (?:" + "|".join(re.escape(n) for n in sorted(subjects) if n) + r") in "
     prefix = rf"(?:{reported}|(?:{subject} )?(?:(?:currently|now) )?(?:located )?in |it(?:'s| is) )?"
     suffix = r"(?: (?:now|right now|at the moment|currently))?[.!]?"
-    matches = {
-        label for label in labels | observed
-        if label and re.fullmatch(prefix + r"(?:the )?" + re.escape(normalise(label)) + suffix, said)
-    }
-    return len(matches) == 1 and matches <= observed
+    # Room trackers may return a different case from the area registry.
+    # Deduplicate the normalised names, not the original spellings.
+    known = {normalise(label) for label in labels | observed if label}
+    seen = {normalise(label) for label in observed if label}
+    matches = {label for label in known
+               if label and re.fullmatch(prefix + r"(?:the )?" + re.escape(label) + suffix, said)}
+    return len(matches) == 1 and matches <= seen
 
 
 def _named_pair(answer: str, light, door) -> bool | None:

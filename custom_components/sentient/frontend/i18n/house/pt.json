@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Pergunte o que havia ontem ou antes num calendário partilhado.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "A Atividade do Home Assistant pode indicar o que o Sentient mudou e porquê. Ative nas Definições.",
  "Reading a recipe from a photo or file works again.": "Ler uma receita a partir de uma foto ou ficheiro voltou a funcionar.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "O aviso “O Sentient não consegue chegar à sua IA” agora diz o que falhou. Uma imagem de câmara que não foi possível obter deixou de contar."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "O aviso “O Sentient não consegue chegar à sua IA” agora diz o que falhou. Uma imagem de câmara que não foi possível obter deixou de contar.",
+ "Swimming pool": "Piscina",
+ "Rectangular": "Retangular",
+ "Round or oval": "Redonda ou oval",
+ "Pool style": "Tipo de piscina",
+ "In-ground": "Enterrada",
+ "Above-ground": "Acima do solo",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "Casa 3D: adiciona uma piscina ao jardim e escolhe a forma, o tamanho e o tipo."
 }

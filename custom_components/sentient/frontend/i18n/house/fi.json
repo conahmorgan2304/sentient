@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Kysy, mitä jaetussa kalenterissa oli eilen tai aiemmin.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Home Assistantin tapahtumat voivat kertoa, mitä Sentient muutti ja miksi. Ota käyttöön asetuksista.",
  "Reading a recipe from a photo or file works again.": "Reseptin lukeminen kuvasta tai tiedostosta toimii taas.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Korjausilmoitus ”Sentient ei tavoita tekoälyään” kertoo nyt, mikä epäonnistui. Kamerakuva, jota ei saatu haettua, ei enää lasketa."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Korjausilmoitus ”Sentient ei tavoita tekoälyään” kertoo nyt, mikä epäonnistui. Kamerakuva, jota ei saatu haettua, ei enää lasketa.",
+ "Swimming pool": "Uima-allas",
+ "Rectangular": "Suorakulmainen",
+ "Round or oval": "Pyöreä tai soikea",
+ "Pool style": "Altaan tyyppi",
+ "In-ground": "Maahan upotettu",
+ "Above-ground": "Maanpäällinen",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D-talo: lisää puutarhaan uima-allas ja valitse sen muoto, koko ja tyyppi."
 }

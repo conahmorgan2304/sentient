@@ -64,11 +64,19 @@ function sourcesOf(home, rooms) {
 const RAIL = 0.8; // how high a handrail is over the steps
 
 /* What a trampoline and a pond are made of, under their glowing rings. */
-function yardPiece({ kind, r: [a, b, c, d] }) {
+export function yardPiece({ kind, r: [a, b, c, d], pool_shape, pool_style }) {
   const x = (a + c) / 2,
     z = (b + d) / 2,
     r = Math.min(c - a, d - b) / 2;
   const tin = (R, y0, y1, shade, stuff, top = 1) => Object.assign([x - R, y0, z - R, x + R, y1, z + R, shade, stuff], { round: 1, top, face: [0, 1], bit: 1 });
+  if (kind === "pool") {
+    // A shallow rim on an in-ground visual pool; a raised outer shell on an above-ground one.
+    // Both sit on the current terrain: they do not alter existing ground or its owners.
+    const h = pool_style === "above_ground" ? .8 : .065, rx=(c-a)/2, rz=(d-b)/2;
+    const piece=(scale,y0,y1,shade,stuff)=>Object.assign([x-rx*scale,y0,z-rz*scale,x+rx*scale,y1,z+rz*scale,shade,stuff],
+      {bit:1,...(pool_shape==="oval"&&{round:1,ellipse:1,top:1,face:[0,1]})});
+    return [piece(1,0,h,.9,13),piece(.88,h,h+.005,1.35,12)];
+  }
   if (kind === "round") return [tin(r * 0.97, 0.44, 0.5, 0.8, 5), tin(r * 0.82, 0.5, 0.505, 1, 8)];
   if (kind === "pond") return [tin(r, 0, 0.22, 0.9, 13), tin(r * 0.86, 0.22, 0.225, 1, 12), tin(r * 0.12, 0.22, 0.44, 1, 13), tin(r * 0.2, 0.4, 0.5, 1, 13, 2), tin(r * 0.34, 0.5, 0.503, 1.2, 12)];
   return [];
@@ -336,7 +344,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
           y = Math.cos(t),
           R = far ? r * piece.top : r;
         return up
-          ? [[mx + x * R, far ? y1 : near, mz + y * R], [x, 0, y]]
+          ? [[mx + x * R, far ? y1 : near, mz + y * R * (piece.ellipse ? (d-b)/(c-a) : 1)], piece.ellipse ? [x/Math.hypot(x,y*(c-a)/(d-b)),0,y*(c-a)/(d-b)/Math.hypot(x,y*(c-a)/(d-b))] : [x, 0, y]]
           : [[mx + fx * long * (far ? 0.5 : -0.5) + -fz * x * r, my + y * r, mz + fz * long * (far ? 0.5 : -0.5) + fx * x * r], [-fz * x, y, fx * x]];
       };
     const sides = [];
@@ -823,6 +831,18 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
       ring(x, z, r, y + 0.22, 0.8, 22);
       ring(x, z, r * 0.43, y + 0.5, 0.7, 14);
       ring(x, z, r, y, 0.4, 22);
+    }
+    if (s.kind === "pool") {
+      const h=s.pool_style==="above_ground"?.8:.065;
+      const edge=(scale,level,alpha)=>{
+        const rx=(c-a)*scale/2,rz=(d-b)*scale/2;
+        const points=s.pool_shape==="oval"
+          ? Array.from({length:28},(_,i)=>[x+Math.sin(i*Math.PI/14)*rx,level,z+Math.cos(i*Math.PI/14)*rz])
+          : [[x-rx,level,z-rz],[x+rx,level,z-rz],[x+rx,level,z+rz],[x-rx,level,z+rz]];
+        points.forEach((p,i)=>L(p,points[(i+1)%points.length],CY,alpha,1.8));
+      };
+      edge(1,y+h,.75);edge(.88,y+h+.005,.55);
+      if(s.pool_style==="above_ground")edge(1,y,.35);
     }
     if (s.kind === "shed") {
       for (const q of [b, d]) {

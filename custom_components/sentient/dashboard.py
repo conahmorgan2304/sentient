@@ -131,7 +131,7 @@ def validate_tiles(tiles: list[dict[str, Any]]) -> None:
 ROOM_KINDS = ("kitchen", "dining", "living", "bedroom", "kids", "bath", "study", "none", "well", "plain", "garden")
 STEPS = ("curved", "diagonal")  # a flight of garden steps that isn't straight
 RAILS = ("left", "right", "both")  # on which side of it, going up, there is a handrail
-ITEM_KINDS = ("shed", "round", "pond", "box", "steps")
+ITEM_KINDS = ("shed", "round", "pond", "box", "steps", "pool")
 FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
     "sofa", "corner", "armchair", "low", "tv", "bookcase", "cabinet", "table", "chair", "worktop", "sink", "cooker", "fridge",
     "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "bath", "shower", "basin", "toilet", "radiator", "rug", "plant",
@@ -628,6 +628,12 @@ def clean_plan(plan: dict[str, Any], *, validate_outline: bool = True) -> dict[s
             if not isinstance(row["colour"], str) or not _COLOUR.fullmatch(row["colour"]):
                 raise wrong
             item["colour"] = row["colour"]
+        if item["kind"] == "pool":
+            item["pool_shape"] = one_of(row.get("pool_shape", "rectangle"), ("rectangle", "oval"))
+            item["pool_style"] = one_of(row.get("pool_style", "in_ground"), ("in_ground", "above_ground"))
+            # Pure scenery: not a device or an automation.
+            items.append(item)
+            continue
         if row.get("undevice") and not row.get("device"):  # told to work with nothing, so nothing is looked for
             item["undevice"] = 1
         for key, allowed in (("device", _DEVICE), ("start", _START)):

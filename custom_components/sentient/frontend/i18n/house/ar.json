@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "اسأل عمّا كان في تقويم مشترك بالأمس أو قبله.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "يمكن لسجل النشاط في Home Assistant أن يذكر ما شغّله Sentient أو أوقفه ولماذا. فعّله من الإعدادات.",
  "Reading a recipe from a photo or file works again.": "عادت قراءة وصفة من صورة أو ملف تعمل من جديد.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "إشعار «تعذّر على Sentient الوصول إلى الذكاء الاصطناعي» يذكر الآن ما الذي فشل. ولم تعد صورة الكاميرا التي يتعذّر جلبها تُحتسب."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "إشعار «تعذّر على Sentient الوصول إلى الذكاء الاصطناعي» يذكر الآن ما الذي فشل. ولم تعد صورة الكاميرا التي يتعذّر جلبها تُحتسب.",
+ "Swimming pool": "مسبح",
+ "Rectangular": "مستطيل",
+ "Round or oval": "دائري أو بيضاوي",
+ "Pool style": "نوع المسبح",
+ "In-ground": "مدفون في الأرض",
+ "Above-ground": "فوق الأرض",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "المنزل ثلاثي الأبعاد: أضف مسبحاً في الحديقة واختر شكله وحجمه ونوعه."
 }

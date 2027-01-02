@@ -10,7 +10,7 @@ export const CATEGORIES = [
   ["bathroom", "Bathroom", ["bath","shower","basin","toilet","radiator"]],
   ["study", "Study", ["desk","officechair","uprightpiano","workbench","toolchest","printer","router"]],
   ["technology", "Appliances, lamps and speakers", ["purifier","diffuser","fan","heater","floorlamp","tablelamp","speaker","wallspeaker","walltablet","vacuum","boiler","aircon","dehumidifier","hoover","console","cinema","panel","rack","battery","softener","smoke","leak","gardenlight","mower","solar","electricmeter","watermeter"]],
-  ["outside", "For the garden", ["car","motorbike","bicycle","veg","gardenbench","flowerplanter","wheeliebin","greenhouse","picnictable","barbecue","rotaryline","sunlounger","waterbutt","gardentree","parasol","gardenstorage","compostbin","wheelbarrow","birdbath","birdtable","hosereel","raisedplanter","gardenfountain","weatherstation","mailbox","shrub"]],
+  ["outside", "For the garden", ["car","motorbike","bicycle","veg","gardenbench","flowerplanter","wheeliebin","greenhouse","picnictable","barbecue","rotaryline","sunlounger","waterbutt","gardentree","parasol","gardenstorage","compostbin","wheelbarrow","birdbath","birdtable","hosereel","raisedplanter","gardenfountain","weatherstation","mailbox","shrub","pool"]],
   ["structures", "Structures and boundaries", ["stairs","shed","box","steps","pergola","woodfence","picket","stonewall","metalrail","hedge","trellisarch","pond"]],
   ["pets", "Pets and play", ["hutch","cattree","littertray","trampoline","round","gardenswing","gardenslide","rabbitrun","dogkennel","sandpit"]],
 ];
@@ -31,7 +31,7 @@ const aliases = {
   barbecue: "bbq grill", sunlounger: "deck chair sun lounger", waterbutt: "rain barrel",
   woodfence: "wood fence wooden boundary privacy", picket: "picket fence", metalrail: "metal railing fence",
   greenhouse: "green house glasshouse", pergola: "patio canopy", gardenstorage: "storage chest deck box",
-  gardenlight: "outdoor lamp", gardenswing: "swing set", gardenslide: "slide", trellisarch: "garden arch",
+  pool:"swimming pool swim water above ground in ground", gardenlight: "outdoor lamp", gardenswing: "swing set", gardenslide: "slide", trellisarch: "garden arch",
 };
 
 const norm = (value) => String(value || "").normalize("NFKD").toLocaleLowerCase()
@@ -40,7 +40,7 @@ const norm = (value) => String(value || "").normalize("NFKD").toLocaleLowerCase(
 export function itemsFor(structures, {mode, hasGarden, category, query, translate = text => text}) {
   const items = new Map(Object.entries(FURNITURE).map(([kind,[name,w,d]]) => [kind,{kind,name,w,d}]));
   if (mode === "things") for (const [kind,name,w,d] of structures) {
-    if (kind !== "steps" || hasGarden) items.set(kind,{kind,name,w,d});
+    if (!["steps","pool"].includes(kind) || hasGarden) items.set(kind,{kind,name,w,d});
   }
   const all = [], seen = new Set();
   for (const [group,title,kinds] of CATEGORIES) for (const kind of kinds) {

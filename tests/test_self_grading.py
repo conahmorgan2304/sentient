@@ -165,3 +165,20 @@ def test_the_room_tracker_wording_of_an_instant_answer_is_marked_right():
     assert _room_answer("The room tracker reports Alex's phone in the Kitchen.", {"Kitchen"}, labels, "Alex's phone")
     assert not _room_answer("The room tracker reports Alex's phone in the Bedroom.", {"Kitchen"}, labels, "Alex's phone")
     assert not _room_answer("The room tracker reports Alex's phone not in the Kitchen.", {"Kitchen"}, labels, "Alex's phone")
+
+def test_room_tracker_case_variations_do_not_create_fake_ambiguity():
+    from custom_components.sentient.selftest import _room_answer
+
+    seen = {"Kitchen"}
+    labels = {"kitchen", "Bedroom", "Upper Kitchen"}
+    tracker = "Conah's phone"
+    assert _room_answer("The room tracker reports Conah's phone in the Kitchen.", seen, labels, tracker)
+    assert _room_answer("The room tracker reports Conah’s phone in the kitchen.", {"kitchen"}, {"Kitchen"}, tracker)
+    for wrong in ("The room tracker reports Conah's phone in the Bedroom.",
+                  "The room tracker reports Conah's phone not in the Kitchen.",
+                  "The room tracker reports Conah's phone in the Upper Kitchen.",
+                  "The room tracker reports Conah's phone in the Kitchen?",
+                  "The room tracker reports Conah's phone in the Kitchen or Bedroom.",
+                  "The room tracker reports Conah's phone in the Kitchen, but it is unavailable."):
+        assert not _room_answer(wrong, seen, labels, tracker)
+    assert not _room_answer("In the Kitchen.", seen, labels | {"The Kitchen"}, tracker)

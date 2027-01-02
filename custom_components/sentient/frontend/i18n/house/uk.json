@@ -2863,5 +2863,12 @@
  "Ask what was on a shared calendar yesterday or earlier.": "Запитайте, що було вчора чи раніше в спільному календарі.",
  "Home Assistant’s Activity can name what Sentient switched, and why. Switch it on under Settings, Memory & learning.": "Активність Home Assistant може показувати, що перемкнув Sentient і чому. Увімкніть у налаштуваннях.",
  "Reading a recipe from a photo or file works again.": "Читання рецепта з фото або файлу знову працює.",
- "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Сповіщення «Sentient не може зв’язатися зі своїм ШІ» тепер каже, що саме не вдалося. Знімок камери, який не вдалося отримати, більше не рахується."
+ "The “Sentient can’t reach its AI” repair now says what failed. A camera picture it couldn’t fetch no longer counts.": "Сповіщення «Sentient не може зв’язатися зі своїм ШІ» тепер каже, що саме не вдалося. Знімок камери, який не вдалося отримати, більше не рахується.",
+ "Swimming pool": "Басейн",
+ "Rectangular": "Прямокутний",
+ "Round or oval": "Круглий або овальний",
+ "Pool style": "Тип басейну",
+ "In-ground": "Заглиблений",
+ "Above-ground": "Наземний",
+ "3D house: add a swimming pool in the garden and choose its shape, size and style.": "3D-будинок: додай басейн у саду та вибери його форму, розмір і тип."
 }
