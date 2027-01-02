@@ -1,6 +1,7 @@
 """Bounded device/value clarification. A selection is data, never action approval."""
 from __future__ import annotations
 
+import logging
 import re
 from copy import deepcopy
 from difflib import SequenceMatcher
@@ -11,6 +12,8 @@ from homeassistant.helpers import area_registry as ar
 
 from .presence import area_of
 from .voice_locale import clean
+
+_LOGGER = logging.getLogger(__name__)
 
 CONF = 'specific_clarification'
 # A rejected list is not a smaller list of choices. In guarded Assist it
@@ -94,12 +97,104 @@ def _camera_names(hass, spots):
     return names
 
 
-async def camera_turn(hass, session, watches, text, context, language, *, affirmative=False, device_id=None):
+def multi_camera_targets(text):
+    """A complete, bounded English live inspection; never a history or mixed action request."""
+    match = re.fullmatch(
+        r"\s*(?:please )?(?:(?:can|could) you (?:please )?)?(?:check|look at) (?:the )?"
+        r"([\w ,'-]{1,150} cameras?)(?: (?:right )?now)?"
+        r"(?:[,.!? ]+tell me what you (?:can )?see)?[.!? ]*",
+        text, re.I,
+    )
+    if not match:
+        return ()
+    parts = re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", match[1], flags=re.I)
+    if not 2 <= len(parts) <= 4:
+        return ()
+    return tuple(clean(part).removeprefix("the ").removesuffix(" cameras").removesuffix(" camera")
+                 for part in parts)
+
+
+async def _multi_camera_turn(hass, session, watches, text, context, language, targets, device_id, satellite_id):
+    from . import phrases
+    from .camera_reply import CameraCheck
+    from .llm_api import _entity_read_permission, _exposed
+    from .request_evidence import privacy_stamp
+    from .security_voice import _camera_matches
+    from .voice_id import private_history
+    from .voice_timing import measure
+
+    # No fuzzy matching, no implicit extra view, and no widening a drawn spot.
+    selected = []
+    for target in targets:
+        if (target in ("drive", "driveway") or (watches.spots is not None and
+                (watches.spots.find_exact(target) or watches.spots.find_exact(target + " camera")))):
+            # A saved outline may have the same name as a camera; never widen it.
+            return {"text": "Which camera do you mean?", "listen": True}
+        matches = _camera_matches(hass, target + " camera", exact_only=True)
+        if len(matches) != 1:
+            return {"text": "Which camera do you mean?", "listen": True}
+        eid = matches[0]
+        if eid in selected:
+            return {"text": "Which camera do you mean?", "listen": True}
+        selected.append(eid)
+    if len(selected) < 2:
+        return {"text": "Which camera do you mean?", "listen": True}
+
+    rt = getattr(watches, "runtime", None)
+    stamp = privacy_stamp(rt)
+    readable = await _entity_read_permission(hass, context)
+
+    def allowed():
+        return (not session.closed and not session.forgotten and privacy_stamp(rt) == stamp
+                and not private_history(rt, device_id, satellite_id=satellite_id))
+
+    def can_look(eid):
+        return eid in selected and readable(eid) and _exposed(hass, eid)
+
+    session.pending = None
+    session.question = ''
+    session.command_turn = True
+    session.listen_reason = 'camera_inspection'
+    session.goal = text[:200]
+    session.entities = []
+    checks = []
+    for target, eid in zip(targets, selected, strict=True):
+        receipt = CameraCheck()
+        # The label is derived from the request, not a possibly private registry name.
+        checks.append((target, eid, receipt))
+        if not (allowed() and can_look(eid) and await candidates(hass, [eid], context)):
+            continue
+        session.entities.append(eid)
+        try:
+            with measure("camera_read"):
+                await watches.async_look(eid, "Describe only what is visible in this camera right now.",
+                                         target_entity=eid, fresh=True, receipt=receipt,
+                                         allowed=allowed, readable=can_look)
+        except Exception:  # noqa: BLE001 - speak only the receipt; never infer a reason for failure
+            _LOGGER.debug("Could not complete a requested camera inspection", exc_info=True)
+    await phrases.async_load(hass, language)
+    replies = []
+    for target, eid, receipt in checks:
+        usable = bool(await candidates(hass, [eid], context) and allowed()
+                      and can_look(eid) and receipt.usable())
+        replies.append(f"{target.capitalize()} camera: {receipt.text(disclose=usable, language=language)}")
+    session.task_state = 'completed'
+    return {"text": " ".join(replies)}
+
+
+async def camera_turn(hass, session, watches, text, context, language, *, affirmative=False, device_id=None,
+                      satellite_id=None):
     """Resolve exact inspections and offer a single likely transcription correction."""
     item = session.clarification
     prior = session.camera_topic
     session.camera_topic = None
     target, template = _camera_request(text, language)
+    if not item and (language or "en").split("-")[0] == "en" and (targets := multi_camera_targets(text)):
+        # Preserve a literal camera name which itself contains "and".
+        singular = _camera_names(hass, watches.spots).get(target, {})
+        if not singular:
+            return await _multi_camera_turn(hass, session, watches, text, context, language,
+                                            targets, device_id, satellite_id)
     if item and item['kind'] == 'camera':
         session.clarification = None
         session.question = session.missing_detail = ''

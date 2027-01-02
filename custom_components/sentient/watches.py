@@ -1265,8 +1265,12 @@ class WatchManager:
                 + (" Only assess objects inside the drawn outline; everything outside it is blacked out. "
                    "Never infer an owner or identity from appearance." if look_spot else "")
                 + (" Only the saved outdoor driveway is relevant. Report visible vehicles, their colour and body type. "
-                   "Never infer a vehicle's make, model or owner from saved household information. If this is not a "
-                   "readable outdoor driveway view, including a car interior, reply UNCONFIRMED."
+                   "A tight crop may show just an exterior bonnet, windscreen, roof or body panel: if recognisable "
+                   "as part of an outdoor vehicle, describe that visible part, even if the whole vehicle or surrounding "
+                   "driveway is outside the outline. Say when the full count, colour or body type cannot be determined. "
+                   "Do not treat the solid black masking around the outline as darkness or an obstruction. "
+                   "Never infer a vehicle's make, model or owner from saved household information. If no reliable outdoor "
+                   "observation is possible, or the view actually shows a car interior, reply UNCONFIRMED."
                    if is_drive else "" if look_spot else cars_context(self.options, question))
             ),
             "attachments": [attachment],
@@ -1306,7 +1310,13 @@ class WatchManager:
                 # without a camera fetch, wider view, busy retry or provider failover.
                 self.spend("question", force=True)
                 self._save()
-                response = await async_generate(self.hass, data, timeout=SPOT_RETRY_TIMEOUT,
+                retry_data = data
+                if is_drive and driver is None:
+                    # An empty structured field may be a provider formatting failure,
+                    # not a poor view. Change only the output format, never the image.
+                    retry_data = {key: value for key, value in data.items() if key != "structure"}
+                    retry_data["instructions"] += " Return just the brief spoken observation as plain text."
+                response = await async_generate(self.hass, retry_data, timeout=SPOT_RETRY_TIMEOUT,
                                                 retry_busy=False, isolated_provider=True)
                 result = response.get("data") if isinstance(response, dict) else None
                 if driver is None:

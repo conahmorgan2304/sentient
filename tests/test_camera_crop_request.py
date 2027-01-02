@@ -346,11 +346,15 @@ async def test_plain_cropped_questions_use_a_single_structured_observation(hass,
     fetch.assert_awaited_once()
     assert worker.await_count == calls
     attachments = []
-    for call in worker.await_args_list:
+    for index, call in enumerate(worker.await_args_list):
         data = call.args[0].data
-        assert set(data["structure"]) == {"answer"}
-        assert data["structure"]["answer"]["required"]
-        assert "drawn area" in data["structure"]["answer"]["description"]
+        if index == 0:
+            assert set(data["structure"]) == {"answer"}
+            assert data["structure"]["answer"]["required"]
+            assert "drawn area" in data["structure"]["answer"]["description"]
+        else:
+            assert "structure" not in data
+            assert "plain text" in data["instructions"]
         attachments.append(data["attachments"])
         assert data["attachments"][0]["media_content_id"].startswith(MASK_PREFIX)
     assert all(attachment == attachments[0] for attachment in attachments)
@@ -370,7 +374,51 @@ async def test_blank_structured_spot_retries_the_same_attachment_once(hass, park
     assert worker.await_count == 2
     first, second = [call.args[0].data for call in worker.await_args_list]
     assert first["attachments"] == second["attachments"]
-    assert first["structure"] == second["structure"]
+    assert set(first["structure"]) == {"answer"}
+    assert "structure" not in second
+
+
+@pytest.mark.parametrize("answer,expected", [
+    ("A frosted windscreen and bonnet of a car are visible. I can't determine its body type or the full count.",
+     "A frosted windscreen and bonnet of a car are visible. I can't determine its body type or the full count."),
+    ("UNCONFIRMED", CROP_NO_ANSWER),
+    ("The interior of a car is visible.", CROP_NO_ANSWER),
+    ("It is owned by a neighbour.", CROP_NO_ANSWER),
+])
+async def test_tight_driveway_crop_recovers_plain_text_without_widening(hass, parking, tmp_path, answer, expected):
+    turn, provider, rt = parking
+    # A synthetic tall composite: two outdoor regions, with the vehicle exterior
+    # tightly filling the lower drawn area. An unrelated red object above is private.
+    rt.spots.set(CAMERA, "Amber Bay", [0.15, 0.75, 0.75, 0.98],
+                 points=[[0.15, 0.80], [0.45, 0.75], [0.75, 0.98], [0.2, 0.98]])
+    original = Image.new("RGB", (400, 450), (220, 20, 20))
+    draw = ImageDraw.Draw(original)
+    draw.rectangle((60, 330, 300, 440), fill=(80, 90, 100))
+    draw.polygon([(80, 360), (180, 340), (275, 405), (120, 405)], fill=(185, 195, 205))
+    buffer = BytesIO()
+    original.save(buffer, "JPEG")
+    worker = vision(hass, None)
+
+    async def respond(call):
+        data = call.data
+        assert "A tight crop may show just an exterior bonnet, windscreen" in data["instructions"]
+        assert "full count, colour or body type cannot be determined" in data["instructions"]
+        return {"data": {"answer": ""}} if "structure" in data else {"data": answer}
+
+    worker.side_effect = respond
+    with snapshot(buffer.getvalue()) as fetch:
+        said, _, _ = await turn("Check the drive")
+    assert said == expected
+    assert worker.await_count == 2
+    provider.assert_not_awaited()
+    fetch.assert_awaited_once()
+    first, second = [call.args[0].data for call in worker.await_args_list]
+    assert first["attachments"] == second["attachments"]
+    media_id = first["attachments"][0]["media_content_id"]
+    assert media_id.startswith(MASK_PREFIX)
+    with Image.open(tmp_path / "sentient" / media_id.rsplit("/", 1)[-1]) as delivered:
+        # An unmistakable red pixel outside the outline must be masked.
+        assert max(delivered.getpixel((10, 10))) < 15
 
 
 @pytest.mark.parametrize("change", ["outline", "privacy", "source"])

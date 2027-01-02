@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.56.1": [
+        "Ask to check several cameras together, with improved driveway image interpretation.",
+    ],
     "2.56.0": [
         "3D house: add a swimming pool in the garden and choose its shape, size and style.",
     ],
