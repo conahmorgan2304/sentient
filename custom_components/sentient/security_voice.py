@@ -924,7 +924,7 @@ async def rabbit_history_reply(hass, rt, incoming, current):
     return f"I couldn't verify any rabbit sightings {period}. That doesn't mean the rabbits weren't there."
 
 
-async def yesterday_person_reply(hass, rt, incoming, current):
+async def yesterday_person_reply(hass, rt, incoming, current, *, checked_at=None, retain_scope=True):
     from .door_history import history_origin
     from .voice_id import private_history
     from .selftest import camera_trial
@@ -952,7 +952,7 @@ async def yesterday_person_reply(hass, rt, incoming, current):
         # This exact-calendar path has no spot-specific history; a matching
         # camera name cannot be used to answer about the drawn outline.
         return SPOT_HISTORY_UNVERIFIED
-    now = dt_util.now()
+    now = checked_at or dt_util.now()
     since, before = yesterday_window(now)
     if rolling:
         before = now.timestamp()
@@ -1002,6 +1002,13 @@ async def yesterday_person_reply(hass, rt, incoming, current):
     if camera_state is None:
         return HISTORY_UNVERIFIED
     name = _camera_display_name(camera_state, camera)
+    if not trial and retain_scope:
+        from .camera_followups import remember
+        from .sessions import current_session
+
+        if session := current_session.get():
+            requested_period = f"in the last {rolling[1]} hours" if rolling else period
+            remember(hass, rt, session, [(camera, name)], incoming.text, period=requested_period)
     if visits:
         if trial:
             if (source in ("Sentient's retained Frigate events", "Frigate event history")
@@ -1037,7 +1044,11 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
 
     from .clarification import rabbit_history
     from .camera_detection_count import requested as detection_count_requested
+    from .camera_followups import multi_history
 
+    if asked and multi_history(asked):
+        # Only the native path can pair each feed with the same checked window.
+        return HISTORY_UNVERIFIED
     if asked and detection_count_requested(asked):
         # Generic provider receipts prove a sighting, not the exact bounded
         # count. The native detection-count path is the only source for that.

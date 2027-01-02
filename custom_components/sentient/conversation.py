@@ -1485,8 +1485,13 @@ class BackedUpAgent(conversation.ConversationEntity):
         native_prior = scoped_session.native_evidence if scoped_session and not retired_session and not scoped_session.running else None
         if scoped_session is not None and not scoped_session.running:
             scoped_session.native_evidence = None
+        from .camera_followups import continues as camera_continues
         from .request_evidence import evidence_question
 
+        if scoped_session is not None and not scoped_session.running and (
+                explicit or cautious or changed_speaker or retired_session or self._guest()
+                or not camera_continues(user_input.text, scoped_session.camera_scope)):
+            scoped_session.camera_scope = None
         if scoped_session is not None and not scoped_session.running and not evidence_question(user_input.text):
             scoped_session.request_evidence = None  # a different request must not inherit the old proof
         if cautious or changed_speaker or foreign_session or retired_session:
@@ -2476,6 +2481,17 @@ class BackedUpAgent(conversation.ConversationEntity):
 
                 if handoff:
                     return await self._resume_topic(user_input, session)
+                from .camera_followups import answer as camera_followup, multi_history
+
+                alarm_key = (user_input.conversation_id, user_input.device_id, user_input.context.user_id)
+                if ((session.camera_scope or opts.get("instant_answers") and multi_history(user_input.text))
+                        and not self._is_selftest(user_input)
+                        and not session.pending and not session.clarification and not session.resume_context
+                        and alarm_key not in getattr(rt, "alarm_confirmations", {})):
+                    language = user_input.language or self._reply_language(user_input)
+                    camera = await camera_followup(self.hass, rt, session, user_input, language)
+                    if camera is not None:
+                        return self._reply(user_input, session, camera["text"], camera.get("listen", False))
                 if ((clarification_enabled(opts) or multi_camera_targets(user_input.text)) and not self._guest() and not cautious_turn(opts)
                         and not self._is_selftest(user_input) and (watches := getattr(rt, "watches", None)) is not None
                         and (not session.clarification or session.clarification['kind'] == 'camera')):
@@ -3790,15 +3806,36 @@ class BackedUpAgent(conversation.ConversationEntity):
         from homeassistant.auth.permissions.const import POLICY_READ
 
         from .conversation_quality import TURN
-        from .local_commands import CONF_LOCAL_COMMANDS, DEFAULT, async_run_jobs, jobs
+        from .local_commands import (CONF_LOCAL_COMMANDS, DEFAULT, async_run_jobs, jobs, power_sequence, sequence_jobs)
         from .voice_id import private_history
 
         if not options.get(CONF_LOCAL_COMMANDS, DEFAULT) or self._is_selftest(user_input):
             return None
-        offers = getattr(getattr(self._entry.runtime_data, "offers", None), "items", None)
+        rt = self._entry.runtime_data
+        clauses = power_sequence(user_input.text, options)
+        offers = getattr(getattr(rt, "offers", None), "items", None)
         offers = list(getattr(offers, "items", None).values()) if isinstance(getattr(offers, "items", None), dict) else []
-        if not (asked := jobs(self.hass, user_input.text, options, offers)):
-            return None
+
+        def resolve():
+            if clauses is not None:
+                return sequence_jobs(self.hass, rt, clauses)
+            return jobs(self.hass, user_input.text, options, offers)
+
+        lang = self._reply_language(user_input) or user_input.language
+
+        async def unavailable():
+            if clauses is None:
+                return None
+            from . import phrases
+
+            await phrases.async_load(self.hass, lang)
+            if (meta := TURN.get(None)) is not None:
+                meta["instant"] = True
+            return self._plain_reply(user_input, phrases.label("I couldn't confirm the whole request.", lang), failed=True)
+
+        if not (asked := resolve()):
+            return await unavailable()
+
         entity_ids = [job.entity_id for job in asked]
         if options.get(CONF_UNDO) and options.get(CONF_GUARDED) and any(e.startswith("light.") for e in entity_ids):
             return None  # guarded "undo that" needs the guarded route, which keeps what the light was before
@@ -3806,15 +3843,20 @@ class BackedUpAgent(conversation.ConversationEntity):
             user = await self.hass.auth.async_get_user(user_id)
             if user is None or not user.is_active or not all(
                     user.permissions.check_entity(e, POLICY_READ) for e in entity_ids):
-                return None
-        rt = self._entry.runtime_data
-        if self._options() is not options or jobs(self.hass, user_input.text, options, offers) != asked:
-            return None
-        lang = self._reply_language(user_input) or user_input.language
+                return await unavailable()
+
+        def current():
+            return (self._options() is options and self._history_generation() == privacy
+                    and not private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id)
+                    and resolve() == asked)
+
+        if not current():
+            return await unavailable()
         outcome = await async_run_jobs(self.hass, rt.control, asked, user_input.context, lang,
-                                       followthrough=getattr(rt, "followthrough", None))
+                                       followthrough=getattr(rt, "followthrough", None),
+                                       before_dispatch=current if clauses is not None else None)
         if outcome is None:
-            return None
+            return await unavailable()
         if (meta := TURN.get(None)) is not None:
             meta["instant"] = True
         text = outcome["text"]
@@ -3822,7 +3864,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .followthrough import expected
 
             for job in asked:
-                if job.entity_id not in outcome.get("watched", ()):
+                if job.entity_id in outcome["entities"] and job.entity_id not in outcome.get("watched", ()):
                     domain = job.entity_id.split(".", 1)[0]
                     action = job.action
                     want = expected(domain, action["action"], action)
@@ -3837,7 +3879,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         if (guard := getattr(getattr(rt, "conversations", None), "guard", None)) is not None:
             # "No, the other one" can switch it back, as it can after the AI's own call
             guard.note([result.conversation_id or "", user_input.device_id or ""],
-                       [{"type": "entity", "id": entity_id} for entity_id in entity_ids], context=user_input.context)
+                       [{"type": "entity", "id": entity_id} for entity_id in outcome["entities"]],
+                       context=user_input.context)
         return result
 
     async def _recover_track_reply(self, user_input, attempt):

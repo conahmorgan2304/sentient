@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.56.3": [
+        "Ask follow-up questions about the same cameras or an earlier time.",
+        "Switch several named devices on or off in one request without the AI.",
+        "Lighting loads faster in the 3D house.",
+    ],
     "2.56.2": [
         "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.",
         "Search by name or entity ID when linking devices and sensors in Edit house layout.",

@@ -103,6 +103,79 @@ const paintOf = (colour) => {
   const hex = parseInt(colour.slice(1), 16);
   return [hex >> 16, (hex >> 8) & 255, hex & 255].map((c) => 0.02 + 0.66 * Math.pow(c / 255, 1.9));
 };
+// A conservative index for furniture shadows. The exact intersection test
+// still decides whether each ray is blocked, including for rotated furniture.
+function solidBounds(box) {
+  const [x0, y0, z0, x1, y1, z1] = box;
+  if (!box.about) return {box, x0, y0, z0, x1, y1, z1};
+  const [x, z] = box.about, scale = 1 / (2 * EIGHTH), pad = 1e-8;
+  return {box, y0, y1,
+    x0:x + ((x0 - x) - (z1 - z)) * scale - pad, x1:x + ((x1 - x) - (z0 - z)) * scale + pad,
+    z0:z + ((x0 - x) + (z0 - z)) * scale - pad, z1:z + ((x1 - x) + (z1 - z)) * scale + pad};
+}
+
+function boundsTree(boxes) {
+  const bounds = {
+    x0:Math.min(...boxes.map((b) => b.x0)), x1:Math.max(...boxes.map((b) => b.x1)),
+    y0:Math.min(...boxes.map((b) => b.y0)), y1:Math.max(...boxes.map((b) => b.y1)),
+    z0:Math.min(...boxes.map((b) => b.z0)), z1:Math.max(...boxes.map((b) => b.z1)),
+  };
+  if (boxes.length <= 6) return {...bounds, boxes};
+  if (bounds.x1 - bounds.x0 >= bounds.z1 - bounds.z0) boxes.sort((a, b) => a.x0 + a.x1 - b.x0 - b.x1);
+  else boxes.sort((a, b) => a.z0 + a.z1 - b.z0 - b.z1);
+  const middle = Math.floor(boxes.length / 2);
+  return {...bounds, left:boundsTree(boxes.slice(0, middle)), right:boundsTree(boxes.slice(middle))};
+}
+
+function hitsSolids(node, x0, y0, z0, x1, y1, z1, ax, ay, az, dx, dy, dz) {
+  if (x1 < node.x0 || x0 > node.x1 || y1 < node.y0 || y0 > node.y1 || z1 < node.z0 || z0 > node.z1) return false;
+  if (!node.boxes) return hitsSolids(node.left, x0, y0, z0, x1, y1, z1, ax, ay, az, dx, dy, dz)
+    || hitsSolids(node.right, x0, y0, z0, x1, y1, z1, ax, ay, az, dx, dy, dz);
+  for (const b of node.boxes) {
+    if (x1 >= b.x0 && x0 <= b.x1 && y1 >= b.y0 && y0 <= b.y1 && z1 >= b.z0 && z0 <= b.z1
+        && hitsBox(b.box, ax, ay, az, dx, dy, dz)) return true;
+  }
+  return false;
+}
+
+function hitsBox(b, ax, ay, az, dx, dy, dz) {
+  let t0 = 0,
+    t1 = 1,
+    ox = ax,
+    oz = az,
+    rx = dx,
+    rz = dz;
+  if (b.about) {
+    // the ray turned back the other way, instead of the box
+    const x = ax - b.about[0],
+      z = az - b.about[1];
+    ox = b.about[0] + (x + z) * EIGHTH;
+    oz = b.about[1] + (z - x) * EIGHTH;
+    rx = (dx + dz) * EIGHTH;
+    rz = (dz - dx) * EIGHTH;
+  }
+  for (let k = 0; k < 3; k++) {
+    const o = k ? (k === 1 ? ay : oz) : ox,
+      d = k ? (k === 1 ? dy : rz) : rx,
+      lo = b[k],
+      hi = b[k + 3];
+    if (Math.abs(d) < 1e-7) {
+      if (o < lo || o > hi) {
+        t0 = 2;
+        break;
+      }
+      continue;
+    }
+    let u = (lo - o) / d,
+      w = (hi - o) / d;
+    if (u > w) [u, w] = [w, u];
+    if (u > t0) t0 = u;
+    if (w < t1) t1 = w;
+    if (t0 > t1) break;
+  }
+  return t0 < t1 - 1e-4 && t1 > 0.004;
+}
+
 /* What the outside of the house is painted with, for the shut house: a colour, and for the walls what they are made of. */
 export const OUTSIDE = { plain: 1, bricks: 2, stone: 3, boards: 4 };
 const COVERS = `
@@ -880,6 +953,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
     const [a, y0, b, c, y1, d] = block;
     return !block.bit && y1 - y0 > 0.03 && Math.max(c - a, d - b) > 0.12 && Math.min(c - a, d - b) > 0.02;
   }); // a tap or a handle casts no shadow worth working out
+  const solidTree = solid.length ? boundsTree(solid.map(solidBounds)) : null;
   const block1 = (ax, ay, az, bx, by, bz, solids = solid, closed = false) => {
     const dx = bx - ax,
       dy = by - ay,
@@ -903,44 +977,9 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
         }
       if (!hole) return 1;
     }
-    for (const b of solids) {
-      let t0 = 0,
-        t1 = 1,
-        ox = ax,
-        oz = az,
-        rx = dx,
-        rz = dz;
-      if (b.about) {
-        // the ray turned back the other way, instead of the box
-        const x = ax - b.about[0],
-          z = az - b.about[1];
-        ox = b.about[0] + (x + z) * EIGHTH;
-        oz = b.about[1] + (z - x) * EIGHTH;
-        rx = (dx + dz) * EIGHTH;
-        rz = (dz - dx) * EIGHTH;
-      }
-      for (let k = 0; k < 3; k++) {
-        const o = k ? (k === 1 ? ay : oz) : ox,
-          d = k ? (k === 1 ? dy : rz) : rx,
-          lo = b[k],
-          hi = b[k + 3];
-        if (Math.abs(d) < 1e-7) {
-          if (o < lo || o > hi) {
-            t0 = 2;
-            break;
-          }
-          continue;
-        }
-        let u = (lo - o) / d,
-          w = (hi - o) / d;
-        if (u > w) [u, w] = [w, u];
-        if (u > t0) t0 = u;
-        if (w < t1) t1 = w;
-        if (t0 > t1) break;
-      }
-      if (t0 < t1 - 1e-4 && t1 > 0.004) return 1;
-    }
-    return 0;
+    if (solids !== solid) return solids.some((box) => hitsBox(box, ax, ay, az, dx, dy, dz));
+    return solidTree && hitsSolids(solidTree, Math.min(ax, bx), Math.min(ay, by), Math.min(az, bz),
+      Math.max(ax, bx), Math.max(ay, by), Math.max(az, bz), ax, ay, az, dx, dy, dz);
   };
   const own = lamps.map((l) => slot.get(l.room)),
     area = lamps.map((l) => {

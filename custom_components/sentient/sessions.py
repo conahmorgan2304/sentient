@@ -187,6 +187,7 @@ class VoiceSession:
     specific_clarification: bool = False
     turn_text: str = ""
     camera_topic: tuple[str, tuple[str, str | None], str] | None = None
+    camera_scope: Any = None  # owner-local selection, never exposed in session descriptions
     clarification: dict | None = None
     clarification_resolution: dict | None = None
     follow_up_context: dict | None = None
@@ -429,6 +430,7 @@ class Sessions:
         session.correction = None
         session.follow_up_context = None
         session.camera_topic = None
+        session.camera_scope = None
         session.clarification = None
         session.clarification_resolution = None
         session.recovery_record = None

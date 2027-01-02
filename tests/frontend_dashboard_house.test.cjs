@@ -236,14 +236,14 @@ test("a camera is on the house only where it was put, and sees as far as the wal
 });
 
 const types = {js:"text/javascript", json:"application/json", woff2:"font/woff2"};
-async function withPage(size, run, hasTouch = false) {
+async function withPage(size, run, hasTouch = false, assets = root) {
   const asked = [];
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
     if (path === "/") {res.writeHead(200, {"content-type":"text/html"}).end(fixture); return;}
     const file = path.match(/^\/sentient_frontend\/((?:vendor\/|i18n\/(?:house\/)?)?[a-z0-9.-]+\.(js|json|woff2))$/i);
     asked.push(path);
-    const body = file && await fs.readFile(join(root, file[1])).catch(() => null);
+    const body = file && await fs.readFile(join(assets, file[1])).catch(() => null);
     if (!body) {res.writeHead(404).end(); return;}
     res.writeHead(200, {"content-type":types[file[2]]}).end(body);
   });
@@ -256,10 +256,10 @@ async function withPage(size, run, hasTouch = false) {
     page.setDefaultTimeout(40_000);   // the model is drawn in software here
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    const open = async (on, occupancy = false) => {
+    const open = async (on, occupancy = false, home = makeHome()) => {
       await page.goto(`http://127.0.0.1:${server.address().port}/`);
       await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
-      await page.evaluate(([home, on, occupancy]) => connectHome(home, on, {}, occupancy), [makeHome(), on, occupancy]);
+      await page.evaluate(([home, on, occupancy]) => connectHome(home, on, {}, occupancy), [home, on, occupancy]);
       await page.waitForFunction(() => card._profile);
     };
     const openLayout = async (plan, extraStates={}, extraEntities={}) => {
@@ -6646,4 +6646,121 @@ test("an oval pool's rim and water outlines follow the rendered surfaces",async(
     assert(outline.length>0);
     assert(outline.every(([x,z])=>vertices.some(([a,b])=>Math.hypot(x-a,z-b)<1e-6)),`outline at ${height} follows the mesh`);
   }
+});
+
+// Opt-in so the sustained software WebGL workload does not slow normal CI.
+test("profile a populated house under repeated dashboard updates", {skip: !process.env.SENTIENT_HOUSE_PROFILE}, async () => {
+  const layouts = [
+    ["desktop", {width:1280, height:800}, 1],
+    ["phone", {width:390, height:844}, 4],
+    ["tablet", {width:820, height:1180}, 2],
+  ];
+  for (const [name, size, rate] of layouts) await withPage(size, async ({page, open}) => {
+    if (process.env.SENTIENT_HOUSE_PROFILE_VIEW && process.env.SENTIENT_HOUSE_PROFILE_VIEW !== name) return;
+    const home = {states:{}, entities:{}, areas:{}, floors:{}};
+    const titles = ["Kitchen", "Living room", "Bedroom", "Bathroom"];
+    for (let floor = 0; floor < 3; floor++) {
+      const floor_id = "floor" + floor;
+      home.floors[floor_id] = {floor_id, name:"Level " + (floor + 1), level:floor};
+      for (const [index, title] of titles.entries()) {
+        const area_id = "area_" + floor + "_" + index;
+        home.areas[area_id] = {area_id, name:title + " " + (floor + 1), floor_id};
+        for (const [id, current, attributes] of [
+          entity("light." + area_id, "on", {...light(title + " ceiling"), brightness:180}),
+          entity("light." + area_id + "_lamp", "on", {...light(title + " lamp"), brightness:110}),
+          entity("switch." + area_id, "on", {friendly_name:title + " plug"}),
+          entity("binary_sensor." + area_id, "off", {friendly_name:title + " window", device_class:"window"}),
+          ...(index === 0 ? [entity("camera." + area_id, "idle", {friendly_name:title + " camera"})] : []),
+        ]) {
+          home.states[id] = current;
+          home.entities[id] = {entity_id:id, area_id};
+        }
+      }
+    }
+    const cdp = await page.context().newCDPSession(page);
+    await open(true, false, home);
+    await page.evaluate(() => {
+      settings.house.solid = true;
+      settings.sentient_dashboard_cameras = Object.keys(card._hass.states).filter(id => id.startsWith("camera."));
+      for (const refresh of subscribers) refresh();
+    });
+    await page.locator("[data-house]").click();
+    await page.waitForFunction(() => card._house?.inspect().calls > 0);
+    const before = await page.evaluate(() => card._house.inspect());
+    assert(before.rooms.length >= 12 && before.lamps >= 24);
+    // Finish the startup paint before measuring steady interactions. A software
+    // renderer can be much slower than the emulated CPU or a physical device.
+    await cdp.send("Emulation.setCPUThrottlingRate", {rate});
+    await cdp.send("Performance.enable");
+    const measure = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(({name, value}) => [name, value]));
+    const start = await measure();
+    await cdp.send("Profiler.enable");
+    await cdp.send("Profiler.start");
+    const work = await page.evaluate(async limit => {
+      const house = card._house, tags = house.el.shadowRoot.getElementById("tags");
+      let layoutReads = 0, touches = 0, refreshes = 0, peakTags = 0;
+      const offsets = ["offsetWidth", "offsetHeight"].map(key => [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)]);
+      for (const [key, descriptor] of offsets) Object.defineProperty(HTMLElement.prototype, key, {
+        ...descriptor, get() { if (this.parentNode === tags) layoutReads++; return descriptor.get.call(this); },
+      });
+      const start = performance.now();
+      const intervals = [];
+      let next = start, frame = start;
+      try {
+        while (performance.now() < start + limit) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const now = performance.now();
+          intervals.push(now - frame);
+          frame = now;
+          if (now < next) continue;
+          next = now + 250;
+          const hass = card._hass, id = "light.area_0_0";
+          const old = hass.states[id], states = {...hass.states, [id]:{...old, attributes:{...old.attributes, brightness:100 + (refreshes % 100)}}};
+          card.hass = {...hass, states};
+          if (++refreshes % 5 === 0) {
+            house.el.shadowRoot.getElementById("clock").click();
+            touches++;
+          }
+          if (refreshes % 10 === 0) for (const refresh of subscribers) refresh();
+          peakTags = Math.max(peakTags, tags.childElementCount);
+        }
+      } finally {
+        for (const [key, descriptor] of offsets) Object.defineProperty(HTMLElement.prototype, key, descriptor);
+      }
+      intervals.sort((a,b) => a - b);
+      return {ms:Math.round(performance.now() - start), layoutReads, touches, refreshes, peakTags, frames:intervals.length,
+        p50:intervals[Math.floor(intervals.length * .5)], p95:intervals[Math.floor(intervals.length * .95)]};
+    }, Number(process.env.SENTIENT_HOUSE_PROFILE_MS || 30000));
+    const {profile} = await cdp.send("Profiler.stop");
+    const end = await measure();
+    const top = profile.nodes.filter(n => n.callFrame.url.includes("sentient-dashboard-house") && n.hitCount)
+      .sort((a,b) => b.hitCount - a.hitCount).slice(0,8).map(n => [n.callFrame.functionName, n.hitCount]);
+    const after = await page.evaluate(() => card._house.inspect());
+    assert.deepEqual(after.rooms, before.rooms);
+    assert.equal(after.lamps, before.lamps);
+    const lighting = await page.evaluate(async () => {
+      const {inventory, houseOf, squeeze} = await import("/sentient_frontend/sentient-dashboard-house-plan.js");
+      const {buildFloor} = await import("/sentient_frontend/sentient-dashboard-house-model.js?lighting-profile");
+      const hass = card._hass;
+      const home = squeeze(houseOf(hass, inventory(hass, card._profile), settings.house.plan));
+      card._house.hide();
+      const floors = home.floors.map((_, index) => buildFloor(home, index, {}));
+      const start = performance.now();
+      for (const floor of floors) for (let i = 0; i < floor.count; i++) floor.bake(i);
+      const ms = Math.round(performance.now() - start);
+      const checksum = floors.map(({mesh}) => {
+        let hash = 2166136261;
+        for (const key of ["ao", "l0", "l1", "l2"]) {
+          const array = mesh.geometry.attributes[key].array;
+          for (const word of new Uint32Array(array.buffer)) hash = Math.imul(hash ^ word, 16777619);
+        }
+        return (hash >>> 0).toString(16);
+      });
+      return {ms, vertices:floors.reduce((n,floor) => n + floor.count, 0), checksum};
+    });
+    console.log(JSON.stringify({name, rate, ...work, lighting, top, metrics:Object.fromEntries(
+      ["ScriptDuration", "LayoutCount", "LayoutDuration", "RecalcStyleCount", "RecalcStyleDuration", "TaskDuration", "Nodes", "JSHeapUsedSize"]
+        .map(key => [key, Number((end[key] - start[key]).toFixed(3))])),
+      triangles:after.triangles, draws:after.calls, density:after.density}));
+  }, name !== "desktop", process.env.SENTIENT_HOUSE_PROFILE_SOURCE || root);
 });

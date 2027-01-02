@@ -755,3 +755,119 @@ async def test_legacy_multi_camera_history_result_is_not_live_evidence(hass, cam
         said, _, _ = await turn("Check the garden and shed camera. Tell me what you see.",
                                 [history], "There is someone in the garden.")
     assert said == CAMERA_FAILED
+
+
+async def test_camera_follow_up_keeps_the_scope_and_uses_fresh_images(hass, camera_home):
+    turn, provider, rt = camera_home
+    rt.options.update(specific_clarification=True, contextual_followups=True)
+    shed = "camera.shed"
+    hass.states.async_set(shed, "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", shed, True)
+    worker = vision(hass, "")
+    worker.side_effect = [{"data": text} for text in (
+        "A bike is visible.", "A gate is visible.", "A bench is visible.", "A spool is visible.",
+        "A wheel is visible.",
+    )]
+    _, _, cid = await turn("Check the garden and shed cameras", FICTION)
+    said, _, cid = await turn("Check them again", FICTION, cid=cid)
+    assert said == "Garden camera: A bench is visible. Shed camera: A spool is visible."
+    provider.assert_not_awaited()
+    said, _, _ = await turn("What about the shed camera?", FICTION, cid=cid)
+    assert said == "A wheel is visible."
+    provider.assert_not_awaited()
+    assert [call.args[0].data["attachments"][0]["media_content_id"] for call in worker.await_args_list] == [
+        "media-source://camera/" + eid for eid in (CAMERA, shed, CAMERA, shed, shed)
+    ]
+
+
+@pytest.mark.parametrize("direct", [False, True])
+async def test_camera_history_rechecks_the_requested_window_on_each_feed(hass, camera_home, hass_admin_user, direct):
+    from custom_components.sentient.security_voice import HISTORY_UNVERIFIED, yesterday_window
+
+    turn, provider, rt = camera_home
+    rt.options.update(specific_clarification=True, contextual_followups=True, instant_answers=True)
+    rt.security_events.options["security_event_evidence"] = True
+    shed = "camera.shed"
+    hass.states.async_set(shed, "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", shed, True)
+    worker = vision(hass, "An empty path is visible.")
+    context = Context(user_id=hass_admin_user.id)
+    cid = None
+    if not direct:
+        _, _, cid = await turn("Check the garden and shed cameras", FICTION, context=context)
+        said, listen, _ = await turn("Was anyone there earlier?", FICTION, cid=cid, context=context)
+        assert said == "Which time or occurrence do you mean?" and listen
+        provider.assert_not_awaited()
+    activity = AsyncMock(side_effect=[([{"labels": ["person"]}], "Frigate event history"), (None, None),
+                                     ([], "Frigate event history"), ([], "Frigate event history")])
+    with patch.object(rt.security_events, "cameras", return_value={"garden", "shed"}), \
+            patch.object(rt.security_events, "async_activity", activity):
+        question = "Was anyone seen on the garden and shed cameras yesterday?" if direct else "Yesterday"
+        said, listen, cid = await turn(question, FICTION, cid=cid, context=context)
+        assert "Garden camera recorded a person detection yesterday." in said
+        assert f"Shed camera: {HISTORY_UNVERIFIED}" in said and not listen
+        provider.assert_not_awaited()
+        checked = activity.await_args_list
+        assert [entry.args for entry in checked] == [
+            (entity, yesterday_window(dt_util.now())[0], "person") for entity in (CAMERA, shed)
+        ]
+        assert {entry.kwargs["before"] for entry in checked} == {yesterday_window(dt_util.now())[1]}
+        said, _, cid = await turn("What about in the last two hours?", FICTION, cid=cid, context=context)
+        assert "Garden camera in the last 2 hours" in said and "Shed camera in the last 2 hours" in said
+        provider.assert_not_awaited()
+        checked = activity.await_args_list[-2:]
+        assert {entry.kwargs["before"] for entry in checked} == {checked[0].kwargs["before"]}
+        assert [entry.kwargs["before"] - entry.args[1] for entry in checked] == [7200, 7200]
+        said, _, _ = await turn("What did they look like?", FICTION, cid=cid, context=context)
+        assert said == HISTORY_UNVERIFIED
+        provider.assert_not_awaited()
+        assert activity.await_count == 4
+    assert worker.await_count == (0 if direct else 2)
+
+
+@pytest.mark.parametrize("change", ["exposure", "privacy", "device", "user", "unrelated"])
+async def test_camera_follow_up_rechecks_access_and_scope(hass, camera_home, hass_admin_user, change):
+    turn, _, rt = camera_home
+    rt.options.update(specific_clarification=True, contextual_followups=True)
+    shed = "camera.shed"
+    hass.states.async_set(shed, "idle", {"friendly_name": "Shed camera"})
+    async_expose_entity(hass, "conversation", shed, True)
+    worker = vision(hass, "A wheel is visible.")
+    _, _, cid = await turn("Check the garden and shed cameras", FICTION)
+    extra = {}
+    if change == "exposure":
+        async_expose_entity(hass, "conversation", shed, False)
+    elif change == "privacy":
+        rt.speech._privacy_generation += 1
+    elif change == "device":
+        extra["device"] = "different_speaker"
+    elif change == "user":
+        extra["context"] = Context(user_id=hass_admin_user.id)
+    else:
+        await turn("What is a lunar eclipse?", "The moon passes into Earth's shadow.", cid=cid)
+    said, _, _ = await turn("Check them again", "Which ones?", cid=cid, **extra)
+    assert "A wheel" not in said
+    if change in ("exposure", "privacy"):
+        assert said == CAMERA_CHANGED
+    assert worker.await_count == 2
+
+
+async def test_camera_follow_up_does_not_turn_a_drawn_spot_into_a_full_view(hass, camera_home, hass_admin_user, tmp_path):
+    from custom_components.sentient.security_voice import HISTORY_UNVERIFIED
+
+    turn, provider, rt = camera_home
+    rt.options.update(specific_clarification=True, contextual_followups=True)
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    rt.spots.set(CAMERA, "Patio", [0.2, 0.2, 0.8, 0.8])
+    worker = vision(hass, {"answer": "A chair is visible."})
+    context = Context(user_id=hass_admin_user.id)
+    with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())) as image:
+        _, _, cid = await turn("Check the patio", FICTION, context=context)
+        said, _, cid = await turn("Check it again", FICTION, cid=cid, context=context)
+    assert "A chair is visible" in said
+    assert image.await_count == worker.await_count == 2
+    assert all(call.args[0].data["attachments"][0]["media_content_id"].startswith("media-source://media_source/local/sentient/")
+               for call in worker.await_args_list)
+    said, _, _ = await turn("Was anyone there yesterday?", FICTION, cid=cid, context=context)
+    assert said == HISTORY_UNVERIFIED and worker.await_count == 2
+    provider.assert_not_awaited()

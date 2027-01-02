@@ -1,4 +1,7 @@
 {
+ "Ask follow-up questions about the same cameras or an earlier time.": "同じカメラや過去の時間帯について続けて質問できます。",
+ "Switch several named devices on or off in one request without the AI.": "名前を指定した複数の機器を、AIを使わず一度のリクエストでオンまたはオフにできます。",
+ "Lighting loads faster in the 3D house.": "3Dハウスの照明の読み込みが速くなりました。",
  "Search entities": "エンティティを検索",
  "No matching entities": "一致するエンティティがありません",
  "More entities": "さらにエンティティを表示",

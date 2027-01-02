@@ -39,7 +39,7 @@ import asyncio
 import logging
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from homeassistant.core import Context, HomeAssistant
@@ -85,6 +85,8 @@ _SEVERAL_COMMANDS = (
     re.compile(rf"(?:turn|switch) (?P<article>the )?{_LIST} (?P<power>on|off)"),
 )
 _SPLIT = re.compile(r"\s*(?:,\s*(?:and\s+)?|\s+and\s+)\s*")
+_POWER_CLAUSE = r"(?:(?:don['’]t|do not|never) )?(?:turn|switch) "
+_POWER_JOIN = re.compile(r"(,? and (?:then )?|,? then |,? (?:or|but) |, )(?=" + _POWER_CLAUSE + ")")
 _ARTICLE = re.compile(r"(?P<article>the )?(?P<target>.+)")
 # A believable heating temperature: anything else is a mishearing, and the AI can ask
 SANE = {"°C": (5.0, 30.0), "°F": (41.0, 86.0)}
@@ -98,6 +100,7 @@ class Job:
     value: Any = None  # "on"/"off", a percentage or a temperature
     agreed: bool = False  # an offer the household set up does exactly this, so being asked outright is enough
     called: str = ""  # what they called it, when that isn't the device's own name ("kettle")
+    binding: tuple | None = None  # detect replaced registered devices during a sequence
 
 
 # ----- said the way people say it ------------------------------------------------------------------------------------
@@ -332,6 +335,51 @@ def _several(text: str):
         return None
     match = next((m for pattern in _SEVERAL_COMMANDS if (m := pattern.fullmatch(asked))), None)
     return match if match is not None and _SPLIT.search(match["target"]) else None
+
+
+def power_sequence(text: str, options: dict[str, Any]) -> list[str] | None:
+    """Recognise separately spoken power clauses before resolving any target."""
+    if "several" not in _kinds(options):
+        return None
+    plain = plainly(text).casefold()
+    if not re.match(_POWER_CLAUSE, plain):
+        return None
+    parts = _POWER_JOIN.split(plain)
+    if len(parts) == 1:
+        return None
+    if any(join.strip(" ,") in ("or", "but") for join in parts[1::2]):
+        return []
+    return parts[::2]
+
+
+def sequence_jobs(hass: HomeAssistant, rt, parts: list[str]) -> list[Job] | None:
+    """Resolve every clause independently and refuse the whole batch on any collision."""
+    from homeassistant.helpers import entity_registry
+
+    from .door_history import WRAPPERS
+    from .instant import _one_entity
+
+    if not 2 <= len(parts) <= MAX_SEVERAL:
+        return None
+    registry = entity_registry.async_get(hass)
+    found = []
+    for part in parts:
+        match = power_request(part)
+        if (match is None or _GUARDED_POWER_UNSAFE.search(match["target"])
+                or match["target"] in _GENERIC_LIGHT):
+            return None
+        target = _power_target(hass, match, allow_alias=True)
+        state = _one_entity(hass, rt, match["target"])
+        if state is None or state.entity_id != target:
+            return None
+        entry = registry.async_get(state.entity_id)
+        if entry is not None and (entry.platform in WRAPPERS or entry.entity_category):
+            return None
+        if (job := _power_job(hass, state.entity_id, match["power"])) is None:
+            return None
+        binding = (entry.id, entry.unique_id, entry.config_entry_id, entry.device_id) if entry else None
+        found.append(replace(job, binding=binding))
+    return found if len({job.entity_id for job in found}) == len(found) else None
 
 
 def jobs(hass: HomeAssistant, text: str, options: dict[str, Any] | None = None,
