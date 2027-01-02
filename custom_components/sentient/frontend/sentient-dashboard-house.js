@@ -1005,7 +1005,16 @@ export function createHouse(app) {
   /* ---------- Words ---------- */
   const locale = () => { const l = hass().locale?.language || hass().language || "en"; return l === "en" ? "en-GB" : l; };
   const twelve = () => ({"12":true, "24":false})[hass().locale?.time_format];
-  const clockAt = (when) => new Date(when).toLocaleTimeString(locale(), {hour:"2-digit", minute:"2-digit", ...(twelve() !== undefined && {hour12:twelve()})});
+  let timeLocale, timeFormat, timeFormatter;
+  function clockAt(when) {
+    const language = locale(), hour12 = twelve(), date = new Date(when);
+    if (!timeFormatter || language !== timeLocale || hour12 !== timeFormat) {
+      timeLocale = language;
+      timeFormat = hour12;
+      timeFormatter = new Intl.DateTimeFormat(language, {hour:"2-digit", minute:"2-digit", hour12});
+    }
+    return Number.isNaN(+date) ? date.toString() : timeFormatter.format(date);
+  }
   const span = (m) => m < 90 ? `${Math.max(1, Math.round(m))} min` : `${Math.round(m / 60)} h`;
   const line = (text) => `<span>${esc(text)}</span>`;
 
@@ -1241,10 +1250,13 @@ export function createHouse(app) {
   /* the weather and power lines top right can run to several: the side buttons start under them */
   function clearSky() {
     const tools = $("tools");
-    tools.style.top = "";
     if (tools.hidden || !stage.classList.contains("with-tools")) return;
-    const under = $("sky").offsetTop + $("sky").offsetHeight + 10;
-    if (under > tools.offsetTop) tools.style.top = `${under}px`;
+    const sky = $("sky");
+    const under = sky.offsetTop + sky.offsetHeight + 10;
+    if (tools._weatherBottom !== under) {
+      tools._weatherBottom = under;
+      tools.style.setProperty("--weather-bottom", `${under}px`);
+    }
   }
   function layout() {
     if (!W || !FL.length) return;
@@ -2211,7 +2223,8 @@ export function createHouse(app) {
     const label = shut ? "Open" : "Close", fold = $("foldw").lastElementChild;
     if (fold._s !== label) { fold._s = label; fold.textContent = label; $("clock").setAttribute("aria-label", label); }
     const at = stamp(t), date = new Date(at).toLocaleDateString(locale(), {weekday:"long", day:"numeric", month:"long"});
-    if ($("time").textContent !== clockAt(at)) $("time").textContent = clockAt(at);
+    const time = clockAt(at);
+    if ($("time").textContent !== time) $("time").textContent = time;
     if ($("date").textContent !== date) $("date").textContent = date;
     put("voice", headline());
     $("voice").classList.toggle("long", (said?.text || (star != null && lens === "mind" && remembered()[star]?.text) || "").length > 150);
@@ -2260,7 +2273,7 @@ export function createHouse(app) {
     }
     $("now").hidden = live() || tool === "day";
     if (+$("when").value !== t) $("when").value = t;
-    $("when").setAttribute("aria-valuetext", clockAt(at));
+    $("when").setAttribute("aria-valuetext", time);
     drawTags();
     wake();
   }

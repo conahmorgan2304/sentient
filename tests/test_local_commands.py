@@ -211,3 +211,59 @@ async def test_house_heating_no_op_requires_exact_request_and_one_enabled_expose
     hass.states.async_set(target, "heat")
     async_expose_entity(hass, "conversation", target, False)
     assert enabled(hass, request, options) is None
+
+
+async def test_named_power_sequence_dispatch_and_provider_counts(hass: HomeAssistant):
+    """Count real Assist-boundary calls with a provider and services that only act in the fixture."""
+    entry, agent_id, calls = await _house(hass)
+    cases = {
+        "turn on the kitchen light": (1, 0),
+        "turn the desk fan off": (1, 0),
+        "turn off the landing light and switch on the desk fan": (2, 0),
+        "switch on the landing light, then turn off the kitchen light": (2, 0),
+        "turn off the kitchen light and don't turn on the desk fan": (0, 0),
+        "turn off the kitchen light and turn on the living room heater": (0, 0),
+        "turn on the kitchen light and turn off the kitchen light": (0, 0),
+        "turn on the kitchen light and turn off the missing fan": (0, 0),
+        "What is a lunar eclipse?": (0, 1),
+        "Which birds migrate in winter?": (0, 1),
+    }
+    measured = {}
+    for text in cases:
+        before = len(calls)
+        _said, asked = await _say(hass, agent_id, text)
+        measured[text] = (len(calls) - before, len(asked))
+    print(f"Assist corpus ({len(cases)} requests): {sum(r[0] for r in measured.values())} HA service calls, "
+          f"{sum(r[1] for r in measured.values())} provider calls; {measured}")
+    assert measured == cases
+    assert entry.runtime_data.options["conversation_sessions"]
+
+
+async def test_power_sequence_stops_between_dispatches_if_access_changes(hass: HomeAssistant):
+    _entry, agent_id, calls = await _house(hass)
+
+    async def revoke(call):
+        calls.append(call.data["entity_id"])
+        old = hass.states.get("light.kitchen")
+        hass.states.async_set(old.entity_id, "on", old.attributes, context=call.context)
+        async_expose_entity(hass, "conversation", "fan.desk", False)
+
+    hass.services.async_register("light", "turn_on", revoke)
+    said, asked = await _say(hass, agent_id, "Turn on the kitchen light and turn off the desk fan")
+    assert calls == ["light.kitchen"]
+    assert asked == []
+    assert "Kitchen light is on." in said
+    assert "I stopped before sending the rest of the requests." in said
+
+
+async def test_power_sequence_leaves_ambiguous_hidden_and_unapproved_targets_alone(hass: HomeAssistant):
+    entry, agent_id, calls = await _house(hass)
+    question = "Turn on the kitchen light and turn off the desk fan"
+    with patch.object(entry.runtime_data.control, "needs_confirmation", return_value=True):
+        said, asked = await _say(hass, agent_id, question)
+    assert said == "I couldn't confirm the whole request." and not asked and not calls
+    hass.states.async_set("fan.duplicate_desk", "unavailable", {"friendly_name": "Desk fan"})
+    for text in (question, "Don't turn on the kitchen light and turn off the desk fan",
+                 "Turn on the kitchen light or turn off the desk fan"):
+        said, asked = await _say(hass, agent_id, text)
+        assert said == "I couldn't confirm the whole request." and not asked and not calls

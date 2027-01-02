@@ -59,12 +59,17 @@ async def test_a_list_stopped_part_way_is_prompted_to_carry_on(hass):
     assert result.response.speech["plain"]["speech"] == "Done."
 
 
-async def test_a_finished_list_is_left_alone(hass):
+@pytest.mark.parametrize(("text", "steps"), [
+    (CHAIN, 4),
+    ("Turn the hallway light on, then turn it off.", 2),
+    ("Turn the hallway light on, then make it red, then turn the kitchen light off.", 3),
+])
+async def test_a_finished_list_is_left_alone(hass, text, steps):
     obj = _agent(hass)
-    seen, converse = _doing(None, [4], ["Done."])
+    seen, converse = _doing(None, [steps], ["Done."])
     with patch.object(obj, "_converse", side_effect=converse):
-        await obj.async_process(request(CHAIN))
-    assert seen == [CHAIN]
+        await obj.async_process(request(text))
+    assert seen == [text]
 
 
 async def test_other_requests_are_left_alone(hass):

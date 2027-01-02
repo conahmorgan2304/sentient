@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.56.3
+
+- **Camera follow-ups.** Assisted camera checks remember exactly which feeds were selected in the current conversation. Rechecking takes fresh images. Supported person-detection questions search each selected camera for the requested calendar day or rolling window, with uncertainty reported per camera.
+- **Instant device commands.** A request with separate on/off instructions for several named devices can run locally. Sentient checks the whole request before sending any part of it.
+- **3D house.** Lighting calculations skip furniture that a ray cannot reach. The same geometry and shadow checks determine the result.
+
 ## 2.56.2
 
 - **3D house garden fences** (#664). Automatic fencing uses the parent garden's setting for every joined part. Explicit fences, gates and railings keep drawing independently. The layout editor reports invalid parent references when saving.

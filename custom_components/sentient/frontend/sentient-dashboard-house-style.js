@@ -136,7 +136,7 @@ footer,#shelf,#day,#state,#voice,#tags{transition:opacity .5s}
 #floors button svg,#tools svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #floors .gardens{display:flex;align-items:center;gap:10px}
 #app.solid #shelf{justify-content:safe center;overflow:auto hidden;scrollbar-width:none;box-sizing:content-box;padding-top:18px}
-#tools{position:absolute;right:20px;top:124px;z-index:3;display:grid;gap:8px;width:156px}
+#tools{position:absolute;right:20px;top:max(124px,var(--weather-bottom,0px));z-index:3;display:grid;gap:8px;width:156px}
 #tools button{min-height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:16px;font-size:16px;color:#c4ebf0;background:#01141ad9;box-shadow:inset 0 0 0 1px var(--edge);text-align:left}
 #tools button[aria-expanded=true]{color:#fff;box-shadow:inset 0 0 0 1.5px var(--cy),0 0 22px -8px var(--cy)}
 #app.with-tools #foldw,#app.with-tools #flip{display:none}
@@ -174,9 +174,9 @@ footer,#shelf,#day,#state,#voice,#tags{transition:opacity .5s}
 #app.solid #open{padding:18px 20px;border-radius:24px;background:#02161cf2;box-shadow:inset 0 0 0 1px var(--edge),0 18px 50px #000a}
 #app.solid.writing #open{background:#02161c}
 #app.no-names .tag.room b{display:none}#app.no-buttons .tag.thing{display:none}
-@container(max-height:639px) and (min-width:761px){#tools{top:92px;gap:5px}#tools button{min-height:44px}#look-menu,#find-menu{top:92px;max-height:calc(100% - 180px)}#floors{top:54%}#floors button{min-height:44px}#floors button img{display:none}}
+@container(max-height:639px) and (min-width:761px){#tools{top:max(92px,var(--weather-bottom,0px));gap:5px}#tools button{min-height:44px}#look-menu,#find-menu{top:92px;max-height:calc(100% - 180px)}#floors{top:54%}#floors button{min-height:44px}#floors button img{display:none}}
 @container(max-width:900px){#tools{width:52px}#tools button{padding:0;justify-content:center}#tools span{display:none}#look-menu,#find-menu{right:82px;width:min(430px,calc(100% - 100px))}}
-#app.slim-tools #tools{right:6px;top:236px;width:44px}#app.slim-tools #tools button{min-height:44px;padding:0;justify-content:center;border-radius:14px}#app.slim-tools #tools span,#app.slim-tools #tools [data-leave],#app.slim-tools #foldt{display:none}
+#app.slim-tools #tools{right:6px;top:max(236px,var(--weather-bottom,0px));width:44px}#app.slim-tools #tools button{min-height:44px;padding:0;justify-content:center;border-radius:14px}#app.slim-tools #tools span,#app.slim-tools #tools [data-leave],#app.slim-tools #foldt{display:none}
 #app.slim-tools #look-menu,#app.slim-tools #find-menu{left:12px;right:12px;width:auto;top:124px}
 @container(max-width:480px){#look-menu .opt{flex-wrap:wrap}#look-menu .seg button{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

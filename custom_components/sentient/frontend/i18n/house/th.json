@@ -1,4 +1,7 @@
 {
+ "Ask follow-up questions about the same cameras or an earlier time.": "ถามต่อเกี่ยวกับกล้องชุดเดิมหรือช่วงเวลาก่อนหน้าได้",
+ "Switch several named devices on or off in one request without the AI.": "เปิดหรือปิดอุปกรณ์หลายเครื่องโดยระบุชื่อในคำขอเดียวโดยไม่ใช้ AI",
+ "Lighting loads faster in the 3D house.": "แสงในบ้าน 3 มิติโหลดเร็วขึ้น",
  "Search entities": "ค้นหาเอนทิตี",
  "No matching entities": "ไม่พบเอนทิตีที่ตรงกัน",
  "More entities": "เอนทิตีเพิ่มเติม",

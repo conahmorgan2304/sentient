@@ -114,42 +114,42 @@ def multi_camera_targets(text):
                  for part in parts)
 
 
-async def _multi_camera_turn(hass, session, watches, text, context, language, targets, device_id, satellite_id):
-    from . import phrases
-    from .camera_reply import CameraCheck
-    from .llm_api import _entity_read_permission, _exposed
-    from .request_evidence import privacy_stamp
+def resolve_multi_cameras(hass, spots, targets):
     from .security_voice import _camera_matches
-    from .voice_id import private_history
-    from .voice_timing import measure
 
     # No fuzzy matching, no implicit extra view, and no widening a drawn spot.
     selected = []
     for target in targets:
-        if (target in ("drive", "driveway") or (watches.spots is not None and
-                (watches.spots.find_exact(target) or watches.spots.find_exact(target + " camera")))):
-            # A saved outline may have the same name as a camera; never widen it.
-            return {"text": "Which camera do you mean?", "listen": True}
+        if (target in ("drive", "driveway") or (spots is not None and
+                (spots.find_exact(target) or spots.find_exact(target + " camera")))):
+            return ()
         matches = _camera_matches(hass, target + " camera", exact_only=True)
-        if len(matches) != 1:
-            return {"text": "Which camera do you mean?", "listen": True}
-        eid = matches[0]
-        if eid in selected:
-            return {"text": "Which camera do you mean?", "listen": True}
-        selected.append(eid)
-    if len(selected) < 2:
-        return {"text": "Which camera do you mean?", "listen": True}
+        if len(matches) != 1 or matches[0] in {eid for _, eid in selected}:
+            return ()
+        selected.append((f"{target.capitalize()} camera", matches[0]))
+    return tuple(selected)
+
+
+async def inspect_cameras(hass, session, watches, text, context, language, rows, device_id, satellite_id,
+                          *, still_current=lambda: True):
+    from . import phrases
+    from .camera_followups import remember
+    from .camera_reply import CameraCheck
+    from .llm_api import _entity_read_permission, _exposed
+    from .request_evidence import privacy_stamp
+    from .voice_id import private_history
+    from .voice_timing import measure
 
     rt = getattr(watches, "runtime", None)
     stamp = privacy_stamp(rt)
     readable = await _entity_read_permission(hass, context)
 
     def allowed():
-        return (not session.closed and not session.forgotten and privacy_stamp(rt) == stamp
+        return (still_current() and not session.closed and not session.forgotten and privacy_stamp(rt) == stamp
                 and not private_history(rt, device_id, satellite_id=satellite_id))
 
     def can_look(eid):
-        return eid in selected and readable(eid) and _exposed(hass, eid)
+        return readable(eid) and _exposed(hass, eid)
 
     session.pending = None
     session.question = ''
@@ -158,43 +158,49 @@ async def _multi_camera_turn(hass, session, watches, text, context, language, ta
     session.goal = text[:200]
     session.entities = []
     checks = []
-    for target, eid in zip(targets, selected, strict=True):
+    for label, eid in rows:
         receipt = CameraCheck()
         # The label is derived from the request, not a possibly private registry name.
-        checks.append((target, eid, receipt))
+        checks.append((label, eid, receipt))
         if not (allowed() and can_look(eid) and await candidates(hass, [eid], context)):
             continue
         session.entities.append(eid)
         try:
             with measure("camera_read"):
-                await watches.async_look(eid, "Describe only what is visible in this camera right now.",
+                await watches.async_look(eid, "Describe only what is visible in this camera right now. "
+                                         "Do not infer anyone's identity, ownership or activity outside the image.",
                                          target_entity=eid, fresh=True, receipt=receipt,
                                          allowed=allowed, readable=can_look)
         except Exception:  # noqa: BLE001 - speak only the receipt; never infer a reason for failure
             _LOGGER.debug("Could not complete a requested camera inspection", exc_info=True)
     await phrases.async_load(hass, language)
     replies = []
-    for target, eid, receipt in checks:
-        usable = bool(await candidates(hass, [eid], context) and allowed()
-                      and can_look(eid) and receipt.usable())
-        replies.append(f"{target.capitalize()} camera: {receipt.text(disclose=usable, language=language)}")
+    access = [bool(await candidates(hass, [eid], context)) for _, eid in rows]
+    for (label, eid, receipt), shared in zip(checks, access, strict=True):
+        usable = shared and allowed() and can_look(eid) and receipt.usable()
+        replies.append(f"{label}: {receipt.text(disclose=usable, language=language)}")
+    if all(access) and allowed() and all(can_look(eid) and receipt.usable() for _, eid, receipt in checks):
+        remember(hass, rt, session, [(eid, label) for label, eid in rows], text)
     session.task_state = 'completed'
     return {"text": " ".join(replies)}
 
 
 async def camera_turn(hass, session, watches, text, context, language, *, affirmative=False, device_id=None,
-                      satellite_id=None):
+                      satellite_id=None, selection=None, still_current=lambda: True):
     """Resolve exact inspections and offer a single likely transcription correction."""
     item = session.clarification
     prior = session.camera_topic
     session.camera_topic = None
     target, template = _camera_request(text, language)
-    if not item and (language or "en").split("-")[0] == "en" and (targets := multi_camera_targets(text)):
+    if not selection and not item and (language or "en").split("-")[0] == "en" and (targets := multi_camera_targets(text)):
         # Preserve a literal camera name which itself contains "and".
         singular = _camera_names(hass, watches.spots).get(target, {})
         if not singular:
-            return await _multi_camera_turn(hass, session, watches, text, context, language,
-                                            targets, device_id, satellite_id)
+            rows = resolve_multi_cameras(hass, watches.spots, targets)
+            if not rows:
+                return {"text": "Which camera do you mean?", "listen": True}
+            return await inspect_cameras(hass, session, watches, text, context, language, rows,
+                                         device_id, satellite_id)
     if item and item['kind'] == 'camera':
         session.clarification = None
         session.question = session.missing_detail = ''
@@ -212,15 +218,15 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
         from .request_evidence import CROP_FAILED
 
         return {"text": CROP_FAILED}
-    if not target:
+    if not target and not selection:
         return None
     names = _camera_names(hass, watches.spots)
-    choices = names.get(target, {})
+    choices = {selection[0]: selection[1]} if selection else names.get(target, {})
     if item:
         choices = {key: name for key, name in choices.items() if key == item['camera']}
         if len(choices) != 1:
             return {'text': 'That camera or spot is no longer available.'}
-    if target in ("drive", "driveway"):
+    if not selection and target in ("drive", "driveway"):
         # An exact driveway request needs an outline; a camera called Drive is not a substitute.
         rt = getattr(watches, "runtime", None)
         drive = getattr(rt, "drive", None)
@@ -243,7 +249,7 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
                  and isinstance(state.name, str) and "doorbell" in clean(state.name).split()}
         if exact:
             choices = exact
-    if not choices and prior:
+    if not choices and prior and target:
         old_target, camera, label = prior
         # A known subject is never a transcription correction. Require a close
         # spelling match with the same initial and bounded length.
@@ -304,8 +310,8 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
     receipt = CameraCheck()
 
     def allowed():
-        return (not session.closed and not session.forgotten
-                and privacy_stamp(rt) == stamp and not private_history(rt, device_id))
+        return (still_current() and not session.closed and not session.forgotten
+                and privacy_stamp(rt) == stamp and not private_history(rt, device_id, satellite_id=satellite_id))
 
     readable = await _entity_read_permission(hass, context)
     try:
@@ -327,7 +333,11 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
         remember(rt, device_id, "drive" if target in ("drive", "driveway") else "camera",
                  receipt.proof, (entity_id,), stamp)
     session.task_state = 'completed'
-    if usable and receipt.answer:
+    if usable:
+        from .camera_followups import remember as remember_scope
+
+        remember_scope(hass, rt, session, [(entity_id, label, spot)], text)
+    if target and usable and receipt.answer:
         session.camera_topic = (target, (entity_id, spot), label)
     return {'text': receipt.text(disclose=usable, language=language)}
 
