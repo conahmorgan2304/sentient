@@ -301,6 +301,17 @@ button,input,select,textarea{font:inherit;color:inherit}button{background:none;b
 @media(max-width:400px){#edit .catalogue-tools{gap:4px}#edit .catalogue-tools .ghost{min-width:44px;padding:0 6px}}
 #edit .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#edit .nums label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
 #edit select{width:100%;height:46px;padding:0 10px;border:0;border-radius:12px;background:#02161b;color:#fff;font:inherit;box-shadow:inset 0 0 0 1px var(--edge)}
+#edit .entity-field{display:grid;align-content:start;gap:4px}
+#edit .entity-control{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px}
+#edit .entity-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#edit .entity-picker{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--edge);border-radius:16px;background:#02161c;color:var(--ice)}
+#edit .entity-picker::backdrop{background:#000a}
+#edit .entity-picker-body{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;padding:16px;max-height:calc(100dvh - 28px)}
+#edit .entity-picker h2{white-space:normal}#edit .entity-picker label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+#edit .entity-picker input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background:#010c10;color:var(--ice);font-size:16px;user-select:text}
+#edit .entity-picker .finder-results{grid-row:4;align-content:start;overflow:auto;overscroll-behavior:contain;padding:4px}
+#edit .entity-picker .row{grid-row:5;justify-content:end}
+#edit .entity-picker [aria-current=true]{background:#043a42;box-shadow:inset 0 0 0 1px var(--cy)}
 .num{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 0;align-items:center}.num span{grid-column:1/-1;font-size:14px;color:var(--dim)}.num button{height:46px;font-size:24px;background:#02161b;border-radius:12px 0 0 12px}.num button:last-child{border-radius:0 12px 12px 0}
 .num input{height:46px;border:0;background:#02161b;text-align:center;font-size:18px;font-variant-numeric:tabular-nums;border-radius:0;user-select:text}
 #edit .tick{display:flex;align-items:center;gap:10px;min-height:44px}#edit .tick input{width:22px;height:22px;accent-color:var(--cy)}

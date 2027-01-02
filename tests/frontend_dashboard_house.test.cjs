@@ -262,22 +262,24 @@ async function withPage(size, run, hasTouch = false) {
       await page.evaluate(([home, on, occupancy]) => connectHome(home, on, {}, occupancy), [makeHome(), on, occupancy]);
       await page.waitForFunction(() => card._profile);
     };
-    const openLayout = async (plan, extraStates={}) => {
+    const openLayout = async (plan, extraStates={}, extraEntities={}) => {
       await page.goto(`http://127.0.0.1:${server.address().port}/`);
       await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
-      await page.evaluate(async ([home,plan,extraStates]) => {
+      await page.evaluate(async ([home,plan,extraStates,extraEntities]) => {
         const add = (id, name) => [id,{entity_id:id,state:"idle",attributes:{friendly_name:name}}];
         Object.assign(home.states,Object.fromEntries([add("camera.back","Back"),add("camera.shed","Shed")]),extraStates);
+        Object.assign(home.entities,extraEntities);
         window.saved = null; window.heard = null;
         const hass={...home,devices:{},user:{is_admin:true},language:"en",locale:{language:"en"},
           config:{unit_system:{temperature:"°C"},time_zone:"Europe/London"},
+          callService:async(...args)=>calls.push(args),
           connection:{subscribeMessage:async (fn,msg)=>{ if(msg.type==="sentient/house/people") window.heard=fn; return ()=>{if(window.heard===fn)window.heard=null;}; }},
           callWS:async msg=>{if(msg.type==="sentient/dashboard")return {enabled:true,settings:{persona:"Orbit",house:{plan},sentient_dashboard_cameras:["camera.back","camera.shed"]},house_revision:"r1"};
             if(msg.type==="sentient/dashboard/save_house"){window.saved=msg;return {revision:"r2"};}
             throw Error("Unexpected command "+msg.type);}
         };
         (await import("/sentient_frontend/sentient-dashboard-house-editor.js")).openHouseEditor(hass,document.body);
-      },[makeHome(),plan,extraStates]);
+      },[makeHome(),plan,extraStates,extraEntities]);
       await page.waitForFunction(()=>document.querySelector(".house-editor")?.editor);
     };
     await run({page, open, openLayout, asked});
@@ -5772,6 +5774,126 @@ test("the real editor saves an appliance reading and threshold without changing 
   assert.deepEqual(await page.evaluate(()=>document.querySelector(".house-editor").editor.peek().plan.items[0].power_sensor),"sensor.kettle_power");
 }));
 
+for (const [name, size, touch] of [["desktop keyboard", {width:1280,height:900}, false], ["touch phone", {width:390,height:844}, true]]) {
+  test(`searchable house entity fields retain their filters and saved mappings on ${name}`, async () => withPage(size, async ({page,openLayout}) => {
+    const plan = {floors:[{id:"f",name:"Ground"}], rooms:[{id:"lounge",name:"Living room",kind:"none",area:"salotto",f:0,r:[0,0,7,5]}],
+      items:[{id:"tv",name:"Living room screen",kind:"tv",f:0,r:[1,1,2.2,1.5],device:"media_player.studio_01"}],
+      openings:[{id:"window",name:"Garden window",room:"lounge",side:"S",at:.5,w:1,inner:0,blind:"roller"}], stairs:[], places:{}};
+    const states = Object.fromEntries([
+      ...Array.from({length:260}, (_, i) => entity(`switch.wall_${i}`, "off", {friendly_name:`Wall switch ${i}`})),
+      ...Array.from({length:180}, (_, i) => entity(`sensor.wall_power_${i}`, "0", {friendly_name:`Wall meter ${i}`,device_class:"power",unit_of_measurement:"W"})),
+      entity("media_player.studio_01", "off", {friendly_name:"Télévision Média",device_class:"tv"}),
+      entity("media_player.den_02", "off", {friendly_name:"Télévision Média",device_class:"tv"}),
+      entity("switch.hidden_tv", "off", {friendly_name:"Télévision Média"}),
+      entity("sensor.den_meter", "20", {friendly_name:"Écran puissance",device_class:"power",unit_of_measurement:"kW"}),
+      entity("sensor.den_energy", "25", {friendly_name:"Écran puissance",device_class:"energy",unit_of_measurement:"kWh"}),
+      entity("script.den_start", "off", {friendly_name:"Allumer écran"}),
+      entity("binary_sensor.garden_window", "off", {friendly_name:"Capteur Véranda",device_class:"window"}),
+      entity("cover.garden_roller", "open", {friendly_name:"Volet Véranda",device_class:"blind"}),
+    ]);
+    const registry = {"media_player.studio_01":{area_id:"salotto"},"media_player.den_02":{area_id:"cucina"},
+      "switch.hidden_tv":{hidden_by:"user"}};
+    await openLayout(plan,states,registry);
+    const editor = page.locator(".house-editor"), dialog = editor.locator("dialog.entity-picker"), input = dialog.locator("input[type=search]"),
+      results = dialog.locator("[data-choice]"), activate = (locator) => touch ? locator.tap() : locator.click();
+    const peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek().plan);
+    const find = async (text) => {
+      await activate(editor.locator("[data-e=find-layout]"));
+      await editor.locator("[data-find-query]").fill(text);
+      await activate(editor.locator("[data-find-row]"));
+    };
+    const search = (field) => activate(editor.locator(`[data-entity-search="${field}"]`));
+    const value = (field) => editor.locator(`select[data-s="${field}"]`).inputValue();
+    const pick = async (field, query) => {
+      await search(field);
+      await input.fill(query);
+      await activate(results);
+    };
+    await find("Living room screen");
+    const before = await peek();
+    await page.evaluate(() => {
+      window.entityEdits = [];
+      document.querySelector(".house-editor").shadowRoot.addEventListener("change", (event) => {
+        if (event.target.matches(".entity-control select")) entityEdits.push([event.target.dataset.s,event.target.value]);
+      });
+    });
+
+    assert.equal(await value("device"),"media_player.studio_01");
+    assert(await editor.locator("select[data-s=device] option").count()>400);
+    await search("device");
+    assert.equal(await results.count(),60);
+    assert.equal(await results.nth(0).textContent(),"Find it by itself");
+    assert.equal(await results.nth(1).textContent(),"None");
+    assert.match(await results.nth(2).textContent(),/media_player\.studio_01/,"the suggested match stays first among entities");
+    await activate(dialog.getByRole("button",{name:"More entities"}));
+    assert.equal(await results.count(),120);
+    await input.fill("script.den_start");
+    assert.equal(await results.count(),0,"starter scripts are excluded from Works with");
+    assert.equal(await dialog.getByText("No matching entities").isVisible(),true);
+    await input.fill("TELEVISION MEDIA");
+    assert.equal(await results.count(),2,"accent-insensitive names match both eligible TVs");
+    assert.match(await results.nth(0).textContent(),/media_player\.studio_01.*Living room/);
+    assert.match(await results.nth(1).textContent(),/media_player\.den_02.*Kitchen/);
+    assert.equal(await results.nth(0).getAttribute("aria-current"),"true");
+    await page.setViewportSize({...size,width:size.width-10});
+    assert.equal(await value("device"),"media_player.studio_01");
+    if(touch)await activate(dialog.getByRole("button",{name:"Cancel"}));else await input.press("Escape");
+    assert.equal(await dialog.isVisible(),false);
+    assert.deepEqual(await peek(),before);
+    assert.equal(await editor.locator("[data-e=save]").isEnabled(),false);
+
+    await pick("device","None");
+    assert.equal((await peek()).items[0].undevice,1);
+    await pick("device","Find it by itself");
+    assert.equal(await value("device"),"");
+    await search("device");
+    await input.fill("MEDIA_PLAYER.DEN_02");
+    if (touch) await activate(results);
+    else {
+      await input.press("ArrowDown");
+      assert.equal(await page.evaluate(()=>document.querySelector(".house-editor").shadowRoot.activeElement?.dataset.choice),"0");
+      await results.press("ArrowUp");
+      await input.press("Enter");
+      assert.equal(await value("device"),"","navigating the search has not set a device");
+      await results.press("Enter");
+    }
+    assert.equal(await value("device"),"media_player.den_02");
+    assert.equal(await page.evaluate(()=>document.querySelector(".house-editor").shadowRoot.activeElement?.dataset.entitySearch),"device");
+
+    await search("power_sensor");
+    await input.fill("ECRAN PUISSANCE");
+    assert.equal(await results.count(),1,"energy units are excluded from the power meter list");
+    assert.match(await results.textContent(),/sensor\.den_meter/);
+    await activate(results);
+    await pick("start","allumer ecran");
+    assert.equal(await value("start"),"script.den_start");
+
+    await find("Garden window");
+    await pick("sensor","capteur veranda");
+    await pick("cover","volet veranda");
+    const chosen = await peek();
+    assert.deepEqual(chosen.items[0],{...before.items[0],device:"media_player.den_02",start:"script.den_start",power_sensor:"sensor.den_meter",active_watts:5});
+    assert.deepEqual(chosen.openings[0],{...before.openings[0],sensor:"binary_sensor.garden_window",cover:"cover.garden_roller"});
+    assert.deepEqual(await page.evaluate(()=>entityEdits),[["device","none"],["device",""],["device","media_player.den_02"],
+      ["power_sensor","sensor.den_meter"],["start","script.den_start"],["sensor","binary_sensor.garden_window"],["cover","cover.garden_roller"]]);
+    assert.deepEqual(await page.evaluate(()=>calls),[]);
+    await activate(editor.locator("[data-e=save]"));
+    await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    const saved = await page.evaluate(()=>window.saved.plan);
+    assert.deepEqual(saved,chosen);
+
+    const {"media_player.den_02": unavailable, ...remaining} = states;
+    assert(unavailable);
+    await openLayout(saved,remaining,registry);
+    await find("Living room screen");
+    assert.equal(await value("device"),"media_player.den_02","a saved unavailable ID remains selected");
+    await search("device");
+    await input.fill("den_02");
+    assert.equal(await results.getAttribute("aria-current"),"true");
+    assert.deepEqual(await peek(),saved);
+  },touch));
+}
+
 for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
   test(`measured garden slope saves and renders continuous heights on ${name}`,async()=>withPage(size,async({page,openLayout})=>{
     const plan={floors:[{id:"f",name:"Ground"}],rooms:[{id:"house",name:"House",f:0,r:[0,0,6,4],kind:"none"},
@@ -6325,6 +6447,59 @@ test("a garden's automatic fence is switched off and on in the editor, for all i
   await fence.check();
   assert.deepEqual((await peek()).plan.rooms.map(r=>r.unfenced),[undefined,undefined,undefined]);
 },true));
+
+for(const [name,size,touch] of [["desktop",{width:1280,height:900},false],["touch phone",{width:390,height:844},true]])
+  test(`a flat joined garden stays unfenced after reopening the 3D house on ${name}`,async()=>withPage(size,async({page,open,openLayout})=>{
+    const plan={floors:[{id:"f",name:"Ground"}],rooms:[
+      {id:"house",name:"House",f:0,r:[0,0,4,3],kind:"none"},
+      {id:"yard",name:"Garden",f:0,r:[0,3,4,5],kind:"garden",out:1},
+      {id:"part",name:"Garden",f:0,r:[0,5,4,8],kind:"garden",out:1,of:"yard"},
+    ],openings:[{id:"gate",name:"Gate",room:"part",side:"S",at:.5,w:1,door:1,gate:1,sensor:"binary_sensor.back"}],
+    stairs:[],items:[],places:{}};
+    await openLayout(plan);
+    const ed=page.locator(".house-editor"), activate=locator=>touch?locator.tap():locator.click();
+    await activate(ed.locator("[data-e=find-layout]"));
+    await ed.locator("[data-find-query]").fill("garden room part");
+    await activate(ed.locator("[data-find-row]"));
+    assert.equal(await page.evaluate(()=>document.querySelector(".house-editor").editor.peek().sel.id),"part");
+    await ed.locator("[data-s=fence]").uncheck();
+    await activate(ed.locator("[data-e=save]"));
+    await page.waitForFunction(()=>window.saved&&!document.querySelector(".house-editor"));
+    const saved=await page.evaluate(()=>window.saved.plan);
+    assert.deepEqual(saved.rooms,[plan.rooms[0],{...plan.rooms[1],unfenced:1},plan.rooms[2]]);
+
+    await open(true);
+    await page.evaluate(plan=>{settings.house={plan};for(const notify of subscribers)notify();},saved);
+    await page.waitForFunction(()=>card._settings.settings.house.plan?.rooms.some(r=>r.id==="part"));
+    // Capture the instanced line meshes that the house itself draws.
+    await page.evaluate(async()=>{
+      const {T}=await import("/sentient_frontend/vendor/three-r170.js");
+      const proto=T.InstancedBufferGeometry.prototype, set=proto.setAttribute;
+      window.houseLines=[];
+      proto.setAttribute=function(key,value){
+        if(key==="iB")houseLines.push(this);
+        return set.call(this,key,value);
+      };
+    });
+    await activate(page.locator("[data-house]"));
+    await page.waitForFunction(()=>card._house?.showing&&card._house.inspect().calls>0,{},{polling:100});
+    assert.deepEqual(await page.evaluate(()=>card._house.inspect().drawnOpen),["gate binary_sensor.back"]);
+    const drawn=await page.evaluate(()=>{
+      let outside=0,posts=0;
+      for(const g of houseLines){
+        if(!Number.isFinite(g.instanceCount))continue;
+        const a=g.getAttribute("iA"),b=g.getAttribute("iB"),w=g.getAttribute("iW");
+        for(let i=0;i<g.instanceCount;i++)if(w.getZ(i)===1&&a.getZ(i)>4){
+          outside++;
+          if(Math.abs(b.getY(i)-a.getY(i)-.55)<1e-6&&a.getX(i)===b.getX(i)&&a.getZ(i)===b.getZ(i))posts++;
+        }
+      }
+      return {outside,posts};
+    });
+    assert(drawn.outside>0,"the joined part's terrain outline was built");
+    assert.equal(drawn.posts,0);
+  },touch));
+
 test("a layout's own roofs take the place of the one pitched roof, and the editor keeps them", async () => withPage({width:1280, height:800}, async ({page, open}) => {
   await open(true);
   const roofs = await page.evaluate(async () => {
@@ -6450,4 +6625,25 @@ test("swimming pool model keeps adjustable oval or rectangle and raised rim dist
   const a=buildFloor({...placed,items:[]},0,{}).mesh.geometry.attributes.position.array,b=buildFloor(placed,0,{}).mesh.geometry.attributes.position.array;
   assert(b.every(Number.isFinite));assert(b.length>a.length);
   assert.deepEqual(linksOf({states:{},entities:{}},{things:[],lamps:[],climate:[]},placed),[]);
+});
+
+test("an oval pool's rim and water outlines follow the rendered surfaces",async()=>{
+  const {buildFloor}=await module$("model");
+  const home={floors:[{id:"f0",name:"Ground"}],rooms:[{id:"house",kind:"none",f:0,r:[0,0,9,4]},
+    {id:"yard",kind:"garden",out:1,f:0,r:[0,4,9,12]}],
+    openings:[],stairs:[],lamps:[],items:[{id:"pool",kind:"pool",f:0,r:[1,5,8,9],pool_shape:"oval",pool_style:"above_ground"}]};
+  const model=buildFloor(home,0,{}),p=model.mesh.geometry.getAttribute("position");
+  const atHeight=(y,height)=>Math.abs(y-height)<1e-6;
+  for(const height of [.8,.805]){
+    const vertices=[];
+    for(let i=0;i<p.count;i++)if(atHeight(p.getY(i),height))vertices.push([p.getX(i),p.getZ(i)]);
+    const outline=[];
+    for(const {geometry:g} of model.group.children){
+      const a=g?.getAttribute("iA"),b=g?.getAttribute("iB");
+      if(!a||!b||!Number.isFinite(g.instanceCount))continue;
+      for(let i=0;i<g.instanceCount;i++)if(atHeight(a.getY(i),height)&&atHeight(b.getY(i),height))outline.push([a.getX(i),a.getZ(i)]);
+    }
+    assert(outline.length>0);
+    assert(outline.every(([x,z])=>vertices.some(([a,b])=>Math.hypot(x-a,z-b)<1e-6)),`outline at ${height} follows the mesh`);
+  }
 });

@@ -147,3 +147,18 @@ test("fit wide roof overhangs without blocking openings at any ordinary overhang
     assert(!onGable(R,false,0,0,0,true));
   }
 });
+
+test("a flat roof at ceiling height meets the outside wall and leaves a single surface over the room",async()=>{
+  const {buildFloor,shellOf,H}=await import(pathToFileURL(resolve(__dirname,"../custom_components/sentient/frontend/sentient-dashboard-house-model.js")));
+  const home={floors:["Ground", "Upper"],rooms:[
+    {id:"ground",kind:"none",f:0,r:[0,0,6,4]}, {id:"upper",kind:"none",f:1,r:[0,0,6,4]},
+  ],openings:[],stairs:[],items:[],lamps:[],places:{},roofs:[{id:"flat",kind:"flat",f:1,r:[-.2,-.2,3,4.2]}]};
+  const shell=shellOf(home,1,{},buildFloor(home,1,{}));
+  const {position:p,aK:k}=shell.mesh.geometry.attributes;
+  const vertices=Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i),k.getX(i)]);
+  const northTop=Math.max(...vertices.filter(([x,,z,kind])=>x>.2&&x<2.8&&Math.abs(z+.12)<1e-6&&kind===0).map(([,y])=>y));
+  close(northTop,H,"wall top reaches the flat roof");
+  const ceiling=vertices.filter(([, , ,kind])=>kind===4);
+  assert(ceiling.some(([x])=>x>5),"the ceiling still covers the part of the room beyond the flat roof");
+  assert(ceiling.every(([x])=>x>=3-1e-6),"the roof and ceiling do not overlap on the same plane");
+});

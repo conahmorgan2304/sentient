@@ -1,4 +1,9 @@
 {
+ "Search entities": "Hae entiteettejä",
+ "No matching entities": "Ei vastaavia entiteettejä",
+ "More entities": "Lisää entiteettejä",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Hae nimellä tai entiteettitunnuksella, kun liität laitteita ja antureita talon pohjapiirroksen muokkaimessa.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Yhdistetyt puutarhan osat käyttävät samaa aita-asetusta. Tasakatot liittyvät seiniin, ja soikeiden uima-altaiden ääriviivat seuraavat altaiden reunoja.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-talo: omat harja- ja tasakatot voi tallentaa talon pohjapiirrokseen.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-talo: vino seinä voi kulkea missä kulmassa tahansa. Jaa huone vinosti ja vedä sitten seinän jompaakumpaa päätä.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Paikalliset taustatestit voivat käyttää tiiviitä ennusteita ja tallennettua toimintaa muuttamatta sitä, mitä Sentient sanoo tai oppii.",

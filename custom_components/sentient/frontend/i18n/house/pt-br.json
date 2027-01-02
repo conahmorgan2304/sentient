@@ -1,4 +1,9 @@
 {
+ "Search entities": "Buscar entidades",
+ "No matching entities": "Nenhuma entidade correspondente",
+ "More entities": "Mais entidades",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Busque pelo nome ou ID da entidade ao vincular dispositivos e sensores no editor da planta da casa.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "As partes conectadas do jardim usam a mesma configuração de cerca. Os telhados planos se encaixam nas paredes, e os contornos das piscinas ovais acompanham suas bordas.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "Casa 3D: telhados inclinados e planos personalizados podem ser salvos na planta da casa.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Casa 3D: uma parede inclinada pode ter qualquer ângulo. Divida um cômodo na diagonal e arraste uma das pontas da parede.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Os testes locais em segundo plano podem usar previsões compactas e atividades registradas sem alterar o que o Sentient diz ou aprende.",

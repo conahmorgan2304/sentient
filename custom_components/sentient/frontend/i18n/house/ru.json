@@ -1,4 +1,9 @@
 {
+ "Search entities": "Поиск сущностей",
+ "No matching entities": "Подходящие сущности не найдены",
+ "More entities": "Ещё сущности",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "При привязке устройств и датчиков в редакторе плана дома можно искать по имени или идентификатору сущности.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Для соединённых частей сада действует одна настройка ограждения. Плоские крыши примыкают к стенам, а контуры овальных бассейнов проходят по их краям.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-дом: в плане дома можно сохранять собственные двускатные и плоские крыши.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-дом: наклонная стена может идти под любым углом. Разделите комнату по диагонали, а затем перетащите конец стены.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Локальные фоновые тесты могут использовать компактные прогнозы и записанную активность, не меняя то, что Sentient говорит или изучает.",

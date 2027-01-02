@@ -1,4 +1,9 @@
 {
+ "Search entities": "Cari entitas",
+ "No matching entities": "Tidak ada entitas yang cocok",
+ "More entities": "Entitas lainnya",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Cari berdasarkan nama atau ID entitas saat menautkan perangkat dan sensor di editor denah rumah.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Bagian taman yang tersambung memakai pengaturan pagar yang sama. Atap datar menyatu dengan dinding, dan garis luar kolam oval mengikuti tepinya.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "Rumah 3D: atap miring dan datar khusus dapat disimpan dalam denah rumah.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Rumah 3D: dinding miring bisa dibuat pada sudut berapa pun. Bagi ruangan secara diagonal, lalu seret salah satu ujung dinding.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Pengujian lokal di latar belakang dapat menggunakan prakiraan ringkas dan aktivitas tercatat tanpa mengubah apa yang dikatakan atau dipelajari Sentient.",

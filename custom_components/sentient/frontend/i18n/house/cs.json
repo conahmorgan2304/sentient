@@ -1,4 +1,9 @@
 {
+ "Search entities": "Hledat entity",
+ "No matching entities": "Žádné odpovídající entity",
+ "More entities": "Další entity",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Při propojování zařízení a senzorů v editoru rozvržení domu hledejte podle názvu nebo ID entity.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Spojené části zahrady sdílejí jedno nastavení plotu. Ploché střechy dosedají na stěny a obrysy oválných bazénů kopírují jejich okraje.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D dům: do půdorysu lze uložit vlastní šikmé a ploché střechy.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D dům: šikmá stěna může vést pod libovolným úhlem. Rozdělte místnost úhlopříčně a pak přetáhněte některý konec stěny.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Místní testy na pozadí mohou používat stručné předpovědi a zaznamenanou aktivitu, aniž by měnily, co Sentient říká nebo se učí.",

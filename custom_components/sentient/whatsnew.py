@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.56.2": [
+        "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.",
+        "Search by name or entity ID when linking devices and sensors in Edit house layout.",
+    ],
     "2.56.1": [
         "Ask to check several cameras together, with improved driveway image interpretation.",
     ],

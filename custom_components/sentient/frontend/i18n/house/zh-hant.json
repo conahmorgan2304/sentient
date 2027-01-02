@@ -1,4 +1,9 @@
 {
+ "Search entities": "搜尋實體",
+ "No matching entities": "沒有相符的實體",
+ "More entities": "更多實體",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "在房屋格局編輯器中連結裝置和感測器時，可按名稱或實體 ID 搜尋。",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "相連的花園區域共用同一圍欄設定。平屋頂與牆面貼合，橢圓形泳池的輪廓沿著池緣顯示。",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D 房屋：可在房屋配置中儲存自訂的雙坡屋頂和平屋頂。",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D 房屋：斜牆現在可以是任何角度。先沿對角線分割房間，再拖曳牆的任一端。",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "本機背景測試可使用精簡預測和已記錄活動，而不改變 Sentient 的發言或學習內容。",

@@ -1,4 +1,9 @@
 {
+ "Search entities": "ค้นหาเอนทิตี",
+ "No matching entities": "ไม่พบเอนทิตีที่ตรงกัน",
+ "More entities": "เอนทิตีเพิ่มเติม",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "ค้นหาด้วยชื่อหรือรหัสเอนทิตีเมื่อเชื่อมโยงอุปกรณ์และเซ็นเซอร์ในตัวแก้ไขแผนผังบ้าน",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "ส่วนของสวนที่เชื่อมกันใช้การตั้งค่ารั้วเดียวกัน หลังคาเรียบแนบกับผนัง และเส้นรอบสระว่ายน้ำวงรีตรงกับขอบสระ",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "บ้าน 3 มิติ: สามารถบันทึกหลังคาทรงจั่วและหลังคาแบนที่กำหนดเองในผังบ้านได้",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "บ้าน 3 มิติ: ผนังเฉียงทำได้ทุกมุมแล้ว แบ่งห้องตามแนวทแยง จากนั้นลากปลายผนังด้านใดด้านหนึ่ง",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "การทดสอบเบื้องหลังในเครื่องสามารถใช้การพยากรณ์แบบย่อและกิจกรรมที่บันทึกไว้ โดยไม่เปลี่ยนสิ่งที่ Sentient พูดหรือเรียนรู้",

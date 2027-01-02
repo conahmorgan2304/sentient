@@ -1,4 +1,9 @@
 {
+ "Search entities": "Sök efter entiteter",
+ "No matching entities": "Inga matchande entiteter",
+ "More entities": "Fler entiteter",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Sök på namn eller entitets-ID när du kopplar enheter och sensorer i redigeraren för husets planritning.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Sammanhängande delar av trädgården använder samma staketinställning. Platta tak sluter tätt mot väggarna och konturerna runt ovala pooler följer poolkanterna.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-hus: egna sadeltak och platta tak kan sparas i husets planritning.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-hus: en sned vägg kan gå i vilken vinkel som helst. Dela ett rum diagonalt och dra sedan i en av väggens ändar.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "Lokala bakgrundstester kan använda kompakta prognoser och registrerad aktivitet utan att ändra vad Sentient säger eller lär sig.",

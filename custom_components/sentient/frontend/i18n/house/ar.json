@@ -1,4 +1,9 @@
 {
+ "Search entities": "البحث عن الكيانات",
+ "No matching entities": "لا توجد كيانات مطابقة",
+ "More entities": "مزيد من الكيانات",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "ابحث بالاسم أو بمعرّف الكيان عند ربط الأجهزة والمستشعرات في محرر مخطط المنزل.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "تستخدم أجزاء الحديقة المتصلة إعداد السياج نفسه. تلتقي الأسطح المسطحة بالجدران، وتتبع حدود أحواض السباحة البيضاوية حوافها.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "المنزل ثلاثي الأبعاد: يمكن حفظ أسقف مائلة ومسطحة مخصصة في مخطط المنزل.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "المنزل ثلاثي الأبعاد: يمكن للجدار المائل أن يمتد بأي زاوية. قسّم غرفة قطريًا ثم اسحب أيًّا من طرفي الجدار.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "يمكن لاختبارات الذكاء الاصطناعي المحلية في الخلفية استخدام توقعات مختصرة ونشاط مسجل دون تغيير ما يقوله Sentient أو يتعلمه.",

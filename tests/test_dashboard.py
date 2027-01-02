@@ -719,6 +719,42 @@ async def test_house_layout_is_saved_by_administrators_only(
     assert (await reader.receive_json())["error"]["code"] == "unauthorized"
 
 
+async def test_joined_garden_fence_setting_survives_saving_and_reopening(hass: HomeAssistant, hass_ws_client):
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={
+        CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE: True,
+    })
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    plan = {
+        "floors": [{"id": "f", "name": "Ground"}],
+        "rooms": [
+            {"id": "house", "name": "House", "kind": "none", "f": 0, "r": [0, 0, 4, 3]},
+            {"id": "yard", "name": "Garden", "kind": "garden", "f": 0, "r": [0, 3, 4, 5], "out": 1, "unfenced": 1},
+            {"id": "part", "name": "Garden", "kind": "garden", "f": 0, "r": [0, 5, 4, 8], "out": 1, "of": "yard"},
+        ],
+        "openings": [{"id": "gate", "name": "Gate", "room": "part", "side": "S", "at": .5, "w": 1, "door": 1, "gate": 1}],
+        "items": [{"id": "fence", "kind": "woodfence", "f": 0, "r": [.1, 6, 1.9, 6.14], "height": 1.2}],
+        "stairs": [], "places": {},
+    }
+    client = await hass_ws_client(hass)
+    for parent in (["yard"], {"id": "yard"}, "part", "missing"):
+        malformed = {**plan, "rooms": [*plan["rooms"][:2], {**plan["rooms"][2], "of": parent}]}
+        await client.send_json_auto_id({"type": "sentient/dashboard/save_house", "revision": group_revision(None), "plan": malformed})
+        rejected = await client.receive_json()
+        assert rejected["error"]["code"] == "invalid_layout"
+    await client.send_json_auto_id({"type": "sentient/dashboard/save_house", "revision": group_revision(None), "plan": plan})
+    result = await client.receive_json()
+    assert result["success"], result
+    await client.close()
+
+    reopened = await hass_ws_client(hass)
+    await reopened.send_json_auto_id({"type": "sentient/dashboard"})
+    shown = await reopened.receive_json()
+    assert shown["result"]["settings"]["house"]["plan"] == plan
+
+
 def test_precise_garden_levels_keep_the_original_outline_and_gate():
     plan = {
         "floors": [{"id": "f0", "name": "Ground"}],

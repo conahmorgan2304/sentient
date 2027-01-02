@@ -15,6 +15,6 @@ export default [{
     "custom_components/sentient/frontend/sentient-dashboard-house-model.js", "custom_components/sentient/frontend/sentient-dashboard-house-catalogue.js", "custom_components/sentient/frontend/sentient-dashboard-house-decor.js",
     "custom_components/sentient/frontend/sentient-dashboard-house-style.js", "custom_components/sentient/frontend/sentient-dashboard-house-blinds.js", "custom_components/sentient/frontend/sentient-dashboard-house-machines.js", "custom_components/sentient/frontend/sentient-dashboard-house-live.js", "custom_components/sentient/frontend/sentient-dashboard-house-more.js", "custom_components/sentient/frontend/sentient-dashboard-house-people.js", "custom_components/sentient/frontend/sentient-dashboard-house-story.js", "custom_components/sentient/frontend/sentient-dashboard-house-ground.js", "custom_components/sentient/frontend/sentient-dashboard-house-polygons.js", "custom_components/sentient/frontend/sentient-dashboard-house-editor.js",
     "custom_components/sentient/frontend/sentient-dashboard-house-aids.js", "custom_components/sentient/frontend/sentient-dashboard-house-preview.js", "custom_components/sentient/frontend/sentient-dashboard-house-garden.js", "custom_components/sentient/frontend/sentient-dashboard-house-roofs.js",
-    "custom_components/sentient/frontend/sentient-panel-visuals.js"],
+    "custom_components/sentient/frontend/sentient-dashboard-house-entity-picker.js", "custom_components/sentient/frontend/sentient-panel-visuals.js"],
   languageOptions: { sourceType: "module" },
 }];

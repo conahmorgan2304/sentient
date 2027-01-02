@@ -1,4 +1,9 @@
 {
+ "Search entities": "Entitások keresése",
+ "No matching entities": "Nincs megfelelő entitás",
+ "More entities": "További entitások",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Az alaprajzszerkesztőben név vagy entitásazonosító alapján kereshet az eszközök és érzékelők társításakor.",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "A kert összekapcsolt részei ugyanazt a kerítésbeállítást használják. A lapostetők illeszkednek a falakhoz, az ovális medencék körvonala pedig követi a peremüket.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D ház: egyedi nyeregtetők és lapostetők menthetők a ház alaprajzába.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D ház: a ferde fal bármilyen szögben futhat. Ossz fel egy helyiséget átlósan, majd húzd a fal valamelyik végét.",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "A helyi háttértesztek tömör előrejelzéseket és rögzített aktivitást használhatnak anélkül, hogy megváltoztatnák, mit mond vagy tanul a Sentient.",

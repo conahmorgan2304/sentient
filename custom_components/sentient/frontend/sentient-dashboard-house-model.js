@@ -3,7 +3,7 @@
 import { T } from "./vendor/three-r170.js";
 import { interiorFloorGeometry, polygonWallPanels, polygonWallOcclusion, polygonArea, diagonalPairs, polygonCardinalOuter, polygonRoomAt } from "./sentient-dashboard-house-polygons.js";
 import { fitRoofs, onGable, plateShape, rooflight, roofCeilingTiles, roofFaces, roofRuns, roofsOf } from "./sentient-dashboard-house-roofs.js";
-import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
+import { FLAT, hostOf, inFront, isGate, isLow, lensesOf, lookDown, partOf, sightOf, spotsOf, wallsOf, exteriorSide, roomWallSide } from "./sentient-dashboard-house-plan.js";
 import { flightsOf, groundOf, outlineOf, railsOf, sideAt, stairFinish, surfaceHeight, surfaceNormal } from "./sentient-dashboard-house-ground.js";
 import { isGlass, letsThrough } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS, sketch, work } from "./sentient-dashboard-house-machines.js";
@@ -62,6 +62,7 @@ function sourcesOf(home, rooms) {
 }
 
 const RAIL = 0.8; // how high a handrail is over the steps
+const POOL_SIDES = 28; // the rim mesh and its outline use the same oval
 
 /* What a trampoline and a pond are made of, under their glowing rings. */
 export function yardPiece({ kind, r: [a, b, c, d], pool_shape, pool_style }) {
@@ -274,7 +275,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
   });
 
   /* a floor or a wall somebody chose: how it is drawn (a code the shader knows), and its colour */
-  const mainOf = (room) => home.rooms.find((q) => q.id === room.of) || room,
+  const mainOf = (room) => partOf(home, room),
     looks = {
       floor: (room) => coverOf(mainOf(room).floor, FLOORS, COLOURS.floor),
       ground: (room) => {
@@ -323,7 +324,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
   const round = (piece, q) => {
     const [a, y0, b, c, y1, d, s, stuff] = piece,
       about = piece.about,
-      n = Math.max(c - a, d - b, piece.round === 2 ? y1 - y0 : 0) > 0.22 ? 14 : 8,
+      n = piece.ellipse ? POOL_SIDES : (Math.max(c - a, d - b, piece.round === 2 ? y1 - y0 : 0) > 0.22 ? 14 : 8),
       up = piece.round === 1,
       [fx, fz] = piece.face,
       turn = (p) => (about ? swing([p[0], p[2]], about) : [p[0], p[2]]),
@@ -659,7 +660,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
   for (const { r: [a, b, c, d] } of hollows) L([a, 0, b], [c, 0, b], CY, 0.5), L([a, 0, d], [c, 0, d], CY, 0.5), L([a, 0, b], [a, 0, d], CY, 0.5), L([c, 0, b], [c, 0, d], CY, 0.5);
   part = OUT; behindShell = 0;
   // a garden can be kept without its automatic fence: the choice is its main area's, and covers every level of it
-  const unfenced = (id) => Boolean(id && rm(id)?.unfenced);
+  const unfenced = (room) => Boolean(mainOf(room).unfenced);
   /* a garden with a shape of its own, or with higher and lower parts: its ground, the walls that hold it up, and the fence round it */
   if (ground.uneven) {
     const corners = new Map(), floor = new Map();
@@ -717,7 +718,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
       }
       const two=left&&right&&!left.house&&!right.house&&!left.step&&!right.step&&left.main!==right.main;
       if(!(two||edge&&yard&&!yard.step))return;
-      if(two?unfenced(left.main)&&unfenced(right.main):unfenced(yard.main))return;
+      if(two?unfenced(left.room)&&unfenced(right.room):unfenced(yard.room))return;
       const own=[left,right].map(one=>one?.id),gaps=openings.filter(o=>o.low&&own.includes(o.room))
         .map(o=>[o.ns?o.m:o.k,o.ns?o.k:o.m,o.w/2])
         .map(([x,z,half])=>[(x-from[0])*way[0]+(z-from[1])*way[1],Math.abs((x-from[0])*way[1]-(z-from[1])*way[0]),half])
@@ -762,7 +763,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
       // a fence round the outside and between one garden and the next, with a gap wherever there is a gate
       const two = left && right && !left.house && !right.house && !left.step && !right.step && left.main !== right.main;
       if (!(two || (edge && yard && !yard.step))) continue;
-      if (two ? unfenced(left.main) && unfenced(right.main) : unfenced(yard.main)) continue;
+      if (two ? unfenced(left.room) && unfenced(right.room) : unfenced(yard.room)) continue;
       const own = [left, right].map((one) => one?.id),
         gaps = openings
           .filter((o) => o.low && own.includes(o.room))
@@ -784,7 +785,7 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
         u = Math.max(u, b);
       }
     }
-  } else for (const yard of rooms.filter((q) => q.out && !unfenced(q.id))) {
+  } else for (const yard of rooms.filter((q) => q.out && !unfenced(q))) {
     const [a, b, c, d] = yard.r,
       n = Math.max(1, Math.round((c - a) / 0.3)),
       k = Math.max(1, Math.round((d - b) / 0.32));
@@ -837,7 +838,10 @@ export function buildFloor(home, f, uni, {polygonPreview=false, cut=CUT, keep=nu
       const edge=(scale,level,alpha)=>{
         const rx=(c-a)*scale/2,rz=(d-b)*scale/2;
         const points=s.pool_shape==="oval"
-          ? Array.from({length:28},(_,i)=>[x+Math.sin(i*Math.PI/14)*rx,level,z+Math.cos(i*Math.PI/14)*rz])
+          ? Array.from({length:POOL_SIDES},(_,i)=>{
+            const angle=i/POOL_SIDES*Math.PI*2;
+            return [x+Math.sin(angle)*rx,level,z+Math.cos(angle)*rz];
+          })
           : [[x-rx,level,z-rz],[x+rx,level,z-rz],[x+rx,level,z+rz],[x-rx,level,z+rz]];
         points.forEach((p,i)=>L(p,points[(i+1)%points.length],CY,alpha,1.8));
       };
@@ -1205,10 +1209,15 @@ export function shellOf(home, f, uni, F) {
     // the layout's own roofs, if it has any: walls and ceilings stop under them, and they take the place of the one pitched roof
     R = home.roofs?.length ? roofsOf(home, STOREY, H, RIDGE) : null,
     up = f * STOREY,
-    under = (x, z) => (R ? R.top(x, z, null, f) - up : -Infinity),
+    flatRoofs = R?.parts.filter((p) => p.flat && p.f >= f) || [],
+    under = ([x, z]) => {
+      const top = R?.top(x, z, null, f) ?? -Infinity;
+      // The wall meets a flat roof's plane. Sloped roofs keep the clearance used by their infill.
+      return top - up - (flatRoofs.some((p) => p.eave === top && p.at(x, z) === top) ? 0 : .03);
+    },
     lid = (...spots) => {
-      const highs = spots.map(([x, z]) => under(x, z)).filter(Number.isFinite);
-      return highs.length ? Math.min(...highs) - 0.03 : Infinity;
+      const highs = spots.map(under).filter(Number.isFinite);
+      return highs.length ? Math.min(...highs) : Infinity;
     };
   const quad = (p, n, k, r, paint = [0,0,0,0]) => {
     const i = P.length / 3;
@@ -1335,6 +1344,8 @@ export function shellOf(home, f, uni, F) {
     } else if (x && z && top > foot) L([q[0] + z * t * 1.1, foot, q[1] + x * t * 1.1], [q[0] + z * t * 1.1, top, q[1] + x * t * 1.1], 0.95, 2.4);
   const ceiling=F.polygon?inside.filter((room,i)=>!room.angle_pair||inside.findIndex(q=>q.angle_pair===room.angle_pair)===i):inside;
   const flat = (a, b, c, d) => quad([[a, H, b], [c, H, b], [c, H, d], [a, H, d]], [0, 1, 0], 4, 0);
+  // A level roof at ceiling height already supplies this surface.
+  const coveredCeiling = flatRoofs.filter((p) => Math.abs(p.eave - up - H) < 1e-6).map(({a, b, c, d}) => [a, b, c, d]);
   for (const {
     r: [a, b, c, d],
   } of ceiling) {
@@ -1342,7 +1353,8 @@ export function shellOf(home, f, uni, F) {
       flat(a - t, b - t, c + t, d + t);
       continue;
     }
-    for (const tile of roofCeilingTiles(R, [a - t, b - t, c + t, d + t], f, up, H)) flat(...tile);
+    for (const r of around([a - t, b - t, c + t, d + t], coveredCeiling))
+      for (const tile of roofCeilingTiles(R, r, f, up, H)) flat(...tile);
   }
   if (R) {
     const sides = { N: null, S: null }, wallOn = (alongX, where, u) => outer.some((s) => (s.o === "x") === alongX && Math.abs(s.c - where) < 0.3 && u > s.a - t - 0.01 && u < s.b + t + 0.01);

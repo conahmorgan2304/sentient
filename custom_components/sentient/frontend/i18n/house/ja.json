@@ -1,4 +1,9 @@
 {
+ "Search entities": "エンティティを検索",
+ "No matching entities": "一致するエンティティがありません",
+ "More entities": "さらにエンティティを表示",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "住宅レイアウトの編集で機器やセンサーを関連付けるときに、名前やエンティティ ID で検索できます。",
+ "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "つながっている庭の区画には同じフェンス設定が適用されます。陸屋根は壁に接し、楕円形プールの輪郭は縁に沿って表示されます。",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3Dハウス：カスタムの切妻屋根や平らな屋根を間取りに保存できます。",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3Dハウス：斜めの壁はどんな角度にもできます。部屋を斜めに分割してから、壁の端をドラッグしてください。",
  "Local background tests can use compact forecasts and recorded activity without changing what Sentient says or learns.": "ローカルのバックグラウンドテストでは、Sentient が話す内容や学習内容を変えずに、簡潔な予測と記録された活動を使用できます。",
