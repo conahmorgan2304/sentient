@@ -1,4 +1,8 @@
 {
+ "Search entities": "엔티티 검색",
+ "No matching entities": "일치하는 엔티티가 없습니다",
+ "More entities": "엔티티 더 보기",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "집 배치 편집에서 기기와 센서를 연결할 때 이름이나 엔티티 ID로 검색할 수 있습니다.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "연결된 정원 구역에는 같은 울타리 설정이 적용됩니다. 평지붕은 벽과 맞닿고, 타원형 수영장의 윤곽선은 가장자리를 따라 표시됩니다.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D 집: 맞춤형 경사 지붕과 평지붕을 집의 배치에 저장할 수 있습니다.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D 집: 비스듬한 벽을 원하는 각도로 만들 수 있습니다. 방을 대각선으로 나눈 다음 벽의 한쪽 끝을 끌어 보세요.",

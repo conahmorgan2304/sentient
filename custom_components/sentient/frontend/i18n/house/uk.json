@@ -1,4 +1,8 @@
 {
+ "Search entities": "Пошук сутностей",
+ "No matching entities": "Відповідних сутностей не знайдено",
+ "More entities": "Більше сутностей",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Під час прив’язування пристроїв і датчиків у редакторі плану будинку можна шукати за назвою або ідентифікатором сутності.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Для з’єднаних частин саду діє одне налаштування огорожі. Плоскі дахи прилягають до стін, а контури овальних басейнів проходять уздовж їхніх країв.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-будинок: у плані будинку можна зберігати власні двосхилі та пласкі дахи.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-будинок: похила стіна може йти під будь-яким кутом. Розділіть кімнату по діагоналі, а потім перетягніть кінець стіни.",

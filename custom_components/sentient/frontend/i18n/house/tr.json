@@ -1,4 +1,8 @@
 {
+ "Search entities": "Varlıkları ara",
+ "No matching entities": "Eşleşen varlık bulunamadı",
+ "More entities": "Daha fazla varlık",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Ev planı düzenleyicisinde cihazları ve sensörleri bağlarken ada veya varlık kimliğine göre arama yapın.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Birbirine bağlı bahçe bölümleri aynı çit ayarını kullanır. Düz çatılar duvarlarla birleşir, oval havuzların ana hatları da kenarlarını takip eder.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3B ev: özel eğimli ve düz çatılar evin yerleşim planına kaydedilebilir.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D ev: eğik bir duvar her açıda olabilir. Bir odayı çapraz bölün, sonra duvarın uçlarından birini sürükleyin.",

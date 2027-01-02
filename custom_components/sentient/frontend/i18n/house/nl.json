@@ -1,4 +1,8 @@
 {
+ "Search entities": "Entiteiten zoeken",
+ "No matching entities": "Geen overeenkomende entiteiten",
+ "More entities": "Meer entiteiten",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Zoek op naam of entiteits-ID wanneer je apparaten en sensoren koppelt in de plattegrondeditor.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Verbonden tuindelen gebruiken dezelfde instelling voor de omheining. Platte daken sluiten aan op de muren en de omtrek van ovale zwembaden volgt hun randen.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-huis: eigen zadeldaken en platte daken kunnen in de huisindeling worden opgeslagen.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-huis: een schuine muur kan onder elke hoek staan. Deel een kamer diagonaal en sleep daarna een uiteinde van de muur.",

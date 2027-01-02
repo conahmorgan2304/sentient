@@ -1,4 +1,8 @@
 {
+ "Search entities": "Tìm thực thể",
+ "No matching entities": "Không tìm thấy thực thể phù hợp",
+ "More entities": "Xem thêm thực thể",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Tìm theo tên hoặc ID thực thể khi liên kết thiết bị và cảm biến trong trình chỉnh sửa sơ đồ nhà.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Các phần vườn nối liền dùng chung một cài đặt hàng rào. Mái bằng tiếp giáp với tường, và đường viền của hồ bơi hình bầu dục bám theo mép hồ.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "Nhà 3D: có thể lưu mái dốc và mái bằng tuỳ chỉnh trong sơ đồ nhà.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Nhà 3D: tường xiên có thể đặt ở mọi góc. Chia phòng theo đường chéo rồi kéo một đầu tường.",

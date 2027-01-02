@@ -1,4 +1,8 @@
 {
+ "Search entities": "Entitäten suchen",
+ "No matching entities": "Keine passenden Entitäten",
+ "More entities": "Weitere Entitäten",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Suche nach Namen oder Entitäts-ID, wenn du Geräte und Sensoren unter „Hausgrundriss bearbeiten“ verknüpfst.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Verbundene Gartenbereiche verwenden dieselbe Zauneinstellung. Flachdächer schließen an die Wände an, und die Umrisse ovaler Pools folgen ihren Rändern.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-Haus: Eigene Giebel- und Flachdächer können im Hausplan gespeichert werden.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-Haus: Eine schräge Wand kann in jedem Winkel verlaufen. Teile einen Raum diagonal und ziehe dann an einem Ende der Wand.",

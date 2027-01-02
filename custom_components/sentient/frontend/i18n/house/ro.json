@@ -1,4 +1,8 @@
 {
+ "Search entities": "Caută entități",
+ "No matching entities": "Nicio entitate nu se potrivește",
+ "More entities": "Mai multe entități",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Caută după nume sau ID-ul entității când asociezi dispozitive și senzori în editorul planului casei.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Părțile unite ale grădinii folosesc aceeași setare pentru gard. Acoperișurile plate se îmbină cu pereții, iar conturul piscinelor ovale urmărește marginile acestora.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "Casă 3D: acoperișurile personalizate în pantă și plate pot fi salvate în planul casei.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Casa 3D: un perete oblic poate avea orice unghi. Împărțiți o cameră pe diagonală, apoi trageți de un capăt al peretelui.",

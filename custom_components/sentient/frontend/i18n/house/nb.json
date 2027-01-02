@@ -1,4 +1,8 @@
 {
+ "Search entities": "Søk etter entiteter",
+ "No matching entities": "Ingen samsvarende entiteter",
+ "More entities": "Flere entiteter",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Søk etter navn eller entitets-ID når du kobler til enheter og sensorer i redigeringen av husets plan.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Sammenhengende deler av hagen bruker samme gjerdeinnstilling. Flate tak slutter tett mot veggene, og omrisset av ovale bassenger følger bassengkanten.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D-hus: egne saltak og flate tak kan lagres i husets plantegning.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "3D-hus: en skrå vegg kan gå i hvilken som helst vinkel. Del et rom diagonalt, og dra så i en av endene på veggen.",

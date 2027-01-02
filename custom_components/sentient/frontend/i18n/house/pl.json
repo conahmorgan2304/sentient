@@ -1,4 +1,8 @@
 {
+ "Search entities": "Szukaj encji",
+ "No matching entities": "Brak pasujących encji",
+ "More entities": "Więcej encji",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Podczas łączenia urządzeń i czujników w edytorze planu domu wyszukuj według nazwy lub identyfikatora encji.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Połączone części ogrodu korzystają z tego samego ustawienia ogrodzenia. Płaskie dachy stykają się ze ścianami, a obrysy owalnych basenów biegną wzdłuż ich krawędzi.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "Dom 3D: własne dachy dwuspadowe i płaskie można zapisać w planie domu.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Dom 3D: skośna ściana może biec pod dowolnym kątem. Podziel pomieszczenie po przekątnej, a potem przeciągnij koniec ściany.",

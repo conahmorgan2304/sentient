@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, exteriorSide, roomWallSide, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, areaIdOf, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, lensesOf, lookDown, pairContacts, pairCovers, picture, pictureOf, seenAt, sightOf, wallsOf, exteriorSide, roomWallSide, roomSplit, applyRoomSplit, roomJoin, applyRoomJoin, openingRuns, openingSlots, openingObstacles, styleOpeningFit, roomPartClear, measuredRoomPart, measuredRoomEdge, applyMeasuredRoomEdge, measuredGardenGate } from "./sentient-dashboard-house-plan.js";
 import { BLINDS, DOORS, isGarage, swatch } from "./sentient-dashboard-house-blinds.js";
 import { OUTDOORS } from "./sentient-dashboard-house-machines.js";
 import { COLOURS, WALL_ACCENTS, FURNITURE, SMALL, blocksOf, isFurniture, swing, turned, usual, MODEL_HEIGHTS, fenceHeight, validFenceHeight, paintableItem, validPaint, itemPaint, itemDefaultPaint, itemBlockPaint, gardenPaint } from "./sentient-dashboard-house-furniture.js";
@@ -17,6 +17,7 @@ import { NEW_DECOR } from "./sentient-dashboard-house-decor.js";
 import { diagonalShapes, diagonalPairs, polygonWallPanels, polygonArea, ANGLE_FURNITURE, ANGLE_KINDS, angleItemTouches, angledFurnitureFits, angledFurnitureRoom, splitShapes, wallEnds, outlinePoint, middleOfOutline } from "./sentient-dashboard-house-polygons.js";
 import { gardenPieces } from "./sentient-dashboard-house-garden.js";
 import { aids } from "./sentient-dashboard-house-aids.js";
+import { entityPicker } from "./sentient-dashboard-house-entity-picker.js";
 import { t } from "./sentient-i18n.js";
 const KINDS = [
   ["kitchen", "Kitchen"],
@@ -1485,21 +1486,34 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   /* ---------- What a piece works with ---------- */
   const runs = Object.values(hass.states).find((q) => Array.isArray(q.attributes?.appliances))?.attributes.appliances || [];
-  const option = (row, now) => `<option value="${esc(row.id)}" ${row.id === now ? "selected" : ""} data-no-i18n>${esc(row.name)}</option>`;
+  function entityField(key, label, options, selected = "", automatic = false) {
+    const rows = options.map(({id, name}) => ({id, name:hass.states?.[id]?.attributes?.friendly_name || name}));
+    if (selected && selected !== "none" && !rows.some((row) => row.id === selected)) rows.unshift({id:selected, name:selected});
+    const names = new Map();
+    for (const row of rows) names.set(row.name, (names.get(row.name) || 0) + 1);
+    const id = `entity-field-${key}`;
+    return `<div class="entity-field"><label id="${id}-label" for="${id}">${label}</label><div class="entity-control">
+      <select id="${id}" data-s="${key}">
+        <option value="">${automatic ? "Find it by itself" : "None"}</option>${automatic ? `<option value="none" ${selected === "none" ? "selected" : ""}>None</option>` : ""}
+        ${rows.map((row) => `<option value="${esc(row.id)}" ${row.id === selected ? "selected" : ""} data-entity-name="${esc(row.name)}" data-no-i18n>${esc(names.get(row.name) > 1 ? `${row.name} (${row.id})` : row.name)}</option>`).join("")}
+      </select>
+      <button type="button" class="ic" data-entity-search="${key}" title="Search entities" aria-haspopup="dialog" aria-labelledby="${id}-search ${id}-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg>
+        <span id="${id}-search" class="entity-search-label">Search entities</span>
+      </button>
+    </div></div>`;
+  }
   function worksWith(o) {
     if (!canWork(o) || !wants("working")) return "";
     const likely = candidates(hass, stock, P, o, runs),
       rest = choices(hass, o).filter((row) => !likely.some((q) => q.id === row.id)),
       found = !o.device && !o.undevice && linksOf(hass, stock, P, runs).find((q) => q.piece === o.id),
       known = [...likely, ...rest];
-    if (o.device && !known.some((q) => q.id === o.device)) known.unshift({ id: o.device, name: o.device });
     const readOnly = WORKS[o.kind]?.displayOnly;
     const turn = !readOnly && (o.kind === "tv" || o.kind === "desk" || o.start) ? starters(hass, o) : null;
-    if (o.start && turn && !turn.some((q) => q.id === o.start)) turn.unshift({ id: o.start, name: o.start });
     const meters = Object.entries(hass.states || {}).filter(([id, state]) => id.startsWith("sensor.") && ["W","kW","MW","mW"].includes(state.attributes?.unit_of_measurement)).map(([id,state])=>({id,name:state.attributes?.friendly_name||id}));
-    if (o.power_sensor && !meters.some(row=>row.id===o.power_sensor)) meters.unshift({id:o.power_sensor,name:o.power_sensor});
-    const monitoring = (!readOnly || ["fridge","printer","router"].includes(o.kind)) ? `<div class="nums"><label>Power monitoring sensor<select data-s="power_sensor"><option value="">None</option>${meters.map(row=>option(row,o.power_sensor)).join("")}</select></label>${o.power_sensor ? `<label>Active above (W)<input type="number" min="0" max="1000000" step="any" data-s="active_watts" value="${esc(o.active_watts ?? 5)}"></label>` : ""}</div>` : "";
-    return `<div class="nums"><label>Works with<select data-s="device"><option value="" ${!o.device && !o.undevice ? "selected" : ""}>Find it by itself</option><option value="none" ${o.undevice ? "selected" : ""}>None</option>${known.map((row) => option(row, o.device)).join("")}</select></label>${turn ? `<label>Turn it on with<select data-s="start"><option value="">None</option>${turn.map((row) => option(row, o.start)).join("")}</select></label>` : ""}</div>${monitoring}${found ? `<p><span>Found by itself:</span> ${own(found.name)}</p>` : ""}<p>${readOnly ? "A tap opens device details." : turn ? "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script." : "The house shows when it’s on. A tap turns it on or off, if Home Assistant can."}</p>`;
+    const monitoring = (!readOnly || ["fridge","printer","router"].includes(o.kind)) ? `<div class="nums">${entityField("power_sensor", "Power monitoring sensor", meters, o.power_sensor)}${o.power_sensor ? `<label>Active above (W)<input type="number" min="0" max="1000000" step="any" data-s="active_watts" value="${esc(o.active_watts ?? 5)}"></label>` : ""}</div>` : "";
+    return `<div class="nums">${entityField("device", "Works with", known, o.undevice ? "none" : o.device, true)}${turn ? entityField("start", "Turn it on with", turn, o.start) : ""}</div>${monitoring}${found ? `<p><span>Found by itself:</span> ${own(found.name)}</p>` : ""}<p>${readOnly ? "A tap opens device details." : turn ? "The house shows when it’s on, and a tap turns it on or off. If Home Assistant can’t turn it on, choose what does, such as a plug or a script." : "The house shows when it’s on. A tap turns it on or off, if Home Assistant can."}</p>`;
   }
 
   /* ---------- The part under the plan ---------- */
@@ -1625,12 +1639,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!wants("blinds") || isLow(host(o.room)) || o.inner || isGate(o, host(o.room))) return "";
     const kinds = garage ? "" : `<label>Blind or curtains<select data-s="blind"><option value="">None</option>${BLINDS.map(([k, n]) => `<option value="${k}" ${o.blind === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       colour = o.blind ? `<label>Colour<input type="color" data-shade value="${o.shade || swatch(o.blind)}"></label>` : "",
-      moves =
-        o.blind || garage
-          ? `<label>What moves it<select data-s="cover"><option value="" ${(!o.cover && !o.uncover) || o.coverAuto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.uncover ? "selected" : ""}>None</option>${blinds()
-              .map((c) => `<option value="${esc(c.id)}" ${c.id === o.cover && !o.coverAuto ? "selected" : ""} data-no-i18n>${esc(blinds().filter((q) => q.name === c.name).length > 1 ? `${c.name} (${c.id})` : c.name)}</option>`)
-              .join("")}</select></label>`
-          : "";
+      moves = o.blind || garage ? entityField("cover", "What moves it", blinds(), o.coverAuto ? "" : o.uncover ? "none" : o.cover, true) : "";
     return `<div class="nums">${kinds}${colour}${moves}</div>${o.coverAuto ? `<p><span>Found by itself:</span> ${own(blinds().find((c) => c.id === o.cover)?.name)}</p>` : ""}${(o.blind || garage) && !o.cover ? "<p>Nothing in Home Assistant moves it yet, so the house only draws it.</p>" : ""}${rules(o.cover, false)}`;
   }
   const deviceOf = (o) => o.device || (!o.undevice && canWork(o) && wants("working") ? linksOf(hass, stock, P, runs).find((q) => q.piece === o.id)?.id : "");
@@ -1811,6 +1820,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
 
   function panel() {
     if (!on) return;
+    picker.close();
     // The native details toggle event is queued, not synchronous. Read the
     // current disclosure state before replacing its DOM: a quick next edit can
     // redraw the panel before the old element's toggle event is delivered.
@@ -1872,7 +1882,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     } else if (sel.t === "door")
       h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${doorTypes(o)
         .map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`)
-        .join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? gardenGateControls(o) : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
+        .join("")}</select></label>${entityField("sensor", "Contact sensor", stock.contacts, o.auto ? "" : o.unwired && !o.inner ? "none" : o.sensor, !o.inner)}</div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p>${hangs(o)}${isLow(host(o.room)) ? gardenGateControls(o) : `<details><summary>Position along wall</summary><p>Measure from the left or top end of this room’s wall to the centre of the opening.</p><div class="nums"><label>Distance to centre (m)<input data-wall-position inputmode="decimal" value="${m2(o.at*wallLength(o))}"></label></div><div class="row"><button data-e="placeopening">Place opening</button></div></details>`}<div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
       h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div>${worksWith(o)}${rules(deviceOf(o))}${pieceControls(o)}${fenceHeightControls(o)}${panelTiltControls(o)}${itemColours(o)}<div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
@@ -2599,6 +2609,7 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
     if (!b || b.disabled) return;
     const x = b.dataset,
       o = find(sel);
+    if(x.entitySearch)return picker.open(b);
     if(x.angleRoom)return angleFurnish(byId(x.angleRoom));
     if(x.e==="angle-furnish")return angleFurnish(o);
     if(x.e==="gardenset")return furnishGarden(o);
@@ -3368,6 +3379,8 @@ export function editor({ el, root, hass, stock, saved, wants = () => true, save,
   P = load(saved);
   kept = saved ? JSON.stringify(planOf(P)) : first;
   el.innerHTML = `<header><div class="top"><h2>Edit house layout</h2><span id="e-state" role="status"></span><button type="button" data-e="leave" class="ghost">Close</button><button type="button" data-e="save" class="go" disabled>Save</button></div><div class="bar"><div class="seg" id="e-floors"></div><button data-e="fit" class="ic" aria-label="Show the whole floor" hidden>${picture("fit")}</button><button type="button" data-e="find-layout" class="ic" aria-label="Find in layout" aria-controls="e-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg></button><button data-e="undo" class="ic" aria-label="Undo">${picture("undo")}</button><button data-e="redo" class="ic" aria-label="Redo">${picture("redo")}</button></div></header><div class="seg modes">${MODES.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("")}</div><svg class="board" role="img" aria-label="Edit house layout"></svg><div id="e-panel" tabindex="-1"></div>`;
+  const areaNames = new Map(areas);
+  const picker = entityPicker(el, (id) => areaNames.get(areaIdOf(hass, id)) || "");
   const v = q$("svg.board");
   v.onpointerdown = e=>{if(finderOpen){toggleFinder(false);return;}start(e);};
   v.onpointermove = move;

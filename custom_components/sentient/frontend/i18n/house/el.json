@@ -1,4 +1,8 @@
 {
+ "Search entities": "Αναζήτηση οντοτήτων",
+ "No matching entities": "Δεν βρέθηκαν αντίστοιχες οντότητες",
+ "More entities": "Περισσότερες οντότητες",
+ "Search by name or entity ID when linking devices and sensors in Edit house layout.": "Αναζητήστε με όνομα ή αναγνωριστικό οντότητας όταν συνδέετε συσκευές και αισθητήρες στην επεξεργασία της κάτοψης του σπιτιού.",
  "Joined garden parts share one fence setting. Flat roofs meet their walls, and oval pool outlines follow their rims.": "Τα ενωμένα τμήματα του κήπου έχουν κοινή ρύθμιση περίφραξης. Οι επίπεδες στέγες εφάπτονται στους τοίχους και τα περιγράμματα των οβάλ πισινών ακολουθούν τα χείλη τους.",
  "3D house: custom pitched and flat roofs can be saved in a layout.": "3D σπίτι: μπορούν να αποθηκευτούν προσαρμοσμένες επικλινείς και επίπεδες στέγες στη διάταξη.",
  "3D house: an angled wall can run at any angle. Split a room diagonally, then drag either end of the wall.": "Σπίτι 3D: ένας λοξός τοίχος μπορεί να έχει οποιαδήποτε γωνία. Χωρίστε ένα δωμάτιο διαγώνια και έπειτα σύρετε ένα άκρο του τοίχου.",
